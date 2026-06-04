@@ -16,6 +16,7 @@ export default function App() {
 
   const handleLogin = () => {
     localStorage.setItem('vf_auth', 'true')
+    localStorage.setItem('vf_last_login', new Date().toISOString())
     setIsAuthenticated(true)
   }
 

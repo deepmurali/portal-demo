@@ -4,6 +4,7 @@
  * "Available now" badge is dynamic — reflects real current day/time (MST).
  */
 
+import { useState } from 'react'
 import { IconMail, IconPhone, IconCalendar } from './icons'
 
 // ── Availability logic ────────────────────────────────────────────────────────
@@ -158,17 +159,16 @@ export default function Advisor() {
 // ── Contact card sub-component ────────────────────────────────────────────────
 
 function ContactCard({ icon, label, value, action, onClick, accentBg, primary }) {
+  const [hovered, setHovered] = useState(false)
   return (
     <div
-      style={styles.contactCard}
-      onMouseEnter={e => Object.assign(e.currentTarget.style, {
-        transform: 'translateY(-2px)',
-        boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
-      })}
-      onMouseLeave={e => Object.assign(e.currentTarget.style, {
-        transform: 'translateY(0)',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
-      })}
+      style={{
+        ...styles.contactCard,
+        transform: hovered ? 'translateY(-2px)' : 'translateY(0)',
+        boxShadow: hovered ? '0 4px 16px rgba(0,0,0,0.08)' : '0 1px 3px rgba(0,0,0,0.06)',
+      }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
       <div style={{ ...styles.contactIconWrap, backgroundColor: accentBg }}>
         {icon}
@@ -176,10 +176,11 @@ function ContactCard({ icon, label, value, action, onClick, accentBg, primary })
       <div style={styles.contactLabel}>{label}</div>
       <div style={styles.contactValue}>{value}</div>
       <button
+        className="btn-pressable"
         style={{ ...styles.contactBtn, ...(primary ? styles.contactBtnPrimary : {}) }}
         onClick={onClick}
-        onMouseEnter={e => { e.currentTarget.style.opacity = '0.82' }}
-        onMouseLeave={e => { e.currentTarget.style.opacity = '1' }}
+        onMouseEnter={e => { e.currentTarget.style.backgroundColor = primary ? '#333330' : '#EEEAE3' }}
+        onMouseLeave={e => { e.currentTarget.style.backgroundColor = primary ? '#1A1A18' : '#FAF9F6' }}
       >
         {action}
       </button>
@@ -273,7 +274,7 @@ const styles = {
     fontWeight: '600',
     borderRadius: '20px',
     padding: '4px 10px',
-    transition: 'all 300ms ease',
+    transition: 'color 200ms ease, background-color 200ms ease, border-color 200ms ease',
   },
 
   availableDot: {
@@ -352,7 +353,7 @@ const styles = {
     border: '1px solid #E8E6DF',
     boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
     padding: '24px',
-    transition: 'transform 200ms ease, box-shadow 200ms ease',
+    transition: 'transform 180ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 180ms ease',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'flex-start',
@@ -398,7 +399,7 @@ const styles = {
     borderRadius: '7px',
     padding: '8px 16px',
     cursor: 'pointer',
-    transition: 'opacity 150ms ease',
+    transition: 'background-color 150ms ease, transform 100ms ease-out',
     width: '100%',
     textAlign: 'center',
   },

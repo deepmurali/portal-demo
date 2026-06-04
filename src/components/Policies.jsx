@@ -5,61 +5,7 @@
 
 import { useState } from 'react'
 import { IconChevronRight } from './icons'
-
-// ── Mock data ─────────────────────────────────────────────────────────────────
-
-const POLICIES = [
-  {
-    id: 'TL-2022-0041',
-    name: 'Term Life Insurance',
-    type: 'Term Life',
-    coverage: '$500,000',
-    premium: '$142/mo',
-    status: 'Active',
-    started: 'January 2022',
-    renews: 'January 2032',
-    beneficiary: 'Michael Chen (Spouse)',
-    description:
-      'A 10-year term life policy providing $500,000 in death benefit coverage. Premiums are level for the full term and the policy is fully convertible.',
-    details: [
-      { label: 'Policy Number',  value: 'TL-2022-0041' },
-      { label: 'Coverage Amount', value: '$500,000' },
-      { label: 'Monthly Premium', value: '$142.00' },
-      { label: 'Policy Term',    value: '10 Years' },
-      { label: 'Start Date',     value: 'January 15, 2022' },
-      { label: 'Renewal Date',   value: 'January 15, 2032' },
-      { label: 'Beneficiary',    value: 'Michael Chen (Spouse)' },
-      { label: 'Carrier',        value: 'Protective Life Corporation' },
-    ],
-    accentColor: '#C47F5A',
-    tagColor: '#2D6A4F',
-  },
-  {
-    id: 'IUL-2023-0089',
-    name: 'Index Universal Life',
-    type: 'IUL',
-    coverage: '$750,000',
-    premium: '$310/mo',
-    status: 'Active',
-    started: 'March 2023',
-    renews: 'Permanent',
-    beneficiary: 'Michael Chen (Spouse), Emma Chen (Child)',
-    description:
-      'A permanent life insurance policy with a flexible death benefit and cash value component indexed to the S&P 500. Offers upside potential with a 0% floor.',
-    details: [
-      { label: 'Policy Number',  value: 'IUL-2023-0089' },
-      { label: 'Coverage Amount', value: '$750,000' },
-      { label: 'Monthly Premium', value: '$310.00' },
-      { label: 'Policy Type',    value: 'Permanent / Indexed' },
-      { label: 'Start Date',     value: 'March 10, 2023' },
-      { label: 'Index',          value: 'S&P 500 (0% floor / 10% cap)' },
-      { label: 'Beneficiaries',  value: 'Michael Chen, Emma Chen' },
-      { label: 'Carrier',        value: 'North American Company' },
-    ],
-    accentColor: '#2D6A4F',
-    tagColor: '#2D6A4F',
-  },
-]
+import { POLICIES } from '../data/policies'
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
@@ -96,6 +42,7 @@ export default function Policies() {
 // ── Policy Card ───────────────────────────────────────────────────────────────
 
 function PolicyCard({ policy, isExpanded, onToggle }) {
+  const [hovered, setHovered] = useState(false)
   const { name, type, coverage, premium, status, started, renews, description, details, accentColor } = policy
 
   return (
@@ -103,17 +50,13 @@ function PolicyCard({ policy, isExpanded, onToggle }) {
       style={{
         ...styles.card,
         borderTop: `3px solid ${accentColor}`,
+        transform: hovered && !isExpanded ? 'translateY(-2px)' : 'translateY(0)',
+        boxShadow: hovered && !isExpanded
+          ? '0 4px 16px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04)'
+          : '0 1px 3px rgba(0,0,0,0.06)',
       }}
-      onMouseEnter={e => {
-        if (!isExpanded) Object.assign(e.currentTarget.style, {
-          transform: 'translateY(-2px)',
-          boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
-        })
-      }}
-      onMouseLeave={e => Object.assign(e.currentTarget.style, {
-        transform: 'translateY(0)',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
-      })}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
       {/* ── Card top row ── */}
       <div style={styles.cardTop}>
@@ -150,8 +93,7 @@ function PolicyCard({ policy, isExpanded, onToggle }) {
 
       {/* ── Expanded details ── */}
       {isExpanded && (
-        <div style={styles.expandedSection}>
-          <div style={styles.expandedDivider} />
+        <div className="expand-in" style={styles.expandedSection}>
           <h3 style={styles.detailsTitle}>Policy Details</h3>
           <div style={styles.detailsGrid}>
             {details.map(d => (
@@ -168,6 +110,7 @@ function PolicyCard({ policy, isExpanded, onToggle }) {
       <div style={styles.cardFooter}>
         <span style={styles.policyId}>Policy #{policy.id}</span>
         <button
+          className="btn-pressable"
           style={{
             ...styles.viewBtn,
             backgroundColor: isExpanded ? '#F5F3EF' : '#FAF9F6',
@@ -243,7 +186,7 @@ const styles = {
     border: '1px solid #E8E6DF',
     boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
     overflow: 'hidden',
-    transition: 'transform 200ms ease, box-shadow 200ms ease',
+    transition: 'transform 180ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 180ms ease',
   },
 
   cardTop: {
@@ -356,12 +299,6 @@ const styles = {
     padding: '0 28px 24px',
   },
 
-  expandedDivider: {
-    borderTop: '1px solid #F0EDE6',
-    margin: '20px 0 20px',
-    display: 'none',  // using padding spacing instead
-  },
-
   detailsTitle: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
@@ -424,6 +361,6 @@ const styles = {
     borderRadius: '7px',
     padding: '7px 14px',
     cursor: 'pointer',
-    transition: 'background-color 150ms ease',
+    transition: 'background-color 150ms ease, transform 100ms ease-out',
   },
 }

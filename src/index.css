@@ -26,6 +26,10 @@
   --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'DM Mono', 'Courier New', monospace;
 
+  /* Easing */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
   /* Transitions */
   --transition-fast: 150ms ease;
   --transition-base: 200ms ease;
@@ -77,7 +81,67 @@ body {
 }
 
 .fade-in {
-  animation: fadeIn 200ms ease forwards;
+  animation: fadeIn 220ms var(--ease-out-strong) forwards;
+}
+
+/* ── Stat card entrance (staggered via animationDelay inline) ─ */
+@keyframes cardFadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Coverage gauge arc draw-in ───────────── */
+@keyframes gaugeDrawIn {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* ── Chart line draw-in (left → right) ─────── */
+@keyframes lineDrawIn {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* ── Chart area / element fade-in ───────────── */
+@keyframes areaFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Notifications popover entrance ─────────── */
+@keyframes notifPopIn {
+  from { opacity: 0; transform: scale(0.94) translateY(-6px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.notif-panel {
+  transform-origin: top right;
+  animation: notifPopIn 160ms var(--ease-out-strong) both;
+}
+
+/* ── Expand section entry ─────────────────── */
+@keyframes expandIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.expand-in {
+  animation: expandIn 200ms var(--ease-out-strong) both;
+}
+
+/* ── Chat bubble entrance ─────────────────── */
+@keyframes bubbleIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.bubble-in {
+  animation: bubbleIn 200ms var(--ease-out-strong) both;
+}
+
+/* ── Button press feedback ────────────────── */
+.btn-pressable:active {
+  transform: scale(0.97);
 }
 
 /* ── Shimmer keyframe (login button) ─────── */
@@ -85,6 +149,30 @@ body {
   0%   { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
+
+/* ── AI chat typing indicator ─────────────── */
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30%            { transform: translateY(-4px); opacity: 1; }
+}
+
+.typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.typing-dots span {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #6B6A63;
+  animation: typingBounce 1.2s ease infinite;
+}
+
+.typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.4s; }
 
 /* ── Reduced motion ───────────────────────── */
 @media (prefers-reduced-motion: reduce) {

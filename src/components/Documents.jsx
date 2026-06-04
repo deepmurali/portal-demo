@@ -229,6 +229,8 @@ export default function Documents() {
                   <button
                     style={{ ...styles.downloadBtn, ...(isDownloaded ? styles.downloadBtnDone : {}) }}
                     onClick={() => handleDownload(doc.id)}
+                    onMouseEnter={e => { if (!isDownloaded) e.currentTarget.style.backgroundColor = '#EEEAE3' }}
+                    onMouseLeave={e => { e.currentTarget.style.backgroundColor = isDownloaded ? 'rgba(45,106,79,0.08)' : '#FAF9F6' }}
                     aria-label={`Download ${doc.name}`}
                   >
                     {isDownloaded ? (
@@ -274,7 +276,7 @@ const styles = {
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: '24px',
-    marginBottom: '24px',
+    marginBottom: '32px',
   },
 
   pageTitle: {

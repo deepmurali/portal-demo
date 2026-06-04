@@ -4,13 +4,14 @@
  * Routes between Overview, Policies, Documents, and Advisor views.
  */
 
-import { useState, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
 import Overview from './Overview'
 import Policies from './Policies'
 import Documents from './Documents'
 import Advisor from './Advisor'
+import AIChatPanel from './AIChatPanel'
 
 const PAGES = {
   overview:  { Component: Overview  },
@@ -22,6 +23,15 @@ const PAGES = {
 export default function Dashboard({ onLogout }) {
   const [activePage, setActivePage] = useState('overview')
   const [visible, setVisible] = useState(true)
+  const [aiPanelOpen, setAiPanelOpen] = useState(() => window.innerWidth > 1300)
+
+  // Auto-collapse AI panel on narrow viewports
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1300px)')
+    const handle = (e) => { if (e.matches) setAiPanelOpen(false) }
+    mq.addEventListener('change', handle)
+    return () => mq.removeEventListener('change', handle)
+  }, [])
 
   // Trigger a brief fade transition on page change
   const handleNavigate = (pageId) => {
@@ -47,7 +57,11 @@ export default function Dashboard({ onLogout }) {
       />
 
       {/* ── Main column ───────────────────────── */}
-      <div style={styles.mainColumn}>
+      <div style={{
+        ...styles.mainColumn,
+        marginRight: aiPanelOpen ? '360px' : 0,
+        transition: 'margin-right 280ms cubic-bezier(0.32, 0.72, 0, 1)',
+      }}>
 
         {/* Sticky topbar */}
         <Topbar activePage={activePage} />
@@ -59,7 +73,7 @@ export default function Dashboard({ onLogout }) {
               ...styles.pageWrapper,
               opacity: visible ? 1 : 0,
               transform: visible ? 'translateY(0)' : 'translateY(4px)',
-              transition: 'opacity 150ms ease, transform 150ms ease',
+              transition: 'opacity 150ms cubic-bezier(0.23, 1, 0.32, 1), transform 150ms cubic-bezier(0.23, 1, 0.32, 1)',
             }}
           >
             {/* Pass onNavigate so child pages can trigger navigation */}
@@ -68,14 +82,22 @@ export default function Dashboard({ onLogout }) {
         </main>
 
       </div>
+
+      {/* ── Persistent AI chat sidebar ── */}
+      <AIChatPanel open={aiPanelOpen} onToggle={() => setAiPanelOpen(p => !p)} />
+
+
     </div>
   )
 }
 
+// ── Dashboard styles ──────────────────────────────────────────────────────────
+
 const styles = {
   layout: {
     display: 'flex',
-    minHeight: '100vh',
+    height: '100vh',
+    overflow: 'hidden',
     backgroundColor: '#FAF9F6',
   },
 
@@ -84,17 +106,20 @@ const styles = {
     flex: 1,
     display: 'flex',
     flexDirection: 'column',
-    minHeight: '100vh',
+    minWidth: 0,
+    overflow: 'hidden',
   },
 
   main: {
     flex: 1,
     overflowY: 'auto',
     backgroundColor: '#FAF9F6',
+    paddingTop: '56px',
   },
 
   pageWrapper: {
     padding: '48px 60px 64px',
     maxWidth: '1060px',
   },
+
 }

@@ -169,7 +169,7 @@ const styles = {
     fontSize: '15px',
     fontWeight: '500',
     cursor: 'pointer',
-    transition: 'background-color 150ms ease',
+    transition: 'background-color 150ms ease, transform 100ms ease-out',
     letterSpacing: '0.01em',
     position: 'relative',
     overflow: 'hidden',
@@ -301,6 +301,7 @@ export default function Login({ onLogin }) {
 
           <button
             type="submit"
+            className="btn-pressable"
             disabled={loading}
             style={{ ...styles.button, ...(loading ? styles.buttonLoading : {}) }}
             onMouseEnter={e => { if (!loading) e.target.style.backgroundColor = '#333330' }}
@@ -316,12 +317,6 @@ export default function Login({ onLogin }) {
         </div>
       </div>
 
-      <style>{`
-        @keyframes shimmer {
-          0%   { background-position: 200% 0; }
-          100% { background-position: -200% 0; }
-        }
-      `}</style>
     </div>
   )
 }

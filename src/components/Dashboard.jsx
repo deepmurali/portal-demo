@@ -1,28 +1,27 @@
 /**
  * Dashboard.jsx — Main authenticated layout.
- * Renders the fixed sidebar + scrollable content area.
+ * Renders the fixed sidebar + sticky topbar + scrollable content area.
  * Routes between Overview, Policies, Documents, and Advisor views.
  */
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useRef } from 'react'
 import Sidebar from './Sidebar'
+import Topbar from './Topbar'
 import Overview from './Overview'
 import Policies from './Policies'
 import Documents from './Documents'
 import Advisor from './Advisor'
 
-// Map page IDs to their title and component
 const PAGES = {
-  overview:  { title: 'Overview',    Component: Overview  },
-  policies:  { title: 'My Policies', Component: Policies  },
-  documents: { title: 'Documents',   Component: Documents },
-  advisor:   { title: 'My Advisor',  Component: Advisor   },
+  overview:  { Component: Overview  },
+  policies:  { Component: Policies  },
+  documents: { Component: Documents },
+  advisor:   { Component: Advisor   },
 }
 
 export default function Dashboard({ onLogout }) {
   const [activePage, setActivePage] = useState('overview')
   const [visible, setVisible] = useState(true)
-  const prevPage = useRef(activePage)
 
   // Trigger a brief fade transition on page change
   const handleNavigate = (pageId) => {
@@ -30,9 +29,7 @@ export default function Dashboard({ onLogout }) {
     setVisible(false)
     setTimeout(() => {
       setActivePage(pageId)
-      prevPage.current = pageId
       setVisible(true)
-      // Scroll main content to top
       document.getElementById('main-content')?.scrollTo({ top: 0 })
     }, 120)
   }
@@ -42,32 +39,38 @@ export default function Dashboard({ onLogout }) {
   return (
     <div style={styles.layout}>
 
-      {/* ── Sidebar ───────────────────────────── */}
+      {/* ── Fixed sidebar ─────────────────────── */}
       <Sidebar
         activePage={activePage}
         onNavigate={handleNavigate}
         onLogout={onLogout}
       />
 
-      {/* ── Main content area ─────────────────── */}
-      <main id="main-content" style={styles.main}>
-        <div
-          style={{
-            ...styles.pageWrapper,
-            opacity: visible ? 1 : 0,
-            transform: visible ? 'translateY(0)' : 'translateY(4px)',
-            transition: 'opacity 150ms ease, transform 150ms ease',
-          }}
-        >
-          <Component />
-        </div>
-      </main>
+      {/* ── Main column ───────────────────────── */}
+      <div style={styles.mainColumn}>
 
+        {/* Sticky topbar */}
+        <Topbar activePage={activePage} />
+
+        {/* Scrollable content */}
+        <main id="main-content" style={styles.main}>
+          <div
+            style={{
+              ...styles.pageWrapper,
+              opacity: visible ? 1 : 0,
+              transform: visible ? 'translateY(0)' : 'translateY(4px)',
+              transition: 'opacity 150ms ease, transform 150ms ease',
+            }}
+          >
+            {/* Pass onNavigate so child pages can trigger navigation */}
+            <Component onNavigate={handleNavigate} />
+          </div>
+        </main>
+
+      </div>
     </div>
   )
 }
-
-// ── Styles ────────────────────────────────────────────────────────────────────
 
 const styles = {
   layout: {
@@ -76,16 +79,22 @@ const styles = {
     backgroundColor: '#FAF9F6',
   },
 
+  mainColumn: {
+    marginLeft: '240px',
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    minHeight: '100vh',
+  },
+
   main: {
-    marginLeft: '240px',       // offset for fixed sidebar
     flex: 1,
     overflowY: 'auto',
-    height: '100vh',
     backgroundColor: '#FAF9F6',
   },
 
   pageWrapper: {
-    padding: '52px 60px',
+    padding: '48px 60px 64px',
     maxWidth: '1060px',
   },
 }

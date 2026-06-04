@@ -1,11 +1,25 @@
 /**
  * Advisor.jsx — My Advisor view.
  * Profile card for Kassandra Talavera with contact options.
+ * "Available now" badge is dynamic — reflects real current day/time (MST).
  */
 
 import { IconMail, IconPhone, IconCalendar } from './icons'
 
-// ── Availability days ─────────────────────────────────────────────────────────
+// ── Availability logic ────────────────────────────────────────────────────────
+
+function getAvailabilityStatus() {
+  // Detect if current time is Mon–Fri, 9am–5pm Mountain Time (MST = UTC-7 / MDT = UTC-6)
+  const now = new Date()
+  // Mountain Time offset: standard -7, daylight -6. Use Intl for accuracy.
+  const mstStr = now.toLocaleString('en-US', { timeZone: 'America/Denver' })
+  const mstDate = new Date(mstStr)
+  const day = mstDate.getDay()    // 0=Sun, 1=Mon ... 6=Sat
+  const hour = mstDate.getHours()
+  const isWeekday = day >= 1 && day <= 5
+  const isWorkHours = hour >= 9 && hour < 17
+  return isWeekday && isWorkHours
+}
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const AVAILABLE_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
@@ -13,6 +27,8 @@ const AVAILABLE_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export default function Advisor() {
+  const isAvailableNow = getAvailabilityStatus()
+
   return (
     <div style={styles.container} className="fade-in">
 
@@ -27,23 +43,29 @@ export default function Advisor() {
       {/* ── Profile card ─────────────────────── */}
       <div style={styles.profileCard}>
 
-        {/* Left: avatar + name block */}
         <div style={styles.profileLeft}>
           <div style={styles.avatar}>KT</div>
           <div>
             <h2 style={styles.advisorName}>Kassandra Talavera</h2>
             <div style={styles.advisorTitle}>Marketing Director & Financial Professional</div>
-            <div style={styles.availableBadge}>
-              <span style={styles.availableDot} />
-              Available now
+            {/* Dynamic availability badge */}
+            <div style={{
+              ...styles.availableBadge,
+              color: isAvailableNow ? '#2D6A4F' : '#6B6A63',
+              backgroundColor: isAvailableNow ? 'rgba(45,106,79,0.1)' : 'rgba(107,106,99,0.08)',
+              border: `1px solid ${isAvailableNow ? 'rgba(45,106,79,0.2)' : 'rgba(107,106,99,0.2)'}`,
+            }}>
+              <span style={{
+                ...styles.availableDot,
+                backgroundColor: isAvailableNow ? '#2D6A4F' : '#6B6A63',
+              }} />
+              {isAvailableNow ? 'Available now' : 'Available Mon–Fri, 9am–5pm MST'}
             </div>
           </div>
         </div>
 
-        {/* Divider */}
         <div style={styles.cardDivider} />
 
-        {/* Bio */}
         <div style={styles.bioSection}>
           <h3 style={styles.bioLabel}>About Kassandra</h3>
           <p style={styles.bioText}>
@@ -57,10 +79,8 @@ export default function Advisor() {
           </p>
         </div>
 
-        {/* Divider */}
         <div style={styles.cardDivider} />
 
-        {/* Availability row */}
         <div style={styles.availSection}>
           <h3 style={styles.availLabel}>Availability</h3>
           <div style={styles.daysRow}>
@@ -156,17 +176,10 @@ function ContactCard({ icon, label, value, action, onClick, accentBg, primary })
       <div style={styles.contactLabel}>{label}</div>
       <div style={styles.contactValue}>{value}</div>
       <button
-        style={{
-          ...styles.contactBtn,
-          ...(primary ? styles.contactBtnPrimary : {}),
-        }}
+        style={{ ...styles.contactBtn, ...(primary ? styles.contactBtnPrimary : {}) }}
         onClick={onClick}
-        onMouseEnter={e => {
-          e.currentTarget.style.opacity = '0.85'
-        }}
-        onMouseLeave={e => {
-          e.currentTarget.style.opacity = '1'
-        }}
+        onMouseEnter={e => { e.currentTarget.style.opacity = '0.82' }}
+        onMouseLeave={e => { e.currentTarget.style.opacity = '1' }}
       >
         {action}
       </button>
@@ -258,18 +271,15 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
     fontWeight: '600',
-    color: '#2D6A4F',
-    backgroundColor: 'rgba(45,106,79,0.1)',
-    border: '1px solid rgba(45,106,79,0.2)',
     borderRadius: '20px',
     padding: '4px 10px',
+    transition: 'all 300ms ease',
   },
 
   availableDot: {
     width: '6px',
     height: '6px',
     borderRadius: '50%',
-    backgroundColor: '#2D6A4F',
   },
 
   cardDivider: {

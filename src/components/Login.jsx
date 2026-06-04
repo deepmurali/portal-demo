@@ -5,8 +5,6 @@
 
 import { useState } from 'react'
 
-// ── Inline styles (no external CSS lib) ──────────────────────────────────────
-
 const styles = {
   page: {
     minHeight: '100vh',
@@ -36,12 +34,23 @@ const styles = {
   logoMark: {
     width: '48px',
     height: '48px',
-    backgroundColor: '#1A1A18',
+    backgroundColor: '#C47F5A',   // clay — consistent with sidebar
     borderRadius: '12px',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     margin: '0 auto 16px',
+  },
+
+  // HTML text for crisp monogram rendering
+  logoMonogram: {
+    fontFamily: "'Playfair Display', Georgia, serif",
+    fontSize: '18px',
+    fontWeight: '700',
+    color: '#FAF9F6',
+    letterSpacing: '0.02em',
+    lineHeight: 1,
+    userSelect: 'none',
   },
 
   logoText: {
@@ -88,14 +97,31 @@ const styles = {
     marginBottom: '20px',
   },
 
+  labelRow: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    marginBottom: '8px',
+  },
+
   label: {
-    display: 'block',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '500',
     color: '#1A1A18',
-    marginBottom: '8px',
     letterSpacing: '0.01em',
+  },
+
+  forgotLink: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px',
+    color: '#C47F5A',
+    background: 'none',
+    border: 'none',
+    padding: 0,
+    cursor: 'pointer',
+    textDecoration: 'none',
+    transition: 'opacity 150ms ease',
   },
 
   input: {
@@ -143,7 +169,7 @@ const styles = {
     fontSize: '15px',
     fontWeight: '500',
     cursor: 'pointer',
-    transition: 'background-color 150ms ease, transform 100ms ease',
+    transition: 'background-color 150ms ease',
     letterSpacing: '0.01em',
     position: 'relative',
     overflow: 'hidden',
@@ -165,8 +191,6 @@ const styles = {
     lineHeight: '1.6',
   },
 }
-
-// ── Component ─────────────────────────────────────────────────────────────────
 
 export default function Login({ onLogin }) {
   const [email, setEmail] = useState('')
@@ -191,6 +215,11 @@ export default function Login({ onLogin }) {
     }
   }
 
+  const handleForgotPassword = (e) => {
+    e.preventDefault()
+    // No-op for demo — would trigger password reset flow
+  }
+
   return (
     <div style={styles.page}>
       <div style={styles.card}>
@@ -198,10 +227,8 @@ export default function Login({ onLogin }) {
         {/* ── Logo ── */}
         <div style={styles.logoArea}>
           <div style={styles.logoMark}>
-            {/* Monogram "VF" in white */}
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-              <text x="3" y="18" fontFamily="'Playfair Display', serif" fontSize="15" fontWeight="700" fill="#FAF9F6">VF</text>
-            </svg>
+            {/* HTML text monogram for crisp rendering across all displays */}
+            <span style={styles.logoMonogram}>VF</span>
           </div>
           <div style={styles.logoText}>Visionary Financial</div>
           <div style={styles.logoSub}>Client Portal</div>
@@ -227,7 +254,9 @@ export default function Login({ onLogin }) {
         {/* ── Form ── */}
         <form onSubmit={handleSubmit} noValidate>
           <div style={styles.field}>
-            <label htmlFor="email" style={styles.label}>Email address</label>
+            <div style={styles.labelRow}>
+              <label htmlFor="email" style={styles.label}>Email address</label>
+            </div>
             <input
               id="email"
               type="email"
@@ -237,16 +266,25 @@ export default function Login({ onLogin }) {
               onChange={e => setEmail(e.target.value)}
               onFocus={() => setFocusedField('email')}
               onBlur={() => setFocusedField(null)}
-              style={{
-                ...styles.input,
-                ...(focusedField === 'email' ? styles.inputFocus : {}),
-              }}
+              style={{ ...styles.input, ...(focusedField === 'email' ? styles.inputFocus : {}) }}
               disabled={loading}
             />
           </div>
 
           <div style={styles.field}>
-            <label htmlFor="password" style={styles.label}>Password</label>
+            <div style={styles.labelRow}>
+              <label htmlFor="password" style={styles.label}>Password</label>
+              {/* Forgot password — no-op for demo */}
+              <button
+                type="button"
+                style={styles.forgotLink}
+                onClick={handleForgotPassword}
+                onMouseEnter={e => e.currentTarget.style.opacity = '0.7'}
+                onMouseLeave={e => e.currentTarget.style.opacity = '1'}
+              >
+                Forgot password?
+              </button>
+            </div>
             <input
               id="password"
               type="password"
@@ -256,10 +294,7 @@ export default function Login({ onLogin }) {
               onChange={e => setPassword(e.target.value)}
               onFocus={() => setFocusedField('password')}
               onBlur={() => setFocusedField(null)}
-              style={{
-                ...styles.input,
-                ...(focusedField === 'password' ? styles.inputFocus : {}),
-              }}
+              style={{ ...styles.input, ...(focusedField === 'password' ? styles.inputFocus : {}) }}
               disabled={loading}
             />
           </div>
@@ -267,10 +302,7 @@ export default function Login({ onLogin }) {
           <button
             type="submit"
             disabled={loading}
-            style={{
-              ...styles.button,
-              ...(loading ? styles.buttonLoading : {}),
-            }}
+            style={{ ...styles.button, ...(loading ? styles.buttonLoading : {}) }}
             onMouseEnter={e => { if (!loading) e.target.style.backgroundColor = '#333330' }}
             onMouseLeave={e => { if (!loading) e.target.style.backgroundColor = '#1A1A18' }}
           >
@@ -284,7 +316,6 @@ export default function Login({ onLogin }) {
         </div>
       </div>
 
-      {/* Shimmer keyframe injected inline */}
       <style>{`
         @keyframes shimmer {
           0%   { background-position: 200% 0; }

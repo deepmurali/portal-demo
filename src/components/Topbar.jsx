@@ -10,25 +10,25 @@ const PAGE_TITLES = {
 
 const NOTIFICATIONS = [
   {
-    Icon: IconShield,
-    iconBg: '#FFF4EE',
-    iconColor: '#C47F5A',
-    text: 'Your Term Life policy renews in 47 days',
-    time: '2 hours ago',
-  },
-  {
     Icon: IconFile,
-    iconBg: 'rgba(196,127,90,0.1)',
+    iconBg: 'rgba(196,127,90,0.08)',
     iconColor: '#C47F5A',
-    text: 'New document uploaded by Kassandra',
-    time: 'Yesterday',
+    text: 'Annual Review Summary 2025 is now available in your Documents',
+    time: 'May 14, 2026',
   },
   {
     Icon: IconCalendar,
     iconBg: '#EEFAF3',
     iconColor: '#2D6A4F',
-    text: 'Annual review scheduled for July 15',
-    time: '3 days ago',
+    text: 'Your next annual review is scheduled for March 12, 2027',
+    time: 'Apr 30, 2026',
+  },
+  {
+    Icon: IconShield,
+    iconBg: '#FFF4EE',
+    iconColor: '#C47F5A',
+    text: 'IUL cash value reached $24,300 — up $1,200 this month',
+    time: 'May 1, 2026',
   },
 ]
 

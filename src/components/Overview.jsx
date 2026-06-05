@@ -92,8 +92,8 @@ const HEALTH_INDICATORS = [
 ]
 
 const POLICY_SUMMARY = [
-  { id: 'TL-2018-4421',  name: 'Term Life Insurance',   badge: 'TERM', coverage: '$1,000,000', premium: '$45/mo',  detail: 'Expires Aug 2038',    color: '#C47F5A' },
-  { id: 'IUL-2023-0089', name: 'Index Universal Life',  badge: 'IUL',  coverage: '$250,000',   premium: '$310/mo', detail: 'Cash value $24,300',  color: '#2D6A4F' },
+  { id: 'TL-2022-0041',  name: 'Term Life Insurance',  badge: 'TERM', coverage: '$500,000',  premium: '$142/mo', detail: 'Renews Jan 2032',    color: '#C47F5A' },
+  { id: 'IUL-2023-0089', name: 'Index Universal Life', badge: 'IUL',  coverage: '$750,000',  premium: '$310/mo', detail: 'Cash value $24,300', color: '#2D6A4F' },
 ]
 
 // ── Main Component ────────────────────────────────────────────────────────────
@@ -798,7 +798,7 @@ const styles = {
     display: 'grid',
     gridTemplateColumns: 'repeat(3, 1fr)',
     gap: '16px',
-    marginBottom: '4px',
+    marginBottom: '24px',
   },
 
   statCard: {

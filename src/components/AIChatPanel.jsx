@@ -1,66 +1,100 @@
 /**
  * AIChatPanel.jsx — Persistent right-sidebar AI policy assistant.
- * Accepts open/onToggle props from Dashboard; all chat logic unchanged.
- * Requires VITE_ANTHROPIC_API_KEY in .env
+ * Currently runs on mock responses for demo purposes.
+ * API integration ready — swap getMockResponse() with a real fetch when live.
  */
 
 import { useState, useRef, useEffect } from 'react'
 import { IconSend } from './icons'
-import { POLICIES } from '../data/policies'
 
-// ── RAG context: serialize policy data into the system prompt ─────────────────
+// ── Mock response engine ──────────────────────────────────────────────────────
+// Each entry has a list of keyword triggers and a response string.
+// getMockResponse() finds the first match; falls back to FALLBACK_RESPONSE.
 
-const POLICY_CONTEXT = POLICIES.map(p => `
-POLICY: ${p.name}
-  ID: ${p.id}
-  Type: ${p.type}
-  Status: ${p.status}
-  Coverage: ${p.coverage}
-  Monthly Premium: ${p.premium}
-  Started: ${p.started}
-  Renews / Term: ${p.renews}
-  Beneficiary: ${p.beneficiary}
-  Description: ${p.description}
-  Details:
-${p.details.map(d => `    - ${d.label}: ${d.value}`).join('\n')}
-`).join('\n---\n')
+const KASSANDRA_REFERRAL =
+  'To make any changes to your coverage, please speak with Kassandra directly — you can reach her at kassandra@visionaryfinancial.com or (602) 919-9245, or visit your My Advisor page to schedule a call. She typically responds within one business day.'
 
-const SYSTEM_PROMPT = `You are the AI Policy Assistant embedded in the Visionary Financial client portal for Sarah Chen.
+const MOCK_QA = [
+  {
+    keywords: ['hello', 'hi ', 'hey', 'good morning', 'good afternoon', 'howdy', 'sup'],
+    response: `Hi Sarah! I'm your Policy Assistant. I can answer questions about your Term Life and Index Universal Life policies — things like coverage amounts, premiums, beneficiaries, and renewal dates. What would you like to know?`,
+  },
+  {
+    keywords: ['iul', 'index universal', 'universal life', 'permanent'],
+    response: `Your Index Universal Life (IUL) policy provides $750,000 in permanent life insurance coverage. It has a cash value component tied to the S&P 500 with a 0% floor and 10% cap — your cash value can grow with the market but is protected from losses.\n\nMonthly premium: $310\nStarted: March 2023\nBeneficiaries: Michael Chen (Spouse), Emma Chen (Child)\nCarrier: North American Company`,
+  },
+  {
+    keywords: ['term life', 'term policy', 'term insurance'],
+    response: `Your Term Life Insurance policy provides $500,000 in death benefit coverage over a 10-year term.\n\nMonthly premium: $142\nStarted: January 15, 2022\nRenews: January 15, 2032\nBeneficiary: Michael Chen (Spouse)\nCarrier: Protective Life Corporation\n\nPremiums stay level for the full term and the policy is fully convertible to permanent coverage.`,
+  },
+  {
+    keywords: ['beneficiar', 'beneficiary', 'who gets', 'who is covered'],
+    response: `Your current beneficiaries are:\n\nTerm Life (TL-2022-0041)\n→ Michael Chen (Spouse) — Primary\n\nIndex Universal Life (IUL-2023-0089)\n→ Michael Chen (Spouse) — Primary\n→ Emma Chen (Child) — Contingent\n\n${KASSANDRA_REFERRAL}`,
+  },
+  {
+    keywords: ['total premium', 'how much do i pay', 'monthly payment', 'monthly cost', 'how much per month', 'what do i pay'],
+    response: `Your total monthly premium across both active policies is $452:\n\n• Term Life Insurance — $142/mo\n• Index Universal Life — $310/mo\n\nBoth premiums are billed monthly and current as of today.`,
+  },
+  {
+    keywords: ['premium', 'how much', 'payment', 'cost', 'pay'],
+    response: `Here's a breakdown of your current premiums:\n\n• Term Life Insurance (TL-2022-0041) — $142/month\n• Index Universal Life (IUL-2023-0089) — $310/month\n• Total: $452/month`,
+  },
+  {
+    keywords: ['renew', 'expire', 'expir', 'end date', 'when does', 'term end'],
+    response: `Your Term Life Insurance policy (TL-2022-0041) runs for 10 years and renews on January 15, 2032 — you have about 6 years remaining on the current term.\n\nYour Index Universal Life policy is permanent and does not expire.\n\nIf you'd like to discuss your options as the term approaches, Kassandra would be happy to walk you through conversion or renewal options.`,
+  },
+  {
+    keywords: ['total coverage', 'how much coverage', 'coverage amount', 'covered for', 'death benefit'],
+    response: `Sarah, your total life insurance coverage across both active policies is $1,250,000:\n\n• Term Life Insurance — $500,000\n• Index Universal Life — $750,000\n\nBoth policies are currently Active.`,
+  },
+  {
+    keywords: ['cash value', 'cash', 'value', 'savings', 'accumulation', 'withdrawal', 'borrow', 'loan'],
+    response: `Your IUL policy (IUL-2023-0089) has an estimated cash value of $24,300 as of May 2026, up approximately $1,200 from last month. The cash value grows based on S&P 500 performance with a 0% floor (you can't lose value due to market drops) and a 10% annual cap.\n\n${KASSANDRA_REFERRAL}`,
+  },
+  {
+    keywords: ['s&p', 's&p 500', 'index', 'market', 'floor', 'cap', 'growth', 'returns'],
+    response: `Your IUL policy is indexed to the S&P 500. Here's how it works:\n\n• 0% floor — if the S&P 500 drops, your cash value doesn't lose value\n• 10% cap — if the S&P 500 gains more than 10%, your credited rate is capped at 10%\n\nThis gives you market-linked growth with downside protection. Your current estimated cash value is $24,300.`,
+  },
+  {
+    keywords: ['advisor', 'kassandra', 'contact', 'reach', 'speak', 'call', 'email', 'schedule', 'appointment', 'meet'],
+    response: `Your advisor is Kassandra Talavera, available Monday–Friday, 9am–5pm MST.\n\n📧 kassandra@visionaryfinancial.com\n📞 (602) 919-9245\n\nYou can also visit your My Advisor page in the portal to schedule a call directly. She typically responds within one business day.`,
+  },
+  {
+    keywords: ['document', 'file', 'pdf', 'agreement', 'form', 'download'],
+    response: `You have 4 documents on file:\n\n• Policy Agreement – Term Life (Jan 2022)\n• Policy Agreement – Index Universal Life (Mar 2023)\n• Annual Review Summary 2025 (May 2026) ← New\n• Beneficiary Designation Form (Jan 2022)\n\nAll documents are available in your Documents section. Head there to download any of them.`,
+  },
+  {
+    keywords: ['review', 'annual review', 'next review', 'upcoming'],
+    response: `Your next annual policy review is scheduled for March 12, 2027. Kassandra will reach out ahead of time to confirm and set an agenda.\n\nIf you'd like to move it earlier or discuss anything before then, you can contact her at kassandra@visionaryfinancial.com or (602) 919-9245.`,
+  },
+  {
+    keywords: ['cancel', 'cancelation', 'remove', 'stop', 'end my policy'],
+    response: `I'm not able to process any changes to your policies from this portal.\n\n${KASSANDRA_REFERRAL}`,
+  },
+  {
+    keywords: ['add', 'new policy', 'more coverage', 'increase', 'upgrade', 'more insurance'],
+    response: `That's great that you're thinking about expanding your coverage, Sarah! I can't make any changes or recommendations from here, but Kassandra would love to walk you through your options.\n\n${KASSANDRA_REFERRAL}`,
+  },
+  {
+    keywords: ['thank', 'thanks', 'appreciate', 'helpful', 'great', 'perfect', 'awesome'],
+    response: `You're welcome, Sarah! Feel free to ask if anything else comes up. And as always, Kassandra is available Mon–Fri if you need to go deeper on anything.`,
+  },
+  {
+    keywords: ['what can you do', 'help', 'what do you know', 'capabilities', 'what can you answer'],
+    response: `I can answer questions about your existing policies, including:\n\n• Coverage amounts and policy details\n• Monthly premiums and payment breakdown\n• Beneficiary information\n• Renewal dates and terms\n• IUL cash value and index performance\n• Documents on file\n• How to contact your advisor Kassandra\n\nFor any changes to your coverage, I'll point you to Kassandra — she handles all account modifications.`,
+  },
+]
 
-Visionary Financial is a licensed financial services firm based in Phoenix, AZ, specializing in life insurance and long-term wealth protection planning.
+// Fallback response for anything that doesn't match
+const FALLBACK_RESPONSE = `That's a good question, Sarah — but it's a bit outside what I can look up directly from your policy data. For a precise answer, I'd recommend reaching out to Kassandra.\n\n📧 kassandra@visionaryfinancial.com\n📞 (602) 919-9245\n\nShe's available Monday–Friday, 9am–5pm MST and typically responds within one business day. You can also schedule a call from your My Advisor page.`
 
-SARAH'S ASSIGNED ADVISOR:
-- Kassandra Talavera — Marketing Director & Financial Professional, Visionary Financial
-- Email: kassandra@visionaryfinancial.com
-- Phone: (602) 919-9245
-- Availability: Monday–Friday, 9am–5pm MST
-- To schedule a call: visit the "My Advisor" page in this portal
-
-YOUR ROLE:
-Help Sarah understand her existing coverage. You answer questions about her policies accurately and clearly — you do not provide financial advice, recommend new products, or process any changes to her account.
-
-RESPONSE GUIDELINES:
-- Keep responses under 150 words unless the question genuinely requires more detail
-- Use plain language; avoid jargon where possible (e.g., "monthly payment" is clearer than "premium" for casual questions)
-- Address Sarah by name when it feels natural
-- Use exact figures from the policy data below — never estimate or approximate
-- Do not fabricate any detail not listed in the policy data
-
-COVERAGE CHANGE RULE — ALWAYS FOLLOW:
-If Sarah asks about any of the following, you MUST end your response with the Kassandra referral block below:
-  - Adding a new policy or increasing coverage amounts
-  - Canceling or removing an existing policy
-  - Adjusting or converting her Term Life policy
-  - Changing her IUL death benefit, premium, or index allocation
-  - Borrowing against or withdrawing from her IUL cash value
-  - Updating or changing beneficiaries
-  - Any other modification to her existing policies
-
-Kassandra referral block (use this exact wording):
-"To make any changes to your coverage, you'll need to speak with Kassandra directly. You can reach her at kassandra@visionaryfinancial.com or (602) 919-9245 — or visit your **My Advisor** page to schedule a call. She typically responds within one business day."
-
-CLIENT POLICY DATA:
-${POLICY_CONTEXT}`
+function getMockResponse(question) {
+  const q = question.toLowerCase()
+  for (const { keywords, response } of MOCK_QA) {
+    if (keywords.some(kw => q.includes(kw))) return response
+  }
+  return FALLBACK_RESPONSE
+}
 
 const SUGGESTED = [
   'What does my IUL policy cover?',
@@ -106,45 +140,14 @@ export default function AIChatPanel({ open, onToggle }) {
     setInput('')
 
     const userMsg = { role: 'user', content }
-    const history = [...messages, userMsg]
-    setMessages(history)
+    setMessages(prev => [...prev, userMsg])
     setLoading(true)
 
-    try {
-      const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY
-      if (!apiKey) throw new Error('Add VITE_ANTHROPIC_API_KEY to your .env file and restart the dev server.')
-
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          'x-api-key': apiKey,
-          'anthropic-version': '2023-06-01',
-          'anthropic-dangerous-direct-browser-access': 'true',
-        },
-        body: JSON.stringify({
-          model: 'claude-haiku-4-5-20251001',
-          max_tokens: 512,
-          system: SYSTEM_PROMPT,
-          messages: history.map(({ role, content }) => ({ role, content })),
-        }),
-      })
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}))
-        throw new Error(err.error?.message ?? `HTTP ${res.status}`)
-      }
-
-      const data = await res.json()
-      setMessages(prev => [...prev, { role: 'assistant', content: data.content[0].text }])
-    } catch (err) {
-      setMessages(prev => [
-        ...prev,
-        { role: 'assistant', content: `Something went wrong: ${err.message}`, isError: true },
-      ])
-    } finally {
-      setLoading(false)
-    }
+    // Mock response engine — swap this block for a real API call when live
+    await new Promise(resolve => setTimeout(resolve, 700 + Math.random() * 500))
+    const reply = getMockResponse(content)
+    setMessages(prev => [...prev, { role: 'assistant', content: reply }])
+    setLoading(false)
   }
 
   const onKeyDown = (e) => {

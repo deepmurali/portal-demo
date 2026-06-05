@@ -12,7 +12,7 @@ import { IconSend } from './icons'
 // getMockResponse() finds the first match; falls back to FALLBACK_RESPONSE.
 
 const KASSANDRA_REFERRAL =
-  'To make any changes to your coverage, please speak with Elli directly — you can reach her at elli@visionaryfinancial.com or (602) 919-9245, or visit your My Advisor page to schedule a call. She typically responds within one business day.'
+  'To make any changes to your coverage, please speak with Elli directly — you can reach her at kim@visionaryfinancial.com or (123) 456-7890, or visit your My Advisor page to schedule a call. She typically responds within one business day.'
 
 const MOCK_QA = [
   {
@@ -57,7 +57,7 @@ const MOCK_QA = [
   },
   {
     keywords: ['advisor', 'kassandra', 'contact', 'reach', 'speak', 'call', 'email', 'schedule', 'appointment', 'meet'],
-    response: `Your advisor is Elli Talavera, available Monday–Friday, 9am–5pm MST.\n\n📧 elli@visionaryfinancial.com\n📞 (602) 919-9245\n\nYou can also visit your My Advisor page in the portal to schedule a call directly. She typically responds within one business day.`,
+    response: `Your advisor is Elli Kim, available Monday–Friday, 9am–5pm MST.\n\n📧 kim@visionaryfinancial.com\n📞 (123) 456-7890\n\nYou can also visit your My Advisor page in the portal to schedule a call directly. She typically responds within one business day.`,
   },
   {
     keywords: ['document', 'file', 'pdf', 'agreement', 'form', 'download'],
@@ -65,7 +65,7 @@ const MOCK_QA = [
   },
   {
     keywords: ['review', 'annual review', 'next review', 'upcoming'],
-    response: `Your next annual policy review is scheduled for March 12, 2027. Elli will reach out ahead of time to confirm and set an agenda.\n\nIf you'd like to move it earlier or discuss anything before then, you can contact her at elli@visionaryfinancial.com or (602) 919-9245.`,
+    response: `Your next annual policy review is scheduled for March 12, 2027. Elli will reach out ahead of time to confirm and set an agenda.\n\nIf you'd like to move it earlier or discuss anything before then, you can contact her at kim@visionaryfinancial.com or (123) 456-7890.`,
   },
   {
     keywords: ['cancel', 'cancelation', 'remove', 'stop', 'end my policy'],
@@ -86,7 +86,7 @@ const MOCK_QA = [
 ]
 
 // Fallback response for anything that doesn't match
-const FALLBACK_RESPONSE = `That's a good question, Sarah — but it's a bit outside what I can look up directly from your policy data. For a precise answer, I'd recommend reaching out to Elli.\n\n📧 elli@visionaryfinancial.com\n📞 (602) 919-9245\n\nShe's available Monday–Friday, 9am–5pm MST and typically responds within one business day. You can also schedule a call from your My Advisor page.`
+const FALLBACK_RESPONSE = `That's a good question, Sarah — but it's a bit outside what I can look up directly from your policy data. For a precise answer, I'd recommend reaching out to Elli.\n\n📧 kim@visionaryfinancial.com\n📞 (123) 456-7890\n\nShe's available Monday–Friday, 9am–5pm MST and typically responds within one business day. You can also schedule a call from your My Advisor page.`
 
 function getMockResponse(question) {
   const q = question.toLowerCase()

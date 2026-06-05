@@ -111,18 +111,18 @@ export default function Advisor() {
         <ContactCard
           icon={<IconMail size={22} color="#C47F5A" />}
           label="Email"
-          value="kassandra@visionaryfinancial.com"
+          value="kim@visionaryfinancial.com"
           action="Send Email"
-          onClick={() => window.location.href = 'mailto:kassandra@visionaryfinancial.com'}
+          onClick={() => window.location.href = 'mailto:kim@visionaryfinancial.com'}
           accentBg="rgba(196,127,90,0.08)"
         />
 
         <ContactCard
           icon={<IconPhone size={22} color="#2D6A4F" />}
           label="Phone"
-          value="(602) 919-9245"
+          value="(123) 456-7890"
           action="Call Now"
-          onClick={() => window.location.href = 'tel:+16029199245'}
+          onClick={() => window.location.href = 'tel:+11234567890'}
           accentBg="rgba(45,106,79,0.08)"
         />
 

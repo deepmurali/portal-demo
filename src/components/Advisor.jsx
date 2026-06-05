@@ -1,6 +1,6 @@
 /**
  * Advisor.jsx — My Advisor view.
- * Profile card for Kassandra Talavera with contact options.
+ * Profile card for Elli Kim with contact options.
  * "Available now" badge is dynamic — reflects real current day/time (MST).
  */
 
@@ -45,9 +45,9 @@ export default function Advisor() {
       <div style={styles.profileCard}>
 
         <div style={styles.profileLeft}>
-          <div style={styles.avatar}>KT</div>
+          <div style={styles.avatar}>EK</div>
           <div>
-            <h2 style={styles.advisorName}>Kassandra Talavera</h2>
+            <h2 style={styles.advisorName}>Elli Kim</h2>
             <div style={styles.advisorTitle}>Marketing Director & Financial Professional</div>
             {/* Dynamic availability badge */}
             <div style={{
@@ -68,9 +68,9 @@ export default function Advisor() {
         <div style={styles.cardDivider} />
 
         <div style={styles.bioSection}>
-          <h3 style={styles.bioLabel}>About Kassandra</h3>
+          <h3 style={styles.bioLabel}>About Elli</h3>
           <p style={styles.bioText}>
-            Kass specializes in trust-based financial planning and has helped hundreds of families
+            Elli specializes in trust-based financial planning and has helped hundreds of families
             protect their futures. Her approach combines in-depth needs analysis with long-term
             relationship building — ensuring your coverage evolves as your life does.
           </p>

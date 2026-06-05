@@ -78,7 +78,7 @@ const getStats = (onNavigate) => [
 
 const ACTIVITY = [
   { id: 1, label: 'Annual Review Summary uploaded',    sub: 'Annual Review 2025 — now available in Documents', date: 'May 14, 2026', dot: '#C47F5A', nav: 'documents' },
-  { id: 2, label: 'Annual review scheduled',           sub: 'Meeting with Kassandra Talavera',                date: 'Apr 30, 2026', dot: '#2D6A4F', nav: 'advisor'   },
+  { id: 2, label: 'Annual review scheduled',           sub: 'Meeting with Elli Kim',                          date: 'Apr 30, 2026', dot: '#2D6A4F', nav: 'advisor'   },
   { id: 3, label: 'Beneficiary information confirmed', sub: 'IUL Policy — Primary & contingent verified',     date: 'Mar 11, 2026', dot: '#2D6A4F', nav: 'policies'  },
   { id: 4, label: 'Premium payment processed',         sub: 'Index Universal Life — $310.00',                 date: 'Mar 1, 2026',  dot: '#6B6A63', nav: 'policies'  },
   { id: 5, label: 'Policy document updated',           sub: 'Term Life Insurance — Policy Agreement',         date: 'Jan 15, 2026', dot: '#C47F5A', nav: 'documents' },

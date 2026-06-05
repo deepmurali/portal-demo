@@ -82,9 +82,9 @@ export default function Sidebar({ activePage, onNavigate, onLogout }) {
         onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.04)'}
         aria-label="Go to My Advisor"
       >
-        <div style={styles.advisorAvatar}>KT</div>
+        <div style={styles.advisorAvatar}>EK</div>
         <div style={styles.advisorInfo}>
-          <div style={styles.advisorName}>Kassandra Talavera</div>
+          <div style={styles.advisorName}>Elli Kim</div>
           <div style={styles.advisorRole}>Your Advisor</div>
         </div>
         {/* Muted sage green — less neon than before */}

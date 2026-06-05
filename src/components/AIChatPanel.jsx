@@ -12,7 +12,7 @@ import { IconSend } from './icons'
 // getMockResponse() finds the first match; falls back to FALLBACK_RESPONSE.
 
 const KASSANDRA_REFERRAL =
-  'To make any changes to your coverage, please speak with Kassandra directly — you can reach her at kassandra@visionaryfinancial.com or (602) 919-9245, or visit your My Advisor page to schedule a call. She typically responds within one business day.'
+  'To make any changes to your coverage, please speak with Elli directly — you can reach her at elli@visionaryfinancial.com or (602) 919-9245, or visit your My Advisor page to schedule a call. She typically responds within one business day.'
 
 const MOCK_QA = [
   {
@@ -41,7 +41,7 @@ const MOCK_QA = [
   },
   {
     keywords: ['renew', 'expire', 'expir', 'end date', 'when does', 'term end'],
-    response: `Your Term Life Insurance policy (TL-2022-0041) runs for 10 years and renews on January 15, 2032 — you have about 6 years remaining on the current term.\n\nYour Index Universal Life policy is permanent and does not expire.\n\nIf you'd like to discuss your options as the term approaches, Kassandra would be happy to walk you through conversion or renewal options.`,
+    response: `Your Term Life Insurance policy (TL-2022-0041) runs for 10 years and renews on January 15, 2032 — you have about 6 years remaining on the current term.\n\nYour Index Universal Life policy is permanent and does not expire.\n\nIf you'd like to discuss your options as the term approaches, Elli would be happy to walk you through conversion or renewal options.`,
   },
   {
     keywords: ['total coverage', 'how much coverage', 'coverage amount', 'covered for', 'death benefit'],
@@ -57,7 +57,7 @@ const MOCK_QA = [
   },
   {
     keywords: ['advisor', 'kassandra', 'contact', 'reach', 'speak', 'call', 'email', 'schedule', 'appointment', 'meet'],
-    response: `Your advisor is Kassandra Talavera, available Monday–Friday, 9am–5pm MST.\n\n📧 kassandra@visionaryfinancial.com\n📞 (602) 919-9245\n\nYou can also visit your My Advisor page in the portal to schedule a call directly. She typically responds within one business day.`,
+    response: `Your advisor is Elli Talavera, available Monday–Friday, 9am–5pm MST.\n\n📧 elli@visionaryfinancial.com\n📞 (602) 919-9245\n\nYou can also visit your My Advisor page in the portal to schedule a call directly. She typically responds within one business day.`,
   },
   {
     keywords: ['document', 'file', 'pdf', 'agreement', 'form', 'download'],
@@ -65,7 +65,7 @@ const MOCK_QA = [
   },
   {
     keywords: ['review', 'annual review', 'next review', 'upcoming'],
-    response: `Your next annual policy review is scheduled for March 12, 2027. Kassandra will reach out ahead of time to confirm and set an agenda.\n\nIf you'd like to move it earlier or discuss anything before then, you can contact her at kassandra@visionaryfinancial.com or (602) 919-9245.`,
+    response: `Your next annual policy review is scheduled for March 12, 2027. Elli will reach out ahead of time to confirm and set an agenda.\n\nIf you'd like to move it earlier or discuss anything before then, you can contact her at elli@visionaryfinancial.com or (602) 919-9245.`,
   },
   {
     keywords: ['cancel', 'cancelation', 'remove', 'stop', 'end my policy'],
@@ -73,20 +73,20 @@ const MOCK_QA = [
   },
   {
     keywords: ['add', 'new policy', 'more coverage', 'increase', 'upgrade', 'more insurance'],
-    response: `That's great that you're thinking about expanding your coverage, Sarah! I can't make any changes or recommendations from here, but Kassandra would love to walk you through your options.\n\n${KASSANDRA_REFERRAL}`,
+    response: `That's great that you're thinking about expanding your coverage, Sarah! I can't make any changes or recommendations from here, but Elli would love to walk you through your options.\n\n${KASSANDRA_REFERRAL}`,
   },
   {
     keywords: ['thank', 'thanks', 'appreciate', 'helpful', 'great', 'perfect', 'awesome'],
-    response: `You're welcome, Sarah! Feel free to ask if anything else comes up. And as always, Kassandra is available Mon–Fri if you need to go deeper on anything.`,
+    response: `You're welcome, Sarah! Feel free to ask if anything else comes up. And as always, Elli is available Mon–Fri if you need to go deeper on anything.`,
   },
   {
     keywords: ['what can you do', 'help', 'what do you know', 'capabilities', 'what can you answer'],
-    response: `I can answer questions about your existing policies, including:\n\n• Coverage amounts and policy details\n• Monthly premiums and payment breakdown\n• Beneficiary information\n• Renewal dates and terms\n• IUL cash value and index performance\n• Documents on file\n• How to contact your advisor Kassandra\n\nFor any changes to your coverage, I'll point you to Kassandra — she handles all account modifications.`,
+    response: `I can answer questions about your existing policies, including:\n\n• Coverage amounts and policy details\n• Monthly premiums and payment breakdown\n• Beneficiary information\n• Renewal dates and terms\n• IUL cash value and index performance\n• Documents on file\n• How to contact your advisor Elli\n\nFor any changes to your coverage, I'll point you to Elli — she handles all account modifications.`,
   },
 ]
 
 // Fallback response for anything that doesn't match
-const FALLBACK_RESPONSE = `That's a good question, Sarah — but it's a bit outside what I can look up directly from your policy data. For a precise answer, I'd recommend reaching out to Kassandra.\n\n📧 kassandra@visionaryfinancial.com\n📞 (602) 919-9245\n\nShe's available Monday–Friday, 9am–5pm MST and typically responds within one business day. You can also schedule a call from your My Advisor page.`
+const FALLBACK_RESPONSE = `That's a good question, Sarah — but it's a bit outside what I can look up directly from your policy data. For a precise answer, I'd recommend reaching out to Elli.\n\n📧 elli@visionaryfinancial.com\n📞 (602) 919-9245\n\nShe's available Monday–Friday, 9am–5pm MST and typically responds within one business day. You can also schedule a call from your My Advisor page.`
 
 function getMockResponse(question) {
   const q = question.toLowerCase()

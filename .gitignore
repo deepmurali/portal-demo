@@ -1,3 +1,12 @@
+# Environment — never commit real keys
+.env
+
+# Graphify — generated, rebuild with: ANTHROPIC_API_KEY=... graphify . --backend claude
+graphify-out/
+
+# Claude Code — local overrides only (.claude/settings.json is committed)
+.claude/settings.local.json
+
 # Logs
 logs
 *.log

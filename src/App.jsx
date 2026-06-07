@@ -1,18 +1,30 @@
 /**
- * App.jsx — Root component for Visionary Financial Client Portal
- * Handles auth state and routing between Login and Dashboard views.
+ * App.jsx — Root component for Visionary Financial portals.
+ * Three roles: client → Dashboard, agent → AgentDashboard, owner → OwnerDashboard
+ * Auth persisted in localStorage per role. Bad state → redirected to correct portal.
  */
 
 import { useState } from 'react'
 import './App.css'
 import Login from './components/Login'
 import Dashboard from './components/Dashboard'
+import AgentDashboard from './agent/AgentDashboard'
+import OwnerDashboard from './owner/OwnerDashboard'
 
 export default function App() {
-  // Persist login state across page refreshes via localStorage
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
     return localStorage.getItem('vf_auth') === 'true'
   })
+
+  const [isAgentAuthenticated, setIsAgentAuthenticated] = useState(() => {
+    return localStorage.getItem('vf_agent_auth') === 'true'
+  })
+
+  const [isOwnerAuthenticated, setIsOwnerAuthenticated] = useState(() => {
+    return localStorage.getItem('vf_owner_auth') === 'true'
+  })
+
+  // ── Login handlers ────────────────────────────────────────────────────────
 
   const handleLogin = () => {
     localStorage.setItem('vf_auth', 'true')
@@ -20,17 +32,68 @@ export default function App() {
     setIsAuthenticated(true)
   }
 
+  const handleAgentLogin = () => {
+    localStorage.setItem('vf_agent_auth', 'true')
+    localStorage.setItem('vf_agent_last_login', new Date().toISOString())
+    setIsAgentAuthenticated(true)
+  }
+
+  const handleOwnerLogin = () => {
+    localStorage.setItem('vf_owner_auth', 'true')
+    localStorage.setItem('vf_owner_last_login', new Date().toISOString())
+    setIsOwnerAuthenticated(true)
+  }
+
+  // ── Logout handlers ───────────────────────────────────────────────────────
+
   const handleLogout = () => {
     localStorage.removeItem('vf_auth')
     setIsAuthenticated(false)
   }
 
+  const handleAgentLogout = () => {
+    localStorage.removeItem('vf_agent_auth')
+    setIsAgentAuthenticated(false)
+  }
+
+  const handleOwnerLogout = () => {
+    localStorage.removeItem('vf_owner_auth')
+    setIsOwnerAuthenticated(false)
+  }
+
+  // ── Role-based routing: owner > agent > client ────────────────────────────
+
+  if (isOwnerAuthenticated) {
+    return (
+      <div style={{ height: '100%', minHeight: '100vh' }}>
+        <OwnerDashboard onLogout={handleOwnerLogout} />
+      </div>
+    )
+  }
+
+  if (isAgentAuthenticated) {
+    return (
+      <div style={{ height: '100%', minHeight: '100vh' }}>
+        <AgentDashboard onLogout={handleAgentLogout} />
+      </div>
+    )
+  }
+
+  if (isAuthenticated) {
+    return (
+      <div style={{ height: '100%', minHeight: '100vh' }}>
+        <Dashboard onLogout={handleLogout} />
+      </div>
+    )
+  }
+
   return (
     <div style={{ height: '100%', minHeight: '100vh' }}>
-      {isAuthenticated
-        ? <Dashboard onLogout={handleLogout} />
-        : <Login onLogin={handleLogin} />
-      }
+      <Login
+        onLogin={handleLogin}
+        onAgentLogin={handleAgentLogin}
+        onOwnerLogin={handleOwnerLogin}
+      />
     </div>
   )
 }

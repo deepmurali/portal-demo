@@ -1,149 +1,486 @@
 /**
  * AgentLeads.jsx — Lead pipeline for Marcus Webb (a-001).
- * Pipeline summary · filter · lead cards with staleness highlighting · inline notes + status
+ * List view (sortable table) · Kanban view (drag-drop) · Lead detail drawer
  */
 
-import { useState } from 'react'
-import { leadsByAgent } from '../../data/mockData'
+import { useState, useMemo } from 'react'
+import { leadsByAgent, AGENT_MAP, tasksByClient } from '../../data/mockData'
 
 const AGENT_ID  = 'a-001'
-const ALL_LEADS = leadsByAgent(AGENT_ID)
+const INIT_LEADS = leadsByAgent(AGENT_ID)
 
-const STAGES = ['New', 'Contacted', 'In Progress', 'Converted', 'Closed Lost']
+const TODAY = new Date('2026-06-07')
+
+const STAGES = ['New', 'Contacted', 'Proposal Sent', 'Negotiating', 'Closed Won', 'Closed Lost']
+const PIPELINE_STAGES = ['New', 'Contacted', 'Proposal Sent', 'Negotiating']
 
 const STAGE_META = {
-  New:          { color: '#6B6A63', bg: 'rgba(107,106,99,0.1)'  },
-  Contacted:    { color: '#C47F5A', bg: 'rgba(196,127,90,0.1)'  },
-  'In Progress':{ color: '#2D6A4F', bg: 'rgba(45,106,79,0.1)'   },
-  Converted:    { color: '#1A1A18', bg: 'rgba(26,26,24,0.08)'   },
-  'Closed Lost':{ color: '#D0342C', bg: 'rgba(208,52,44,0.1)'   },
+  'New':           { color: '#6B6A63', bg: 'rgba(107,106,99,0.1)',  colBg: '#F5F3EF' },
+  'Contacted':     { color: '#C47F5A', bg: 'rgba(196,127,90,0.1)',  colBg: '#FEF8F3' },
+  'Proposal Sent': { color: '#1A1A18', bg: 'rgba(26,26,24,0.08)',   colBg: '#F5F3EF' },
+  'Negotiating':   { color: '#2D6A4F', bg: 'rgba(45,106,79,0.1)',   colBg: '#F0FAF4' },
+  'Closed Won':    { color: '#2D6A4F', bg: 'rgba(45,106,79,0.15)',  colBg: '#EAF7EE' },
+  'Closed Lost':   { color: '#D0342C', bg: 'rgba(208,52,44,0.1)',   colBg: '#FEF0EF' },
 }
 
 const SOURCE_META = {
-  Referral:      { color: '#2D6A4F', bg: 'rgba(45,106,79,0.1)'   },
-  Website:       { color: '#C47F5A', bg: 'rgba(196,127,90,0.1)'  },
-  LinkedIn:      { color: '#1A1A18', bg: 'rgba(26,26,24,0.08)'   },
-  Seminar:       { color: '#6B6A63', bg: 'rgba(107,106,99,0.1)'  },
-  'Cold Outreach':{ color: '#9B9A93', bg: 'rgba(155,154,147,0.1)'},
+  'Referral':      { color: '#2D6A4F', bg: 'rgba(45,106,79,0.1)'   },
+  'Website':       { color: '#C47F5A', bg: 'rgba(196,127,90,0.1)'  },
+  'LinkedIn':      { color: '#1A1A18', bg: 'rgba(26,26,24,0.08)'   },
+  'Seminar':       { color: '#6B6A63', bg: 'rgba(107,106,99,0.1)'  },
+  'Cold Outreach': { color: '#9B9A93', bg: 'rgba(155,154,147,0.08)'},
 }
 
-// Days since a date string like "May 30, 2026"
 function daysSince(dateStr) {
-  if (!dateStr) return null
-  const then = new Date(dateStr)
-  const now  = new Date('2026-06-07')
-  return Math.floor((now - then) / (1000 * 60 * 60 * 24))
+  if (!dateStr) return 0
+  const d = new Date(dateStr)
+  return Math.floor((TODAY - d) / (1000 * 60 * 60 * 24))
 }
 
-// ── Lead card ─────────────────────────────────────────────────────────────────
+function isStale(lead) {
+  const days = lead.lastContact ? daysSince(lead.lastContact) : daysSince(lead.createdDate)
+  return lead.lastContact ? days >= 7 : days >= 2
+}
 
-function LeadCard({ lead, onUpdateStatus, onUpdateNotes }) {
-  const [editingNote, setEditingNote] = useState(false)
-  const [noteVal,     setNoteVal]     = useState(lead.notes)
-  const [hovered,     setHovered]     = useState(false)
+// ── Lead detail drawer ────────────────────────────────────────────────────────
 
-  const stageMeta  = STAGE_META[lead.status]  || STAGE_META.New
-  const sourceMeta = SOURCE_META[lead.source] || SOURCE_META['Cold Outreach']
+function LeadDetailDrawer({ lead, onClose, onUpdateStatus, onUpdateNotes }) {
+  const [note, setNote]   = useState('')
+  const [notes, setNotes] = useState([
+    { id: 'n0', content: lead.notes, ts: lead.createdDate + ' · 9:00 AM' }
+  ])
 
-  const daysSinceContact = lead.lastContact ? daysSince(lead.lastContact) : null
-  const isStale = lead.lastContact ? daysSinceContact >= 7 : daysSince(lead.createdDate) >= 2
-  const noContact = !lead.lastContact
+  function addNote() {
+    if (!note.trim()) return
+    setNotes(prev => [{ id: 'n' + Date.now(), content: note.trim(), ts: 'Jun 7, 2026 · ' + new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) }, ...prev])
+    setNote('')
+  }
+
+  const linkedTasks = tasksByClient(lead.id) // usually empty for leads, shown for completeness
+  const stageMeta   = STAGE_META[lead.status] || STAGE_META.New
+  const stale       = isStale(lead)
+
+  return (
+    <div style={d.overlay} onClick={onClose}>
+      <div style={d.drawer} onClick={e => e.stopPropagation()}>
+
+        {/* Header */}
+        <div style={d.head}>
+          <div>
+            <div style={d.leadName}>{lead.name}</div>
+            <div style={d.leadContact}>{lead.email} · {lead.phone}</div>
+          </div>
+          <button onClick={onClose} style={d.closeBtn}
+            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F0EDE6'}
+            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F5F3EF'}
+          >✕</button>
+        </div>
+
+        {/* Stage + meta */}
+        <div style={d.section}>
+          <div style={d.row}>
+            <span style={d.fieldLabel}>Stage</span>
+            <select
+              value={lead.status}
+              onChange={e => onUpdateStatus(lead.id, e.target.value)}
+              style={{ ...d.stageSelect, color: stageMeta.color, backgroundColor: stageMeta.bg }}
+            >
+              {STAGES.map(s => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </div>
+          <div style={d.row}>
+            <span style={d.fieldLabel}>Source</span>
+            <span style={{ ...d.sourceBadge, color: SOURCE_META[lead.source]?.color || '#6B6A63', backgroundColor: SOURCE_META[lead.source]?.bg || '#F0EDE6' }}>{lead.source}</span>
+          </div>
+          <div style={d.row}>
+            <span style={d.fieldLabel}>Added</span>
+            <span style={d.fieldValue}>{lead.createdDate}</span>
+          </div>
+          <div style={d.row}>
+            <span style={d.fieldLabel}>Last contact</span>
+            <span style={{ ...d.fieldValue, color: stale ? '#D0342C' : '#1A1A18' }}>
+              {lead.lastContact || 'Never'}
+              {stale && ' ⚠'}
+            </span>
+          </div>
+          <div style={d.row}>
+            <span style={d.fieldLabel}>Days in pipeline</span>
+            <span style={d.fieldValue}>{daysSince(lead.createdDate)} days</span>
+          </div>
+        </div>
+
+        {/* Stage history */}
+        <div style={d.sectionHead}>Stage History</div>
+        <div style={d.section}>
+          {[
+            { stage: 'New', date: lead.createdDate, done: true },
+            { stage: 'Contacted', date: lead.lastContact, done: !!lead.lastContact },
+            { stage: lead.status, date: 'Jun 7, 2026', done: !['New','Contacted'].includes(lead.status) },
+          ].filter((e, i, arr) => arr.findIndex(x => x.stage === e.stage) === i).map((e, i) => (
+            <div key={i} style={d.historyRow}>
+              <div style={{ ...d.historyDot, backgroundColor: e.done ? '#2D6A4F' : '#E8E6DF' }} />
+              <div style={d.historyLabel}>{e.stage}</div>
+              <div style={d.historyDate}>{e.done ? e.date || '—' : 'Pending'}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Notes */}
+        <div style={d.sectionHead}>Notes</div>
+        <div style={d.section}>
+          <textarea
+            value={note}
+            onChange={e => setNote(e.target.value)}
+            placeholder="Add a note…"
+            style={d.textarea}
+            rows={2}
+          />
+          <button onClick={addNote} style={d.addNoteBtn}
+            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#333330'}
+            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#1A1A18'}
+          >Add Note</button>
+
+          <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {notes.map(n => (
+              <div key={n.id} style={d.noteCard}>
+                <div style={d.noteTs}>{n.ts}</div>
+                <div style={d.noteText}>{n.content}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const d = {
+  overlay: {
+    position: 'fixed', inset: 0, zIndex: 300,
+    backgroundColor: 'rgba(26,26,24,0.3)',
+    backdropFilter: 'blur(2px)',
+  },
+  drawer: {
+    position: 'absolute', top: 0, right: 0, bottom: 0,
+    width: '380px', backgroundColor: '#FFFFFF',
+    borderLeft: '1px solid #E8E6DF',
+    boxShadow: '-8px 0 32px rgba(0,0,0,0.12)',
+    overflowY: 'auto', display: 'flex', flexDirection: 'column',
+  },
+  head: {
+    display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
+    padding: '20px', borderBottom: '1px solid #F0EDE6',
+  },
+  leadName: {
+    fontFamily: "'Playfair Display', serif",
+    fontSize: '18px', fontWeight: '600', color: '#1A1A18', marginBottom: '3px',
+  },
+  leadContact: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', color: '#6B6A63',
+  },
+  closeBtn: {
+    width: '28px', height: '28px', border: 'none',
+    backgroundColor: '#F5F3EF', borderRadius: '6px',
+    cursor: 'pointer', fontSize: '12px', color: '#6B6A63',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    flexShrink: 0, transition: 'background-color 150ms',
+  },
+  section: { padding: '14px 20px', borderBottom: '1px solid #F5F3EF' },
+  sectionHead: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '11px', fontWeight: '700', color: '#9B9A93',
+    textTransform: 'uppercase', letterSpacing: '0.06em',
+    padding: '12px 20px 4px',
+  },
+  row: {
+    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+    padding: '6px 0', gap: '12px',
+  },
+  fieldLabel: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', color: '#9B9A93', flexShrink: 0,
+  },
+  fieldValue: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', color: '#1A1A18',
+  },
+  stageSelect: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', fontWeight: '600',
+    border: 'none', borderRadius: '6px', padding: '4px 8px',
+    cursor: 'pointer', outline: 'none',
+  },
+  sourceBadge: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '11px', fontWeight: '600',
+    borderRadius: '4px', padding: '2px 7px',
+  },
+  historyRow: {
+    display: 'flex', alignItems: 'center', gap: '10px', padding: '4px 0',
+  },
+  historyDot: {
+    width: '8px', height: '8px', borderRadius: '50%', flexShrink: 0,
+  },
+  historyLabel: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', color: '#1A1A18', flex: 1,
+  },
+  historyDate: {
+    fontFamily: "'DM Mono', monospace",
+    fontSize: '11px', color: '#9B9A93',
+  },
+  textarea: {
+    width: '100%', fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px', color: '#1A1A18', lineHeight: '1.5',
+    border: '1px solid #E8E6DF', borderRadius: '6px',
+    padding: '8px 10px', outline: 'none', resize: 'vertical',
+    boxSizing: 'border-box', backgroundColor: '#FAFAF8',
+    display: 'block', marginBottom: '8px',
+  },
+  addNoteBtn: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', fontWeight: '500',
+    color: '#FAF9F6', backgroundColor: '#1A1A18',
+    border: 'none', borderRadius: '6px',
+    padding: '6px 14px', cursor: 'pointer',
+    transition: 'background-color 150ms',
+  },
+  noteCard: {
+    backgroundColor: '#FAFAF8', border: '1px solid #F0EDE6',
+    borderRadius: '6px', padding: '8px 10px',
+  },
+  noteTs: {
+    fontFamily: "'DM Mono', monospace",
+    fontSize: '10px', color: '#9B9A93', marginBottom: '4px',
+  },
+  noteText: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12.5px', color: '#1A1A18', lineHeight: '1.5',
+  },
+}
+
+// ── List view ─────────────────────────────────────────────────────────────────
+
+const SORT_COLS = [
+  { key: 'name',    label: 'Name'       },
+  { key: 'source',  label: 'Source'     },
+  { key: 'status',  label: 'Stage'      },
+  { key: 'contact', label: 'Last Contact'},
+  { key: 'days',    label: 'Days In'    },
+]
+
+function ListView({ leads, onSelect, onUpdateStatus }) {
+  const [sortKey, setSortKey]   = useState('days')
+  const [sortAsc, setSortAsc]   = useState(false)
+  const [hoveredId, setHoveredId] = useState(null)
+
+  function handleSort(key) {
+    if (sortKey === key) setSortAsc(a => !a)
+    else { setSortKey(key); setSortAsc(true) }
+  }
+
+  const sorted = useMemo(() => {
+    return [...leads].sort((a, b) => {
+      let va, vb
+      if (sortKey === 'name')    { va = a.name;    vb = b.name }
+      if (sortKey === 'source')  { va = a.source;  vb = b.source }
+      if (sortKey === 'status')  { va = STAGES.indexOf(a.status); vb = STAGES.indexOf(b.status); return sortAsc ? va - vb : vb - va }
+      if (sortKey === 'contact') { va = a.lastContact || ''; vb = b.lastContact || '' }
+      if (sortKey === 'days')    { va = daysSince(a.createdDate); vb = daysSince(b.createdDate); return sortAsc ? va - vb : vb - va }
+      if (va === undefined) return 0
+      return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va)
+    })
+  }, [leads, sortKey, sortAsc])
+
+  return (
+    <div style={lv.tableCard}>
+      {/* Header */}
+      <div style={lv.head}>
+        {SORT_COLS.map(col => (
+          <div
+            key={col.key}
+            style={lv.headCell}
+            onClick={() => handleSort(col.key)}
+          >
+            {col.label}
+            {sortKey === col.key && (
+              <span style={{ marginLeft: '4px', opacity: 0.6 }}>{sortAsc ? '↑' : '↓'}</span>
+            )}
+          </div>
+        ))}
+        <div style={lv.headCell}>Notes</div>
+      </div>
+
+      {/* Rows */}
+      {sorted.map(lead => {
+        const sm     = STAGE_META[lead.status] || STAGE_META.New
+        const srcm   = SOURCE_META[lead.source] || SOURCE_META['Cold Outreach']
+        const stale  = isStale(lead)
+        const days   = daysSince(lead.createdDate)
+
+        return (
+          <div
+            key={lead.id}
+            style={{ ...lv.row, backgroundColor: hoveredId === lead.id ? '#FDFCFA' : 'transparent' }}
+            onMouseEnter={() => setHoveredId(lead.id)}
+            onMouseLeave={() => setHoveredId(null)}
+          >
+            {/* Name */}
+            <div style={lv.nameCell}>
+              <button onClick={() => onSelect(lead)} style={lv.nameBtn}
+                onMouseEnter={e => { e.currentTarget.style.color = '#C47F5A' }}
+                onMouseLeave={e => { e.currentTarget.style.color = '#1A1A18' }}
+              >
+                {lead.name}
+              </button>
+              <div style={lv.contactSub}>{lead.email}</div>
+            </div>
+
+            {/* Source */}
+            <div style={lv.cell}>
+              <span style={{ ...lv.badge, color: srcm.color, backgroundColor: srcm.bg }}>{lead.source}</span>
+            </div>
+
+            {/* Stage */}
+            <div style={lv.cell}>
+              <span style={{ ...lv.badge, color: sm.color, backgroundColor: sm.bg }}>{lead.status}</span>
+            </div>
+
+            {/* Last contact */}
+            <div style={{ ...lv.cell, ...lv.mono, color: stale ? '#D0342C' : '#6B6A63' }}>
+              {lead.lastContact || '—'}
+              {stale && !lead.lastContact && <span style={lv.stalePip}> ⚠</span>}
+            </div>
+
+            {/* Days in pipeline */}
+            <div style={{ ...lv.cell, ...lv.mono }}>{days}d</div>
+
+            {/* Notes (inline, truncated) */}
+            <div style={lv.notesCell} title={lead.notes}>{lead.notes}</div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+const lv = {
+  tableCard: {
+    backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF',
+    borderRadius: '14px', overflow: 'hidden',
+    boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+  },
+  head: {
+    display: 'grid',
+    gridTemplateColumns: '180px 120px 140px 130px 70px 1fr',
+    padding: '10px 18px',
+    backgroundColor: '#FAFAF8', borderBottom: '1px solid #F0EDE6',
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '11px', fontWeight: '600', color: '#9B9A93',
+    textTransform: 'uppercase', letterSpacing: '0.05em',
+    cursor: 'pointer', userSelect: 'none',
+  },
+  headCell: { display: 'flex', alignItems: 'center' },
+  row: {
+    display: 'grid',
+    gridTemplateColumns: '180px 120px 140px 130px 70px 1fr',
+    padding: '12px 18px',
+    borderBottom: '1px solid #F5F3EF',
+    alignItems: 'center',
+    transition: 'background-color 120ms ease',
+  },
+  nameCell: {},
+  nameBtn: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px', fontWeight: '500', color: '#1A1A18',
+    background: 'none', border: 'none', padding: 0, cursor: 'pointer',
+    display: 'block', textAlign: 'left',
+    transition: 'color 150ms ease',
+  },
+  contactSub: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '11px', color: '#9B9A93', marginTop: '1px',
+  },
+  cell: { fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#1A1A18' },
+  mono: { fontFamily: "'DM Mono', monospace", fontSize: '12px' },
+  badge: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '11px', fontWeight: '600',
+    borderRadius: '20px', padding: '2px 9px', display: 'inline-block',
+  },
+  stalePip: { color: '#D0342C' },
+  notesCell: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', color: '#6B6A63',
+    overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+    paddingRight: '8px',
+  },
+}
+
+// ── Kanban view ───────────────────────────────────────────────────────────────
+
+function KanbanCard({ lead, onSelect, dragging }) {
+  const sm    = STAGE_META[lead.status] || STAGE_META.New
+  const srcm  = SOURCE_META[lead.source] || SOURCE_META['Cold Outreach']
+  const stale = isStale(lead)
+  const days  = daysSince(lead.createdDate)
+
+  return (
+    <div
+      draggable
+      onDragStart={e => { e.dataTransfer.setData('leadId', lead.id); e.dataTransfer.effectAllowed = 'move' }}
+      onClick={() => onSelect(lead)}
+      style={{
+        ...k.card,
+        opacity: dragging === lead.id ? 0.5 : 1,
+        borderLeft: stale ? '3px solid #D0342C' : '3px solid transparent',
+      }}
+      onMouseEnter={e => { e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)'; e.currentTarget.style.transform = 'translateY(-1px)' }}
+      onMouseLeave={e => { e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.06)'; e.currentTarget.style.transform = 'none' }}
+    >
+      <div style={k.cardName}>{lead.name}</div>
+      <div style={k.cardMeta}>
+        <span style={{ ...k.srcBadge, color: srcm.color, backgroundColor: srcm.bg }}>{lead.source}</span>
+        <span style={k.days}>{days}d</span>
+      </div>
+      {stale && (
+        <div style={k.staleChip}>
+          {lead.lastContact ? `${daysSince(lead.lastContact)}d no contact` : 'Not contacted'}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function KanbanColumn({ stage, leads, onSelect, onDrop, dragOver, setDragOver, dragging }) {
+  const meta = STAGE_META[stage] || STAGE_META.New
+  const isOver = dragOver === stage
 
   return (
     <div
       style={{
-        ...s.card,
-        boxShadow: hovered ? '0 4px 16px rgba(0,0,0,0.08)' : '0 1px 3px rgba(0,0,0,0.05)',
-        transform: hovered ? 'translateY(-1px)' : 'none',
-        borderLeft: isStale ? '3px solid #D0342C' : '3px solid transparent',
+        ...k.col,
+        backgroundColor: isOver ? meta.colBg : '#F5F3EF',
+        borderColor: isOver ? meta.color : 'transparent',
       }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onDragOver={e => { e.preventDefault(); setDragOver(stage) }}
+      onDragLeave={() => setDragOver(null)}
+      onDrop={e => { e.preventDefault(); onDrop(e, stage); setDragOver(null) }}
     >
-      {/* ── Top row ── */}
-      <div style={s.cardTop}>
-        <div style={s.cardLeft}>
-          <div style={s.leadAvatar}>
-            {lead.name.split(' ').map(w => w[0]).join('').slice(0, 2)}
-          </div>
-          <div>
-            <div style={s.leadName}>{lead.name}</div>
-            <div style={s.leadContact}>{lead.email} · {lead.phone}</div>
-          </div>
-        </div>
-        <div style={s.cardRight}>
-          {isStale && (
-            <span style={s.staleChip}>
-              {noContact ? 'No contact' : `${daysSinceContact}d stale`}
-            </span>
-          )}
-          <select
-            value={lead.status}
-            onChange={e => onUpdateStatus(lead.id, e.target.value)}
-            style={{ ...s.stageSelect, color: stageMeta.color, backgroundColor: stageMeta.bg }}
-          >
-            {STAGES.map(st => (
-              <option key={st} value={st}>{st}</option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {/* ── Meta row ── */}
-      <div style={s.metaRow}>
-        <span style={{ ...s.sourceBadge, color: sourceMeta.color, backgroundColor: sourceMeta.bg }}>
-          {lead.source}
+      <div style={k.colHead}>
+        <span style={{ ...k.stageLabel, color: meta.color }}>{stage}</span>
+        <span style={{ ...k.colCount, color: meta.color, backgroundColor: meta.bg }}>
+          {leads.length}
         </span>
-        <span style={s.metaDot}>·</span>
-        <span style={s.metaText}>Added {lead.createdDate}</span>
-        {lead.lastContact && (
-          <>
-            <span style={s.metaDot}>·</span>
-            <span style={s.metaText}>Last contact {lead.lastContact}</span>
-          </>
-        )}
-        {!lead.lastContact && (
-          <>
-            <span style={s.metaDot}>·</span>
-            <span style={{ ...s.metaText, color: '#D0342C', fontWeight: '500' }}>Never contacted</span>
-          </>
-        )}
       </div>
-
-      {/* ── Notes ── */}
-      <div style={s.notesSection}>
-        {editingNote ? (
-          <div style={s.noteEdit}>
-            <textarea
-              value={noteVal}
-              onChange={e => setNoteVal(e.target.value)}
-              style={s.noteTextarea}
-              rows={3}
-              autoFocus
-            />
-            <div style={s.noteActions}>
-              <button
-                onClick={() => { onUpdateNotes(lead.id, noteVal); setEditingNote(false) }}
-                style={s.noteSave}
-                onMouseEnter={e => e.currentTarget.style.backgroundColor = '#333330'}
-                onMouseLeave={e => e.currentTarget.style.backgroundColor = '#1A1A18'}
-              >
-                Save
-              </button>
-              <button
-                onClick={() => { setNoteVal(lead.notes); setEditingNote(false) }}
-                style={s.noteCancel}
-                onMouseEnter={e => e.currentTarget.style.backgroundColor = '#E8E6DF'}
-                onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F0EDE6'}
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div style={s.noteView} onClick={() => setEditingNote(true)}>
-            <span style={s.noteText}>{noteVal || 'No notes — click to add'}</span>
-            <button style={s.editBtn}>Edit</button>
+      <div style={k.cards}>
+        {leads.map(l => (
+          <KanbanCard key={l.id} lead={l} onSelect={onSelect} dragging={dragging} />
+        ))}
+        {leads.length === 0 && (
+          <div style={{ ...k.empty, borderColor: isOver ? meta.color : '#E8E6DF' }}>
+            {isOver ? 'Drop here' : 'Empty'}
           </div>
         )}
       </div>
@@ -151,34 +488,97 @@ function LeadCard({ lead, onUpdateStatus, onUpdateNotes }) {
   )
 }
 
+const k = {
+  col: {
+    flex: '0 0 200px', borderRadius: '12px',
+    border: '2px dashed transparent',
+    padding: '12px', transition: 'background-color 150ms, border-color 150ms',
+    minHeight: '300px',
+  },
+  colHead: {
+    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+    marginBottom: '10px',
+  },
+  stageLabel: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', fontWeight: '700',
+    textTransform: 'uppercase', letterSpacing: '0.05em',
+  },
+  colCount: {
+    fontFamily: "'DM Mono', monospace",
+    fontSize: '11px', fontWeight: '700',
+    borderRadius: '10px', padding: '1px 7px',
+  },
+  cards: { display: 'flex', flexDirection: 'column', gap: '8px' },
+  card: {
+    backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF',
+    borderRadius: '8px', padding: '10px 12px',
+    cursor: 'grab', transition: 'transform 150ms, box-shadow 150ms',
+    boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
+  },
+  cardName: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px', fontWeight: '500', color: '#1A1A18', marginBottom: '6px',
+  },
+  cardMeta: { display: 'flex', alignItems: 'center', gap: '6px' },
+  srcBadge: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '10px', fontWeight: '600',
+    borderRadius: '4px', padding: '2px 6px',
+  },
+  days: {
+    fontFamily: "'DM Mono', monospace",
+    fontSize: '11px', color: '#9B9A93',
+  },
+  staleChip: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '10px', fontWeight: '600',
+    color: '#D0342C', marginTop: '6px',
+  },
+  empty: {
+    border: '2px dashed', borderRadius: '6px',
+    padding: '20px', textAlign: 'center',
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', color: '#9B9A93',
+    transition: 'border-color 150ms',
+  },
+}
+
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function AgentLeads() {
-  const [leads,  setLeads]  = useState(ALL_LEADS.map(l => ({ ...l })))
-  const [filter, setFilter] = useState('All')
+  const [leads,        setLeads]        = useState(INIT_LEADS.map(l => ({ ...l })))
+  const [view,         setView]         = useState('list')
+  const [filter,       setFilter]       = useState('All')
+  const [selectedLead, setSelectedLead] = useState(null)
+  const [dragging,     setDragging]     = useState(null)
+  const [dragOver,     setDragOver]     = useState(null)
 
-  function updateStatus(id, newStatus) {
-    setLeads(prev => prev.map(l => l.id === id ? { ...l, status: newStatus } : l))
+  function updateStatus(id, status) {
+    setLeads(prev => prev.map(l => l.id === id ? { ...l, status } : l))
+    if (selectedLead?.id === id) setSelectedLead(prev => ({ ...prev, status }))
   }
 
   function updateNotes(id, notes) {
     setLeads(prev => prev.map(l => l.id === id ? { ...l, notes } : l))
   }
 
-  const pipeline = leads.filter(l => !['Converted', 'Closed Lost'].includes(l.status))
-  const staleCount = pipeline.filter(l => {
-    const days = l.lastContact ? daysSince(l.lastContact) : daysSince(l.createdDate)
-    return days >= 2
-  }).length
+  function onDrop(e, stage) {
+    const id = e.dataTransfer.getData('leadId')
+    if (id) updateStatus(id, stage)
+    setDragging(null)
+  }
 
-  const STAGE_COUNTS = STAGES.reduce((acc, st) => {
-    acc[st] = leads.filter(l => l.status === st).length
-    return acc
-  }, {})
+  const pipeline = leads.filter(l => PIPELINE_STAGES.includes(l.status))
+  const staleCount = pipeline.filter(isStale).length
 
-  const FILTERS = ['All', 'New', 'Contacted', 'In Progress', 'Converted', 'Closed Lost']
+  const FILTER_OPTS = ['All', ...STAGES]
+  const counts = Object.fromEntries(STAGES.map(s => [s, leads.filter(l => l.status === s).length]))
+  counts.All = leads.length
 
   const filtered = filter === 'All' ? leads : leads.filter(l => l.status === filter)
+
+  const byStage = Object.fromEntries(STAGES.map(s => [s, leads.filter(l => l.status === s)]))
 
   return (
     <div className="fade-in" style={s.page}>
@@ -187,85 +587,123 @@ export default function AgentLeads() {
       <div style={s.header}>
         <div>
           <h1 style={s.title}>Pipeline</h1>
-          <p style={s.sub}>{pipeline.length} active leads · {staleCount > 0 ? `${staleCount} need follow-up` : 'all up to date'}</p>
+          <p style={s.sub}>{pipeline.length} active leads{staleCount > 0 ? ` · ${staleCount} need follow-up` : ''}</p>
+        </div>
+        {/* View toggle */}
+        <div style={s.viewToggle}>
+          <button onClick={() => setView('list')} style={{ ...s.viewBtn, ...(view === 'list' ? s.viewBtnActive : {}) }}>
+            ≡ List
+          </button>
+          <button onClick={() => setView('kanban')} style={{ ...s.viewBtn, ...(view === 'kanban' ? s.viewBtnActive : {}) }}>
+            ⊞ Kanban
+          </button>
         </div>
       </div>
 
-      {/* ── Pipeline summary bar ────────────────── */}
+      {/* ── Pipeline summary ─────────────────────── */}
       <div style={s.summaryBar}>
         {STAGES.map((st, i) => {
-          const count = STAGE_COUNTS[st]
-          const meta  = STAGE_META[st]
+          const meta = STAGE_META[st]
           return (
-            <div key={st} style={{
-              ...s.summaryItem,
-              borderRight: i < STAGES.length - 1 ? '1px solid #F0EDE6' : 'none',
-            }}>
-              <div style={{ ...s.summaryCount, color: meta.color }}>{count}</div>
+            <div key={st} style={{ ...s.summaryItem, borderRight: i < STAGES.length - 1 ? '1px solid #F0EDE6' : 'none' }}>
+              <div style={{ ...s.summaryCount, color: meta.color }}>{counts[st]}</div>
               <div style={s.summaryLabel}>{st}</div>
             </div>
           )
         })}
       </div>
 
-      {/* ── Filter pills ────────────────────────── */}
-      <div style={s.pills}>
-        {FILTERS.map(f => {
-          const cnt = f === 'All' ? leads.length : STAGE_COUNTS[f] || 0
-          return (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              style={{
-                ...s.pill,
-                backgroundColor: filter === f ? '#1A1A18' : '#FFFFFF',
-                color:           filter === f ? '#FAF9F6' : '#6B6A63',
-                borderColor:     filter === f ? '#1A1A18' : '#E8E6DF',
-              }}
-            >
+      {/* ── Filter pills (list view only) ────────── */}
+      {view === 'list' && (
+        <div style={s.pills}>
+          {['All', ...STAGES].map(f => (
+            <button key={f} onClick={() => setFilter(f)} style={{
+              ...s.pill,
+              backgroundColor: filter === f ? '#1A1A18' : '#FFFFFF',
+              color:           filter === f ? '#FAF9F6' : '#6B6A63',
+              borderColor:     filter === f ? '#1A1A18' : '#E8E6DF',
+            }}>
               {f}
-              <span style={{
-                ...s.pillCount,
-                backgroundColor: filter === f ? 'rgba(255,255,255,0.2)' : '#F0EDE6',
-                color:           filter === f ? '#FAF9F6' : '#6B6A63',
-              }}>
-                {cnt}
+              <span style={{ ...s.pillCnt, backgroundColor: filter === f ? 'rgba(255,255,255,0.2)' : '#F0EDE6', color: filter === f ? '#FAF9F6' : '#6B6A63' }}>
+                {counts[f] ?? filtered.length}
               </span>
             </button>
-          )
-        })}
-      </div>
+          ))}
+        </div>
+      )}
 
-      {/* ── Lead cards ──────────────────────────── */}
-      <div style={s.cardList}>
-        {filtered.length === 0 ? (
-          <div style={s.empty}>No leads in this stage.</div>
-        ) : (
-          filtered.map(lead => (
-            <LeadCard
-              key={lead.id}
-              lead={lead}
-              onUpdateStatus={updateStatus}
-              onUpdateNotes={updateNotes}
+      {/* ── Views ───────────────────────────────── */}
+      {view === 'list' && (
+        <ListView
+          leads={filtered}
+          onSelect={setSelectedLead}
+          onUpdateStatus={updateStatus}
+        />
+      )}
+
+      {view === 'kanban' && (
+        <div style={s.kanbanWrap}>
+          {STAGES.map(stage => (
+            <KanbanColumn
+              key={stage}
+              stage={stage}
+              leads={byStage[stage] || []}
+              onSelect={setSelectedLead}
+              onDrop={onDrop}
+              dragOver={dragOver}
+              setDragOver={setDragOver}
+              dragging={dragging}
             />
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── Lead detail drawer ───────────────────── */}
+      {selectedLead && (
+        <LeadDetailDrawer
+          lead={selectedLead}
+          onClose={() => setSelectedLead(null)}
+          onUpdateStatus={updateStatus}
+          onUpdateNotes={updateNotes}
+        />
+      )}
     </div>
   )
 }
 
-// ── Styles ────────────────────────────────────────────────────────────────────
+// ── Page styles ───────────────────────────────────────────────────────────────
 
 const s = {
-  page: { maxWidth: '900px', width: '100%' },
-  header: { marginBottom: '24px' },
+  page: { maxWidth: '1200px', width: '100%' },
+
+  header: {
+    display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between',
+    marginBottom: '20px', gap: '16px',
+  },
+
   title: {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '28px', fontWeight: '600',
     color: '#1A1A18', letterSpacing: '-0.03em', marginBottom: '6px',
   },
+
   sub: { fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#6B6A63' },
+
+  viewToggle: {
+    display: 'flex', gap: '4px',
+    backgroundColor: '#F0EDE6', borderRadius: '8px', padding: '3px', flexShrink: 0,
+  },
+
+  viewBtn: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', fontWeight: '500',
+    padding: '5px 14px', border: 'none',
+    borderRadius: '6px', cursor: 'pointer',
+    backgroundColor: 'transparent', color: '#6B6A63',
+    transition: 'background-color 150ms, color 150ms',
+  },
+
+  viewBtnActive: { backgroundColor: '#FFFFFF', color: '#1A1A18', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' },
 
   summaryBar: {
     display: 'flex', backgroundColor: '#FFFFFF',
@@ -275,153 +713,38 @@ const s = {
   },
 
   summaryItem: {
-    flex: 1, padding: '14px 16px', textAlign: 'center',
+    flex: 1, padding: '12px 0', textAlign: 'center',
   },
 
   summaryCount: {
     fontFamily: "'DM Mono', monospace",
-    fontSize: '22px', fontWeight: '600', lineHeight: 1, marginBottom: '4px',
+    fontSize: '20px', fontWeight: '600', lineHeight: 1, marginBottom: '4px',
   },
 
   summaryLabel: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', color: '#9B9A93', fontWeight: '500',
+    fontSize: '10px', color: '#9B9A93', fontWeight: '500',
   },
 
-  pills: { display: 'flex', gap: '6px', marginBottom: '16px', flexWrap: 'wrap' },
+  pills: { display: 'flex', gap: '6px', marginBottom: '14px', flexWrap: 'wrap' },
 
   pill: {
     display: 'flex', alignItems: 'center', gap: '6px',
-    height: '32px', padding: '0 12px',
-    fontFamily: "'DM Sans', sans-serif", fontSize: '13px', fontWeight: '500',
+    height: '30px', padding: '0 10px',
+    fontFamily: "'DM Sans', sans-serif", fontSize: '12px', fontWeight: '500',
     border: '1px solid', borderRadius: '20px', cursor: 'pointer',
     transition: 'background-color 150ms, color 150ms',
   },
 
-  pillCount: {
+  pillCnt: {
     fontFamily: "'DM Mono', monospace",
-    fontSize: '11px', fontWeight: '600',
-    borderRadius: '10px', padding: '1px 6px',
+    fontSize: '10px', fontWeight: '600',
+    borderRadius: '10px', padding: '1px 5px',
   },
 
-  cardList: { display: 'flex', flexDirection: 'column', gap: '12px' },
-
-  card: {
-    backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF',
-    borderRadius: '12px', padding: '18px 20px',
-    transition: 'transform 180ms ease, box-shadow 180ms ease, border-color 120ms ease',
-  },
-
-  cardTop: {
-    display: 'flex', alignItems: 'center',
-    justifyContent: 'space-between', gap: '16px', marginBottom: '10px',
-  },
-
-  cardLeft: { display: 'flex', alignItems: 'center', gap: '12px' },
-
-  leadAvatar: {
-    width: '38px', height: '38px', borderRadius: '50%',
-    backgroundColor: '#1A1A18', color: '#FAF9F6',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', fontWeight: '600', flexShrink: 0,
-  },
-
-  leadName: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px', fontWeight: '600', color: '#1A1A18',
-  },
-
-  leadContact: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', color: '#9B9A93', marginTop: '1px',
-  },
-
-  cardRight: { display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 },
-
-  staleChip: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', fontWeight: '700',
-    color: '#D0342C', backgroundColor: 'rgba(208,52,44,0.1)',
-    borderRadius: '4px', padding: '3px 8px',
-  },
-
-  stageSelect: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', fontWeight: '600',
-    border: 'none', borderRadius: '6px',
-    padding: '5px 10px', cursor: 'pointer', outline: 'none',
-  },
-
-  metaRow: {
-    display: 'flex', alignItems: 'center', gap: '6px',
-    marginBottom: '12px', flexWrap: 'wrap',
-  },
-
-  sourceBadge: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', fontWeight: '600',
-    borderRadius: '4px', padding: '2px 7px',
-  },
-
-  metaDot: { color: '#D4D0C8', fontSize: '12px' },
-
-  metaText: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', color: '#6B6A63',
-  },
-
-  notesSection: {
-    backgroundColor: '#FAFAF8',
-    border: '1px solid #F0EDE6', borderRadius: '8px',
-    padding: '10px 12px',
-  },
-
-  noteView: {
-    display: 'flex', justifyContent: 'space-between',
-    alignItems: 'flex-start', gap: '12px', cursor: 'pointer',
-  },
-
-  noteText: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', color: '#1A1A18', lineHeight: '1.5', flex: 1,
-  },
-
-  editBtn: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', fontWeight: '500', color: '#C47F5A',
-    background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0,
-    padding: 0,
-  },
-
-  noteEdit: {},
-
-  noteTextarea: {
-    width: '100%', fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', color: '#1A1A18', lineHeight: '1.5',
-    border: '1px solid #D4D0C8', borderRadius: '6px',
-    padding: '8px 10px', outline: 'none', resize: 'vertical',
-    boxSizing: 'border-box', backgroundColor: '#FFFFFF',
-  },
-
-  noteActions: { display: 'flex', gap: '8px', marginTop: '8px' },
-
-  noteSave: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', fontWeight: '500', color: '#FAF9F6',
-    backgroundColor: '#1A1A18', border: 'none', borderRadius: '6px',
-    padding: '6px 14px', cursor: 'pointer', transition: 'background-color 150ms',
-  },
-
-  noteCancel: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', fontWeight: '500', color: '#1A1A18',
-    backgroundColor: '#F0EDE6', border: 'none', borderRadius: '6px',
-    padding: '6px 14px', cursor: 'pointer', transition: 'background-color 150ms',
-  },
-
-  empty: {
-    padding: '48px', textAlign: 'center',
-    fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#9B9A93',
+  kanbanWrap: {
+    display: 'flex', gap: '8px',
+    overflowX: 'auto', paddingBottom: '12px',
+    alignItems: 'flex-start',
   },
 }

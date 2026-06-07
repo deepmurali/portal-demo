@@ -18,7 +18,7 @@ const AGENT_PERF = AGENTS.map(agent => {
   const policies = clients.flatMap(c => policiesByClient(c.id))
   const tasks    = tasksByAgent(agent.id)
   const leads    = leadsByAgent(agent.id)
-  const pipelineLeads = leads.filter(l => !['Converted', 'Closed Lost'].includes(l.status))
+  const pipelineLeads = leads.filter(l => !['Closed Won', 'Closed Lost'].includes(l.status))
   const completedThisMonth = tasks.filter(t => t.completed).length
 
   const TRAINING_DATA = {
@@ -250,7 +250,7 @@ export default function OwnerOverview() {
   }
 
   const activePolicies = POLICIES.filter(p => p.status === 'Active').length
-  const pipelineLeads  = LEADS.filter(l => !['Converted', 'Closed Lost'].includes(l.status)).length
+  const pipelineLeads  = LEADS.filter(l => !['Closed Won', 'Closed Lost'].includes(l.status)).length
   const urgentTasks    = TASKS.filter(t => !t.completed && t.priority === 'Urgent').length
   const atRiskClients  = CLIENTS.filter(c => c.status === 'At Risk').length
 

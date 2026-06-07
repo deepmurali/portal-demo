@@ -1,30 +1,155 @@
 /**
- * OwnerDashboard.jsx — Command center for Elli Kim (Owner / Marketing Director).
- * Shell component — full content built in Prompt 3.
- * Layout mirrors AgentDashboard: fixed 240px sidebar + sticky topbar + scrollable main.
+ * OwnerDashboard.jsx — Layout shell for the Owner portal.
+ * Fixed 240px sidebar + sticky topbar + scrollable main.
+ * Elli Kim's command center.
  */
 
 import { useState } from 'react'
 import { IconLogOut } from '../components/icons'
+import OwnerOverview from './pages/OwnerOverview'
+import { MESSAGES, notificationsForOwner } from '../data/mockData'
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Nav config
+// ─────────────────────────────────────────────────────────────────────────────
 
 const NAV_ITEMS = [
-  { id: 'overview',  label: 'Overview'     },
-  { id: 'agents',    label: 'My Agents'    },
-  { id: 'clients',   label: 'All Clients'  },
-  { id: 'leads',     label: 'Pipeline'     },
-  { id: 'tasks',     label: 'Tasks'        },
-  { id: 'training',  label: 'Training'     },
-  { id: 'messages',  label: 'Messages'     },
+  { id: 'overview',  label: 'Overview',    },
+  { id: 'agents',    label: 'My Agents',   },
+  { id: 'clients',   label: 'All Clients', },
+  { id: 'leads',     label: 'Pipeline',    },
+  { id: 'tasks',     label: 'Tasks',       },
+  { id: 'training',  label: 'Training',    },
+  { id: 'messages',  label: 'Messages',    },
 ]
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Stub page (for nav items not yet built)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function StubPage({ title }) {
+  return (
+    <div style={stub.wrap} className="fade-in">
+      <h2 style={stub.title}>{title}</h2>
+      <p style={stub.sub}>This section is being built — it'll be live in the next prompt.</p>
+    </div>
+  )
+}
+
+const stub = {
+  wrap: {
+    display: 'flex', flexDirection: 'column',
+    alignItems: 'center', justifyContent: 'center',
+    minHeight: '60vh', textAlign: 'center', gap: '12px',
+  },
+  title: {
+    fontFamily: "'Playfair Display', Georgia, serif",
+    fontSize: '26px', fontWeight: '600', color: '#1A1A18',
+  },
+  sub: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '15px', color: '#6B6A63', lineHeight: '1.6',
+  },
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Topbar
+// ─────────────────────────────────────────────────────────────────────────────
+
+function OwnerTopbar({ activePage }) {
+  const unreadMsgs  = MESSAGES.filter(m => m.recipientId === 'u-owner' && m.unread).length
+  const ownerAlerts = notificationsForOwner().filter(n => !n.read).length
+  const label = NAV_ITEMS.find(n => n.id === activePage)?.label ?? 'Overview'
+
+  return (
+    <header style={ts.topbar}>
+      <div style={ts.pageTitle}>{label}</div>
+      <div style={ts.right}>
+        {ownerAlerts > 0 && (
+          <div style={ts.alertChip}>
+            <span style={ts.alertDot} />
+            {ownerAlerts} alert{ownerAlerts > 1 ? 's' : ''}
+          </div>
+        )}
+        <div style={ts.divider} />
+        <div style={ts.userChip}>
+          <div style={ts.avatar}>EK</div>
+          <span style={ts.userName}>Elli Kim</span>
+          <span style={ts.userRole}>Owner</span>
+        </div>
+      </div>
+    </header>
+  )
+}
+
+const ts = {
+  topbar: {
+    position: 'fixed', top: 0, left: '240px', right: 0, zIndex: 100,
+    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+    padding: '0 48px', height: '56px',
+    backgroundColor: 'rgba(250,249,246,0.92)',
+    backdropFilter: 'blur(12px)',
+    WebkitBackdropFilter: 'blur(12px)',
+    borderBottom: '1px solid #E8E6DF',
+  },
+  pageTitle: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px', fontWeight: '600',
+    color: '#6B6A63', letterSpacing: '0.04em', textTransform: 'uppercase',
+  },
+  right: { display: 'flex', alignItems: 'center', gap: '14px' },
+  alertChip: {
+    display: 'flex', alignItems: 'center', gap: '6px',
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', fontWeight: '600', color: '#D0342C',
+    backgroundColor: 'rgba(208,52,44,0.08)',
+    borderRadius: '20px', padding: '4px 10px',
+  },
+  alertDot: {
+    display: 'inline-block',
+    width: '6px', height: '6px', borderRadius: '50%',
+    backgroundColor: '#D0342C',
+  },
+  divider: { width: '1px', height: '18px', backgroundColor: '#E8E6DF' },
+  userChip: { display: 'flex', alignItems: 'center', gap: '8px' },
+  avatar: {
+    width: '28px', height: '28px',
+    backgroundColor: '#C47F5A', borderRadius: '50%',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '10px', fontWeight: '600', color: '#FAF9F6',
+  },
+  userName: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px', fontWeight: '500', color: '#1A1A18',
+  },
+  userRole: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '11px', color: '#9B9A93',
+    backgroundColor: '#F0EDE6', borderRadius: '4px', padding: '1px 6px',
+  },
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Main layout
+// ─────────────────────────────────────────────────────────────────────────────
 
 export default function OwnerDashboard({ onLogout }) {
   const [activePage, setActivePage] = useState('overview')
 
+  function renderPage() {
+    switch (activePage) {
+      case 'overview': return <OwnerOverview />
+      default:         return <StubPage title={NAV_ITEMS.find(n => n.id === activePage)?.label} />
+    }
+  }
+
   return (
     <div style={styles.root}>
 
-      {/* ── Sidebar ── */}
+      {/* ── Sidebar ──────────────────────────────────────── */}
       <aside style={styles.sidebar}>
+
         <div style={styles.logoArea}>
           <div style={styles.logoMark}><span style={styles.logoMonogram}>VF</span></div>
           <div>
@@ -61,6 +186,7 @@ export default function OwnerDashboard({ onLogout }) {
 
         <div style={{ flex: 1 }} />
 
+        {/* Owner chip */}
         <div style={styles.ownerChip}>
           <div style={styles.ownerAvatar}>EK</div>
           <div style={styles.ownerInfo}>
@@ -83,55 +209,32 @@ export default function OwnerDashboard({ onLogout }) {
         </button>
       </aside>
 
-      {/* ── Main ── */}
+      {/* ── Main ─────────────────────────────────────────── */}
       <div style={styles.main}>
-        {/* Topbar */}
-        <header style={styles.topbar}>
-          <div style={styles.pageTitle}>{NAV_ITEMS.find(n => n.id === activePage)?.label}</div>
-          <div style={styles.topbarRight}>
-            <div style={styles.userChip}>
-              <div style={styles.userAvatar}>EK</div>
-              <span style={styles.userName}>Elli Kim</span>
-            </div>
-          </div>
-        </header>
-
-        {/* Content */}
+        <OwnerTopbar activePage={activePage} />
         <main style={styles.content}>
-          <div style={styles.comingSoon}>
-            <div style={styles.comingSoonIcon}>🏛️</div>
-            <h2 style={styles.comingSoonTitle}>Owner Dashboard</h2>
-            <p style={styles.comingSoonSub}>
-              Full content coming in the next build step.<br />
-              Auth is wired — you are signed in as <strong>Elli Kim (Owner)</strong>.
-            </p>
-            <div style={styles.credBox}>
-              <span style={styles.credLabel}>Signed in as</span>
-              <span style={styles.credValue}>owner@visionaryfinancial.com</span>
-            </div>
-          </div>
+          {renderPage()}
         </main>
       </div>
     </div>
   )
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Layout styles
+// ─────────────────────────────────────────────────────────────────────────────
+
 const styles = {
   root: {
-    display: 'flex',
-    minHeight: '100vh',
+    display: 'flex', minHeight: '100vh',
     backgroundColor: '#FAF9F6',
   },
 
   sidebar: {
-    position: 'fixed',
-    top: 0, left: 0, bottom: 0,
-    width: '240px',
-    backgroundColor: '#1A1A18',
-    display: 'flex',
-    flexDirection: 'column',
-    padding: '24px 0 20px',
-    zIndex: 50,
+    position: 'fixed', top: 0, left: 0, bottom: 0,
+    width: '240px', backgroundColor: '#1A1A18',
+    display: 'flex', flexDirection: 'column',
+    padding: '24px 0 20px', zIndex: 50,
     borderRight: '1px solid rgba(255,255,255,0.06)',
   },
 
@@ -141,18 +244,15 @@ const styles = {
   },
 
   logoMark: {
-    width: '36px', height: '36px',
-    backgroundColor: '#C47F5A',
-    borderRadius: '9px',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    flexShrink: 0,
+    width: '36px', height: '36px', backgroundColor: '#C47F5A',
+    borderRadius: '9px', display: 'flex',
+    alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
 
   logoMonogram: {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '14px', fontWeight: '700',
-    color: '#FAF9F6', letterSpacing: '0.02em',
-    lineHeight: 1, userSelect: 'none',
+    color: '#FAF9F6', letterSpacing: '0.02em', lineHeight: 1, userSelect: 'none',
   },
 
   logoName: {
@@ -168,10 +268,7 @@ const styles = {
     fontWeight: '500', marginTop: '1px',
   },
 
-  divider: {
-    borderTop: '1px solid rgba(255,255,255,0.07)',
-    margin: '16px 0',
-  },
+  divider: { borderTop: '1px solid rgba(255,255,255,0.07)', margin: '16px 0' },
 
   nav: {
     display: 'flex', flexDirection: 'column', gap: '2px', padding: '0 12px',
@@ -194,8 +291,8 @@ const styles = {
   },
 
   navLabel: {
-    fontFamily: "'DM Sans', sans-serif", fontSize: '14px', flex: 1,
-    transition: 'color 150ms ease',
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '14px', flex: 1, transition: 'color 150ms ease',
   },
 
   ownerChip: {
@@ -206,11 +303,11 @@ const styles = {
   },
 
   ownerAvatar: {
-    width: '34px', height: '34px',
-    backgroundColor: '#C47F5A', borderRadius: '50%',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    fontFamily: "'DM Sans', sans-serif", fontSize: '12px',
-    fontWeight: '600', color: '#FAF9F6', flexShrink: 0,
+    width: '34px', height: '34px', backgroundColor: '#C47F5A',
+    borderRadius: '50%', display: 'flex',
+    alignItems: 'center', justifyContent: 'center',
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', fontWeight: '600', color: '#FAF9F6', flexShrink: 0,
   },
 
   ownerInfo: { flex: 1, minWidth: 0 },
@@ -227,8 +324,8 @@ const styles = {
   },
 
   onlineDot: {
-    width: '8px', height: '8px',
-    backgroundColor: '#6DBF93', borderRadius: '50%', flexShrink: 0,
+    width: '8px', height: '8px', backgroundColor: '#6DBF93',
+    borderRadius: '50%', flexShrink: 0,
     boxShadow: '0 0 0 2px rgba(109,191,147,0.2)',
   },
 
@@ -246,87 +343,13 @@ const styles = {
   },
 
   main: {
-    marginLeft: '240px',
-    flex: 1,
-    display: 'flex',
-    flexDirection: 'column',
-    minHeight: '100vh',
-  },
-
-  topbar: {
-    position: 'fixed',
-    top: 0, left: '240px', right: 0, zIndex: 100,
-    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-    padding: '0 60px', height: '56px',
-    backgroundColor: 'rgba(250,249,246,0.92)',
-    backdropFilter: 'blur(12px)',
-    WebkitBackdropFilter: 'blur(12px)',
-    borderBottom: '1px solid #E8E6DF',
-  },
-
-  pageTitle: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', fontWeight: '600',
-    color: '#6B6A63', letterSpacing: '0.04em', textTransform: 'uppercase',
-  },
-
-  topbarRight: { display: 'flex', alignItems: 'center', gap: '16px' },
-
-  userChip: { display: 'flex', alignItems: 'center', gap: '8px' },
-
-  userAvatar: {
-    width: '28px', height: '28px',
-    backgroundColor: '#C47F5A', borderRadius: '50%',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    fontFamily: "'DM Sans', sans-serif", fontSize: '10px',
-    fontWeight: '600', color: '#FAF9F6', letterSpacing: '0.02em',
-  },
-
-  userName: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', fontWeight: '500', color: '#1A1A18',
+    marginLeft: '240px', flex: 1,
+    display: 'flex', flexDirection: 'column', minHeight: '100vh',
   },
 
   content: {
     marginTop: '56px',
-    padding: '48px 60px',
+    padding: '40px 48px',
     flex: 1,
-  },
-
-  comingSoon: {
-    display: 'flex', flexDirection: 'column',
-    alignItems: 'center', justifyContent: 'center',
-    minHeight: '60vh', textAlign: 'center',
-    gap: '16px',
-  },
-
-  comingSoonIcon: { fontSize: '48px' },
-
-  comingSoonTitle: {
-    fontFamily: "'Playfair Display', Georgia, serif",
-    fontSize: '28px', fontWeight: '600',
-    color: '#1A1A18', letterSpacing: '-0.02em',
-  },
-
-  comingSoonSub: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '15px', color: '#6B6A63',
-    lineHeight: '1.7', maxWidth: '400px',
-  },
-
-  credBox: {
-    display: 'inline-flex', alignItems: 'center', gap: '10px',
-    backgroundColor: '#F5F3EF', border: '1px solid #E8E6DF',
-    borderRadius: '8px', padding: '10px 16px', marginTop: '8px',
-  },
-
-  credLabel: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', color: '#6B6A63', fontWeight: '500',
-  },
-
-  credValue: {
-    fontFamily: "'DM Mono', monospace",
-    fontSize: '12px', color: '#1A1A18',
   },
 }

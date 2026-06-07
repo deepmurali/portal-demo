@@ -1,0 +1,332 @@
+/**
+ * OwnerDashboard.jsx — Command center for Elli Kim (Owner / Marketing Director).
+ * Shell component — full content built in Prompt 3.
+ * Layout mirrors AgentDashboard: fixed 240px sidebar + sticky topbar + scrollable main.
+ */
+
+import { useState } from 'react'
+import { IconLogOut } from '../components/icons'
+
+const NAV_ITEMS = [
+  { id: 'overview',  label: 'Overview'     },
+  { id: 'agents',    label: 'My Agents'    },
+  { id: 'clients',   label: 'All Clients'  },
+  { id: 'leads',     label: 'Pipeline'     },
+  { id: 'tasks',     label: 'Tasks'        },
+  { id: 'training',  label: 'Training'     },
+  { id: 'messages',  label: 'Messages'     },
+]
+
+export default function OwnerDashboard({ onLogout }) {
+  const [activePage, setActivePage] = useState('overview')
+
+  return (
+    <div style={styles.root}>
+
+      {/* ── Sidebar ── */}
+      <aside style={styles.sidebar}>
+        <div style={styles.logoArea}>
+          <div style={styles.logoMark}><span style={styles.logoMonogram}>VF</span></div>
+          <div>
+            <div style={styles.logoName}>Visionary Financial</div>
+            <div style={styles.logoTagline}>Owner Portal</div>
+          </div>
+        </div>
+
+        <div style={styles.divider} />
+
+        <nav style={styles.nav}>
+          {NAV_ITEMS.map(({ id, label }) => {
+            const isActive = activePage === id
+            return (
+              <button
+                key={id}
+                onClick={() => setActivePage(id)}
+                style={{ ...styles.navItem, ...(isActive ? styles.navItemActive : {}) }}
+                onMouseEnter={e => { if (!isActive) e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.05)' }}
+                onMouseLeave={e => { if (!isActive) e.currentTarget.style.backgroundColor = 'transparent' }}
+              >
+                <span style={{ ...styles.activeBorder, opacity: isActive ? 1 : 0 }} />
+                <span style={{
+                  ...styles.navLabel,
+                  color: isActive ? '#FAF9F6' : 'rgba(250,249,246,0.6)',
+                  fontWeight: isActive ? '500' : '400',
+                }}>
+                  {label}
+                </span>
+              </button>
+            )
+          })}
+        </nav>
+
+        <div style={{ flex: 1 }} />
+
+        <div style={styles.ownerChip}>
+          <div style={styles.ownerAvatar}>EK</div>
+          <div style={styles.ownerInfo}>
+            <div style={styles.ownerName}>Elli Kim</div>
+            <div style={styles.ownerRole}>Marketing Director</div>
+          </div>
+          <div style={styles.onlineDot} />
+        </div>
+
+        <div style={styles.divider} />
+
+        <button
+          style={styles.logoutBtn}
+          onClick={onLogout}
+          onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.06)'}
+          onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+        >
+          <IconLogOut size={16} color="rgba(250,249,246,0.45)" />
+          <span style={styles.logoutLabel}>Sign Out</span>
+        </button>
+      </aside>
+
+      {/* ── Main ── */}
+      <div style={styles.main}>
+        {/* Topbar */}
+        <header style={styles.topbar}>
+          <div style={styles.pageTitle}>{NAV_ITEMS.find(n => n.id === activePage)?.label}</div>
+          <div style={styles.topbarRight}>
+            <div style={styles.userChip}>
+              <div style={styles.userAvatar}>EK</div>
+              <span style={styles.userName}>Elli Kim</span>
+            </div>
+          </div>
+        </header>
+
+        {/* Content */}
+        <main style={styles.content}>
+          <div style={styles.comingSoon}>
+            <div style={styles.comingSoonIcon}>🏛️</div>
+            <h2 style={styles.comingSoonTitle}>Owner Dashboard</h2>
+            <p style={styles.comingSoonSub}>
+              Full content coming in the next build step.<br />
+              Auth is wired — you are signed in as <strong>Elli Kim (Owner)</strong>.
+            </p>
+            <div style={styles.credBox}>
+              <span style={styles.credLabel}>Signed in as</span>
+              <span style={styles.credValue}>owner@visionaryfinancial.com</span>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  )
+}
+
+const styles = {
+  root: {
+    display: 'flex',
+    minHeight: '100vh',
+    backgroundColor: '#FAF9F6',
+  },
+
+  sidebar: {
+    position: 'fixed',
+    top: 0, left: 0, bottom: 0,
+    width: '240px',
+    backgroundColor: '#1A1A18',
+    display: 'flex',
+    flexDirection: 'column',
+    padding: '24px 0 20px',
+    zIndex: 50,
+    borderRight: '1px solid rgba(255,255,255,0.06)',
+  },
+
+  logoArea: {
+    display: 'flex', alignItems: 'center', gap: '12px',
+    padding: '0 20px', marginBottom: '4px',
+  },
+
+  logoMark: {
+    width: '36px', height: '36px',
+    backgroundColor: '#C47F5A',
+    borderRadius: '9px',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    flexShrink: 0,
+  },
+
+  logoMonogram: {
+    fontFamily: "'Playfair Display', Georgia, serif",
+    fontSize: '14px', fontWeight: '700',
+    color: '#FAF9F6', letterSpacing: '0.02em',
+    lineHeight: 1, userSelect: 'none',
+  },
+
+  logoName: {
+    fontFamily: "'Playfair Display', Georgia, serif",
+    fontSize: '14px', fontWeight: '600',
+    color: '#FAF9F6', letterSpacing: '-0.01em', lineHeight: '1.2',
+  },
+
+  logoTagline: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '11px', color: 'rgba(250,249,246,0.4)',
+    letterSpacing: '0.05em', textTransform: 'uppercase',
+    fontWeight: '500', marginTop: '1px',
+  },
+
+  divider: {
+    borderTop: '1px solid rgba(255,255,255,0.07)',
+    margin: '16px 0',
+  },
+
+  nav: {
+    display: 'flex', flexDirection: 'column', gap: '2px', padding: '0 12px',
+  },
+
+  navItem: {
+    display: 'flex', alignItems: 'center', gap: '10px',
+    padding: '10px 12px', borderRadius: '8px',
+    border: 'none', backgroundColor: 'transparent',
+    cursor: 'pointer', width: '100%', textAlign: 'left',
+    position: 'relative', transition: 'background-color 150ms ease', overflow: 'hidden',
+  },
+
+  navItemActive: { backgroundColor: 'rgba(196,127,90,0.12)' },
+
+  activeBorder: {
+    position: 'absolute', left: 0, top: '6px', bottom: '6px',
+    width: '3px', backgroundColor: '#C47F5A',
+    borderRadius: '0 3px 3px 0', transition: 'opacity 150ms ease',
+  },
+
+  navLabel: {
+    fontFamily: "'DM Sans', sans-serif", fontSize: '14px', flex: 1,
+    transition: 'color 150ms ease',
+  },
+
+  ownerChip: {
+    display: 'flex', alignItems: 'center', gap: '10px',
+    padding: '12px 16px', margin: '0 12px',
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: '10px', border: '1px solid rgba(255,255,255,0.07)',
+  },
+
+  ownerAvatar: {
+    width: '34px', height: '34px',
+    backgroundColor: '#C47F5A', borderRadius: '50%',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    fontFamily: "'DM Sans', sans-serif", fontSize: '12px',
+    fontWeight: '600', color: '#FAF9F6', flexShrink: 0,
+  },
+
+  ownerInfo: { flex: 1, minWidth: 0 },
+
+  ownerName: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', fontWeight: '500', color: '#FAF9F6',
+    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+  },
+
+  ownerRole: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '11px', color: 'rgba(250,249,246,0.4)', marginTop: '1px',
+  },
+
+  onlineDot: {
+    width: '8px', height: '8px',
+    backgroundColor: '#6DBF93', borderRadius: '50%', flexShrink: 0,
+    boxShadow: '0 0 0 2px rgba(109,191,147,0.2)',
+  },
+
+  logoutBtn: {
+    display: 'flex', alignItems: 'center', gap: '8px',
+    padding: '10px 20px', border: 'none',
+    backgroundColor: 'transparent', cursor: 'pointer',
+    width: '100%', textAlign: 'left',
+    transition: 'background-color 150ms ease', marginTop: '4px',
+  },
+
+  logoutLabel: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px', color: 'rgba(250,249,246,0.4)',
+  },
+
+  main: {
+    marginLeft: '240px',
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    minHeight: '100vh',
+  },
+
+  topbar: {
+    position: 'fixed',
+    top: 0, left: '240px', right: 0, zIndex: 100,
+    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+    padding: '0 60px', height: '56px',
+    backgroundColor: 'rgba(250,249,246,0.92)',
+    backdropFilter: 'blur(12px)',
+    WebkitBackdropFilter: 'blur(12px)',
+    borderBottom: '1px solid #E8E6DF',
+  },
+
+  pageTitle: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px', fontWeight: '600',
+    color: '#6B6A63', letterSpacing: '0.04em', textTransform: 'uppercase',
+  },
+
+  topbarRight: { display: 'flex', alignItems: 'center', gap: '16px' },
+
+  userChip: { display: 'flex', alignItems: 'center', gap: '8px' },
+
+  userAvatar: {
+    width: '28px', height: '28px',
+    backgroundColor: '#C47F5A', borderRadius: '50%',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    fontFamily: "'DM Sans', sans-serif", fontSize: '10px',
+    fontWeight: '600', color: '#FAF9F6', letterSpacing: '0.02em',
+  },
+
+  userName: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px', fontWeight: '500', color: '#1A1A18',
+  },
+
+  content: {
+    marginTop: '56px',
+    padding: '48px 60px',
+    flex: 1,
+  },
+
+  comingSoon: {
+    display: 'flex', flexDirection: 'column',
+    alignItems: 'center', justifyContent: 'center',
+    minHeight: '60vh', textAlign: 'center',
+    gap: '16px',
+  },
+
+  comingSoonIcon: { fontSize: '48px' },
+
+  comingSoonTitle: {
+    fontFamily: "'Playfair Display', Georgia, serif",
+    fontSize: '28px', fontWeight: '600',
+    color: '#1A1A18', letterSpacing: '-0.02em',
+  },
+
+  comingSoonSub: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '15px', color: '#6B6A63',
+    lineHeight: '1.7', maxWidth: '400px',
+  },
+
+  credBox: {
+    display: 'inline-flex', alignItems: 'center', gap: '10px',
+    backgroundColor: '#F5F3EF', border: '1px solid #E8E6DF',
+    borderRadius: '8px', padding: '10px 16px', marginTop: '8px',
+  },
+
+  credLabel: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', color: '#6B6A63', fontWeight: '500',
+  },
+
+  credValue: {
+    fontFamily: "'DM Mono', monospace",
+    fontSize: '12px', color: '#1A1A18',
+  },
+}

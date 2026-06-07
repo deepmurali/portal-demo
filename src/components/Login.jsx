@@ -1,12 +1,37 @@
 /**
  * Login.jsx — Authentication screen for Visionary Financial
- * Client credentials: client@example.com / password123
- * Agent credentials:  agent@visionaryfinancial.com / agent123
+ * Client credentials: client@visionaryfinancial.com / client123
+ * Agent credentials:  agent@visionaryfinancial.com  / agent123
+ * Owner credentials:  owner@visionaryfinancial.com  / owner123
  */
 
 import { useState } from 'react'
 
-export default function Login({ onLogin, onAgentLogin }) {
+const PORTAL_LABELS = {
+  client: 'Client Portal',
+  agent:  'Agent Portal',
+  owner:  'Owner Portal',
+}
+
+const PLACEHOLDERS = {
+  client: 'client@visionaryfinancial.com',
+  agent:  'agent@visionaryfinancial.com',
+  owner:  'owner@visionaryfinancial.com',
+}
+
+const HEADINGS = {
+  client: 'Welcome back',
+  agent:  'Agent sign in',
+  owner:  'Owner sign in',
+}
+
+const SUBHEADINGS = {
+  client: 'Sign in to access your policies and documents.',
+  agent:  'Sign in to your agent dashboard and manage your book of business.',
+  owner:  'Sign in to the owner command center and manage your firm.',
+}
+
+export default function Login({ onLogin, onAgentLogin, onOwnerLogin }) {
   const [mode, setMode] = useState('client')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -30,17 +55,24 @@ export default function Login({ onLogin, onAgentLogin }) {
     await new Promise(resolve => setTimeout(resolve, 600))
 
     if (mode === 'client') {
-      if (email === 'client@example.com' && password === 'password123') {
+      if (email === 'client@visionaryfinancial.com' && password === 'client123') {
         onLogin()
       } else {
         setError('Invalid email or password. Please try again.')
         setLoading(false)
       }
-    } else {
+    } else if (mode === 'agent') {
       if (email === 'agent@visionaryfinancial.com' && password === 'agent123') {
         onAgentLogin()
       } else {
         setError('Invalid agent credentials. Please try again.')
+        setLoading(false)
+      }
+    } else {
+      if (email === 'owner@visionaryfinancial.com' && password === 'owner123') {
+        onOwnerLogin()
+      } else {
+        setError('Invalid owner credentials. Please try again.')
         setLoading(false)
       }
     }
@@ -56,7 +88,7 @@ export default function Login({ onLogin, onAgentLogin }) {
             <span style={styles.logoMonogram}>VF</span>
           </div>
           <div style={styles.logoText}>Visionary Financial</div>
-          <div style={styles.logoSub}>{mode === 'client' ? 'Client Portal' : 'Agent Portal'}</div>
+          <div style={styles.logoSub}>{PORTAL_LABELS[mode]}</div>
         </div>
 
         {/* ── Mode toggle ── */}
@@ -66,27 +98,28 @@ export default function Login({ onLogin, onAgentLogin }) {
             onClick={() => handleModeSwitch('client')}
             style={{ ...styles.toggleBtn, ...(mode === 'client' ? styles.toggleBtnActive : {}) }}
           >
-            Client Login
+            Client
           </button>
           <button
             type="button"
             onClick={() => handleModeSwitch('agent')}
             style={{ ...styles.toggleBtn, ...(mode === 'agent' ? styles.toggleBtnActive : {}) }}
           >
-            Agent Login
+            Agent
+          </button>
+          <button
+            type="button"
+            onClick={() => handleModeSwitch('owner')}
+            style={{ ...styles.toggleBtn, ...(mode === 'owner' ? styles.toggleBtnActive : {}) }}
+          >
+            Owner
           </button>
         </div>
 
         <div style={styles.divider} />
 
-        <h1 style={styles.heading}>
-          {mode === 'client' ? 'Welcome back' : 'Agent sign in'}
-        </h1>
-        <p style={styles.subheading}>
-          {mode === 'client'
-            ? 'Sign in to access your policies and documents.'
-            : 'Sign in to your agent dashboard and manage your book of business.'}
-        </p>
+        <h1 style={styles.heading}>{HEADINGS[mode]}</h1>
+        <p style={styles.subheading}>{SUBHEADINGS[mode]}</p>
 
         {/* ── Error message ── */}
         {error && (
@@ -110,7 +143,7 @@ export default function Login({ onLogin, onAgentLogin }) {
               id="email"
               type="email"
               autoComplete="email"
-              placeholder={mode === 'client' ? 'you@example.com' : 'agent@visionaryfinancial.com'}
+              placeholder={PLACEHOLDERS[mode]}
               value={email}
               onChange={e => setEmail(e.target.value)}
               onFocus={() => setFocusedField('email')}

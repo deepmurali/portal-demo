@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { IconBookOpen, IconCheck, IconMail, IconPhone } from '../../components/icons'
-import { TRAINING } from '../../data/agents'
+import { TRAINING } from '../../data/mockData'
 
 export default function AgentTraining() {
   const [isTrainer, setIsTrainer] = useState(true)

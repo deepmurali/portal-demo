@@ -2,12 +2,13 @@ import { useState, useEffect, useRef } from 'react'
 import { IconBell, IconClipboard, IconUsers, IconUserPlus } from '../components/icons'
 
 const PAGE_TITLES = {
-  overview: 'Overview',
-  clients:  'Clients',
-  tasks:    'Tasks',
-  leads:    'Leads',
-  training: 'Training',
-  messages: 'Messages',
+  home:          'Home',
+  clients:       'Clients',
+  tasks:         'Tasks',
+  leads:         'Pipeline',
+  training:      'Training',
+  messages:      'Messages',
+  clientProfile: 'Client Profile',
 }
 
 const NOTIFICATIONS = [

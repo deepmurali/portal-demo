@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { IconCheck, IconClipboard } from '../../components/icons'
-import { TASKS } from '../../data/agents'
+import { tasksByAgent } from '../../data/mockData'
+const TASKS = tasksByAgent('a-001')
 
 function priorityStyle(priority) {
   if (priority === 'Urgent') return { color: '#D0342C', bg: 'rgba(208,52,44,0.08)', border: 'rgba(208,52,44,0.2)' }

@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { IconUsers, IconClipboard, IconUserPlus, IconBookOpen, IconActivity } from '../../components/icons'
-import { CLIENTS, TASKS, LEADS, TRAINING } from '../../data/agents'
+import { clientsByAgent, tasksByAgent, leadsByAgent, TRAINING } from '../../data/mockData'
+const CLIENTS = clientsByAgent('a-001')
+const TASKS = tasksByAgent('a-001')
+const LEADS = leadsByAgent('a-001')
 
 const pendingTasks = TASKS.filter(t => !t.completed)
 const pendingLeads = LEADS.filter(l => l.status !== 'Converted')

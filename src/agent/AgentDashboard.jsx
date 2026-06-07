@@ -1,54 +1,60 @@
 /**
- * AgentDashboard.jsx — Main authenticated layout for the Visionary Financial Agent Portal.
- * Mirrors Dashboard.jsx structure exactly — same sidebar/topbar/page-transition pattern.
+ * AgentDashboard.jsx — Main authenticated layout for the Agent Portal.
+ * Fixed sidebar · sticky topbar · page transitions · param-based navigation
  */
 
 import { useState } from 'react'
 import AgentSidebar from './AgentSidebar'
-import AgentTopbar from './AgentTopbar'
-import AgentOverview from './pages/AgentOverview'
-import AgentClients from './pages/AgentClients'
-import AgentTasks from './pages/AgentTasks'
-import AgentLeads from './pages/AgentLeads'
-import AgentTraining from './pages/AgentTraining'
-import AgentMessages from './pages/AgentMessages'
+import AgentTopbar  from './AgentTopbar'
 
-const PAGES = {
-  overview: { Component: AgentOverview },
-  clients:  { Component: AgentClients  },
-  tasks:    { Component: AgentTasks    },
-  leads:    { Component: AgentLeads    },
-  training: { Component: AgentTraining },
-  messages: { Component: AgentMessages },
+import AgentHome          from './pages/AgentHome'
+import AgentClients       from './pages/AgentClients'
+import AgentTasks         from './pages/AgentTasks'
+import AgentLeads         from './pages/AgentLeads'
+import AgentTraining      from './pages/AgentTraining'
+import AgentMessages      from './pages/AgentMessages'
+import AgentClientProfile from './pages/AgentClientProfile'
+
+// Pages that appear in the sidebar nav
+const SIDEBAR_PAGES = ['home', 'clients', 'tasks', 'leads', 'training', 'messages']
+
+const PAGE_MAP = {
+  home:          AgentHome,
+  clients:       AgentClients,
+  tasks:         AgentTasks,
+  leads:         AgentLeads,
+  training:      AgentTraining,
+  messages:      AgentMessages,
+  clientProfile: AgentClientProfile,
 }
 
 export default function AgentDashboard({ onLogout }) {
-  const [activePage, setActivePage] = useState('overview')
-  const [visible, setVisible] = useState(true)
+  const [activePage,  setActivePage]  = useState('home')
+  const [pageParams,  setPageParams]  = useState({})
+  const [visible,     setVisible]     = useState(true)
 
-  const handleNavigate = (pageId) => {
-    if (pageId === activePage) return
+  function handleNavigate(pageId, params = {}) {
+    if (pageId === activePage && JSON.stringify(params) === JSON.stringify(pageParams)) return
     setVisible(false)
     setTimeout(() => {
       setActivePage(pageId)
+      setPageParams(params)
       setVisible(true)
       document.getElementById('agent-main-content')?.scrollTo({ top: 0 })
     }, 120)
   }
 
-  const { Component } = PAGES[activePage]
+  const Component = PAGE_MAP[activePage] || AgentHome
 
   return (
     <div style={styles.layout}>
 
-      {/* ── Fixed sidebar ── */}
       <AgentSidebar
-        activePage={activePage}
+        activePage={SIDEBAR_PAGES.includes(activePage) ? activePage : 'clients'}
         onNavigate={handleNavigate}
         onLogout={onLogout}
       />
 
-      {/* ── Main column ── */}
       <div style={styles.mainColumn}>
 
         <AgentTopbar activePage={activePage} />
@@ -57,12 +63,12 @@ export default function AgentDashboard({ onLogout }) {
           <div
             style={{
               ...styles.pageWrapper,
-              opacity: visible ? 1 : 0,
+              opacity:   visible ? 1 : 0,
               transform: visible ? 'translateY(0)' : 'translateY(4px)',
-              transition: 'opacity 150ms cubic-bezier(0.23, 1, 0.32, 1), transform 150ms cubic-bezier(0.23, 1, 0.32, 1)',
+              transition: 'opacity 150ms cubic-bezier(0.23,1,0.32,1), transform 150ms cubic-bezier(0.23,1,0.32,1)',
             }}
           >
-            <Component onNavigate={handleNavigate} />
+            <Component onNavigate={handleNavigate} params={pageParams} />
           </div>
         </main>
 
@@ -96,7 +102,7 @@ const styles = {
   },
 
   pageWrapper: {
-    padding: '48px 60px 64px',
-    maxWidth: '1100px',
+    padding: '40px 48px 64px',
+    maxWidth: '1200px',
   },
 }

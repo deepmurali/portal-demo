@@ -1,12 +1,19 @@
 import { IconHome, IconUsers, IconClipboard, IconUserPlus, IconBookOpen, IconInbox, IconLogOut } from '../components/icons'
+import { tasksByAgent, leadsByAgent, messagesByRecipient, notificationsForAgent } from '../data/mockData'
+
+const AGENT_ID    = 'a-001'
+const openTasks   = tasksByAgent(AGENT_ID).filter(t => !t.completed).length
+const pipeLeads   = leadsByAgent(AGENT_ID).filter(l => !['Converted','Closed Lost'].includes(l.status)).length
+const unreadMsgs  = messagesByRecipient(AGENT_ID).filter(m => m.unread).length
+const unreadNotif = notificationsForAgent(AGENT_ID).filter(n => !n.read).length
 
 const NAV_ITEMS = [
-  { id: 'overview',  label: 'Overview',  Icon: IconHome,      badge: null },
-  { id: 'clients',   label: 'Clients',   Icon: IconUsers,     badge: '5'  },
-  { id: 'tasks',     label: 'Tasks',     Icon: IconClipboard, badge: '5'  },
-  { id: 'leads',     label: 'Leads',     Icon: IconUserPlus,  badge: '2'  },
-  { id: 'training',  label: 'Training',  Icon: IconBookOpen,  badge: null },
-  { id: 'messages',  label: 'Messages',  Icon: IconInbox,     badge: '2'  },
+  { id: 'home',     label: 'Home',      Icon: IconHome,      badge: unreadNotif > 0 ? String(unreadNotif) : null },
+  { id: 'clients',  label: 'Clients',   Icon: IconUsers,     badge: null           },
+  { id: 'tasks',    label: 'Tasks',     Icon: IconClipboard, badge: openTasks > 0 ? String(openTasks) : null },
+  { id: 'leads',    label: 'Leads',     Icon: IconUserPlus,  badge: pipeLeads > 0 ? String(pipeLeads) : null },
+  { id: 'training', label: 'Training',  Icon: IconBookOpen,  badge: null           },
+  { id: 'messages', label: 'Messages',  Icon: IconInbox,     badge: unreadMsgs > 0 ? String(unreadMsgs) : null },
 ]
 
 export default function AgentSidebar({ activePage, onNavigate, onLogout }) {

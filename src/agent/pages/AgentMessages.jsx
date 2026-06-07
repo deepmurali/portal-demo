@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { IconSend } from '../../components/icons'
-import { MESSAGES } from '../../data/agents'
+import { messagesByRecipient } from '../../data/mockData'
+const MESSAGES = messagesByRecipient('a-001')
 
 export default function AgentMessages() {
   const [threads, setThreads] = useState(MESSAGES)

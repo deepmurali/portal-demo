@@ -1,9 +1,163 @@
 /**
  * Login.jsx — Authentication screen for Visionary Financial
- * Mock credentials: client@example.com / password123
+ * Client credentials: client@example.com / password123
+ * Agent credentials:  agent@visionaryfinancial.com / agent123
  */
 
 import { useState } from 'react'
+
+export default function Login({ onLogin, onAgentLogin }) {
+  const [mode, setMode] = useState('client')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [focusedField, setFocusedField] = useState(null)
+
+  const handleModeSwitch = (newMode) => {
+    if (newMode === mode) return
+    setMode(newMode)
+    setEmail('')
+    setPassword('')
+    setError('')
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setError('')
+    setLoading(true)
+
+    await new Promise(resolve => setTimeout(resolve, 600))
+
+    if (mode === 'client') {
+      if (email === 'client@example.com' && password === 'password123') {
+        onLogin()
+      } else {
+        setError('Invalid email or password. Please try again.')
+        setLoading(false)
+      }
+    } else {
+      if (email === 'agent@visionaryfinancial.com' && password === 'agent123') {
+        onAgentLogin()
+      } else {
+        setError('Invalid agent credentials. Please try again.')
+        setLoading(false)
+      }
+    }
+  }
+
+  return (
+    <div style={styles.page}>
+      <div style={styles.card}>
+
+        {/* ── Logo ── */}
+        <div style={styles.logoArea}>
+          <div style={styles.logoMark}>
+            <span style={styles.logoMonogram}>VF</span>
+          </div>
+          <div style={styles.logoText}>Visionary Financial</div>
+          <div style={styles.logoSub}>{mode === 'client' ? 'Client Portal' : 'Agent Portal'}</div>
+        </div>
+
+        {/* ── Mode toggle ── */}
+        <div style={styles.toggleRow}>
+          <button
+            type="button"
+            onClick={() => handleModeSwitch('client')}
+            style={{ ...styles.toggleBtn, ...(mode === 'client' ? styles.toggleBtnActive : {}) }}
+          >
+            Client Login
+          </button>
+          <button
+            type="button"
+            onClick={() => handleModeSwitch('agent')}
+            style={{ ...styles.toggleBtn, ...(mode === 'agent' ? styles.toggleBtnActive : {}) }}
+          >
+            Agent Login
+          </button>
+        </div>
+
+        <div style={styles.divider} />
+
+        <h1 style={styles.heading}>
+          {mode === 'client' ? 'Welcome back' : 'Agent sign in'}
+        </h1>
+        <p style={styles.subheading}>
+          {mode === 'client'
+            ? 'Sign in to access your policies and documents.'
+            : 'Sign in to your agent dashboard and manage your book of business.'}
+        </p>
+
+        {/* ── Error message ── */}
+        {error && (
+          <div style={styles.error}>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="7" stroke="#C0392B" strokeWidth="1.5"/>
+              <path d="M8 4.5V8.5" stroke="#C0392B" strokeWidth="1.5" strokeLinecap="round"/>
+              <circle cx="8" cy="11" r="0.75" fill="#C0392B"/>
+            </svg>
+            {error}
+          </div>
+        )}
+
+        {/* ── Form ── */}
+        <form onSubmit={handleSubmit} noValidate>
+          <div style={styles.field}>
+            <div style={styles.labelRow}>
+              <label htmlFor="email" style={styles.label}>Email address</label>
+            </div>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              placeholder={mode === 'client' ? 'you@example.com' : 'agent@visionaryfinancial.com'}
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              onFocus={() => setFocusedField('email')}
+              onBlur={() => setFocusedField(null)}
+              style={{ ...styles.input, ...(focusedField === 'email' ? styles.inputFocus : {}) }}
+              disabled={loading}
+            />
+          </div>
+
+          <div style={styles.field}>
+            <div style={styles.labelRow}>
+              <label htmlFor="password" style={styles.label}>Password</label>
+            </div>
+            <input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              placeholder="••••••••"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              onFocus={() => setFocusedField('password')}
+              onBlur={() => setFocusedField(null)}
+              style={{ ...styles.input, ...(focusedField === 'password' ? styles.inputFocus : {}) }}
+              disabled={loading}
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="btn-pressable"
+            disabled={loading}
+            style={{ ...styles.button, ...(loading ? styles.buttonLoading : {}) }}
+            onMouseEnter={e => { if (!loading) e.target.style.backgroundColor = '#333330' }}
+            onMouseLeave={e => { if (!loading) e.target.style.backgroundColor = '#1A1A18' }}
+          >
+            {loading ? 'Signing in…' : 'Sign In'}
+          </button>
+        </form>
+
+        <div style={styles.footer}>
+          Secure 256-bit SSL connection · Visionary Financial LLC<br />
+          Need help? Contact <span style={{ color: '#C47F5A' }}>support@visionaryfinancial.com</span>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 const styles = {
   page: {
@@ -28,13 +182,13 @@ const styles = {
 
   logoArea: {
     textAlign: 'center',
-    marginBottom: '40px',
+    marginBottom: '28px',
   },
 
   logoMark: {
     width: '48px',
     height: '48px',
-    backgroundColor: '#C47F5A',   // clay — consistent with sidebar
+    backgroundColor: '#C47F5A',
     borderRadius: '12px',
     display: 'flex',
     alignItems: 'center',
@@ -42,7 +196,6 @@ const styles = {
     margin: '0 auto 16px',
   },
 
-  // HTML text for crisp monogram rendering
   logoMonogram: {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '18px',
@@ -69,11 +222,41 @@ const styles = {
     letterSpacing: '0.06em',
     textTransform: 'uppercase',
     fontWeight: '500',
+    transition: 'color 150ms ease',
+  },
+
+  toggleRow: {
+    display: 'flex',
+    gap: '4px',
+    backgroundColor: '#F5F3EF',
+    borderRadius: '10px',
+    padding: '4px',
+    marginBottom: '24px',
+  },
+
+  toggleBtn: {
+    flex: 1,
+    height: '34px',
+    border: 'none',
+    borderRadius: '7px',
+    backgroundColor: 'transparent',
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px',
+    fontWeight: '500',
+    color: '#6B6A63',
+    cursor: 'pointer',
+    transition: 'background-color 150ms ease, color 150ms ease, box-shadow 150ms ease',
+  },
+
+  toggleBtnActive: {
+    backgroundColor: '#FFFFFF',
+    color: '#1A1A18',
+    boxShadow: '0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04)',
   },
 
   divider: {
     borderTop: '1px solid #E8E6DF',
-    marginBottom: '32px',
+    marginBottom: '28px',
   },
 
   heading: {
@@ -89,7 +272,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
     color: '#6B6A63',
-    marginBottom: '32px',
+    marginBottom: '28px',
     lineHeight: '1.5',
   },
 
@@ -110,18 +293,6 @@ const styles = {
     fontWeight: '500',
     color: '#1A1A18',
     letterSpacing: '0.01em',
-  },
-
-  forgotLink: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px',
-    color: '#C47F5A',
-    background: 'none',
-    border: 'none',
-    padding: 0,
-    cursor: 'pointer',
-    textDecoration: 'none',
-    transition: 'opacity 150ms ease',
   },
 
   input: {
@@ -190,133 +361,4 @@ const styles = {
     color: '#6B6A63',
     lineHeight: '1.6',
   },
-}
-
-export default function Login({ onLogin }) {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [focusedField, setFocusedField] = useState(null)
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    setError('')
-    setLoading(true)
-
-    // Simulate a short network delay for realism
-    await new Promise(resolve => setTimeout(resolve, 600))
-
-    if (email === 'client@example.com' && password === 'password123') {
-      onLogin()
-    } else {
-      setError('Invalid email or password. Please try again.')
-      setLoading(false)
-    }
-  }
-
-  const handleForgotPassword = (e) => {
-    e.preventDefault()
-    // No-op for demo — would trigger password reset flow
-  }
-
-  return (
-    <div style={styles.page}>
-      <div style={styles.card}>
-
-        {/* ── Logo ── */}
-        <div style={styles.logoArea}>
-          <div style={styles.logoMark}>
-            {/* HTML text monogram for crisp rendering across all displays */}
-            <span style={styles.logoMonogram}>VF</span>
-          </div>
-          <div style={styles.logoText}>Visionary Financial</div>
-          <div style={styles.logoSub}>Client Portal</div>
-        </div>
-
-        <div style={styles.divider} />
-
-        <h1 style={styles.heading}>Welcome back</h1>
-        <p style={styles.subheading}>Sign in to access your policies and documents.</p>
-
-        {/* ── Error message ── */}
-        {error && (
-          <div style={styles.error}>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <circle cx="8" cy="8" r="7" stroke="#C0392B" strokeWidth="1.5"/>
-              <path d="M8 4.5V8.5" stroke="#C0392B" strokeWidth="1.5" strokeLinecap="round"/>
-              <circle cx="8" cy="11" r="0.75" fill="#C0392B"/>
-            </svg>
-            {error}
-          </div>
-        )}
-
-        {/* ── Form ── */}
-        <form onSubmit={handleSubmit} noValidate>
-          <div style={styles.field}>
-            <div style={styles.labelRow}>
-              <label htmlFor="email" style={styles.label}>Email address</label>
-            </div>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              onFocus={() => setFocusedField('email')}
-              onBlur={() => setFocusedField(null)}
-              style={{ ...styles.input, ...(focusedField === 'email' ? styles.inputFocus : {}) }}
-              disabled={loading}
-            />
-          </div>
-
-          <div style={styles.field}>
-            <div style={styles.labelRow}>
-              <label htmlFor="password" style={styles.label}>Password</label>
-              {/* Forgot password — no-op for demo */}
-              <button
-                type="button"
-                style={styles.forgotLink}
-                onClick={handleForgotPassword}
-                onMouseEnter={e => e.currentTarget.style.opacity = '0.7'}
-                onMouseLeave={e => e.currentTarget.style.opacity = '1'}
-              >
-                Forgot password?
-              </button>
-            </div>
-            <input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              placeholder="••••••••"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              onFocus={() => setFocusedField('password')}
-              onBlur={() => setFocusedField(null)}
-              style={{ ...styles.input, ...(focusedField === 'password' ? styles.inputFocus : {}) }}
-              disabled={loading}
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="btn-pressable"
-            disabled={loading}
-            style={{ ...styles.button, ...(loading ? styles.buttonLoading : {}) }}
-            onMouseEnter={e => { if (!loading) e.target.style.backgroundColor = '#333330' }}
-            onMouseLeave={e => { if (!loading) e.target.style.backgroundColor = '#1A1A18' }}
-          >
-            {loading ? 'Signing in…' : 'Sign In'}
-          </button>
-        </form>
-
-        <div style={styles.footer}>
-          Secure 256-bit SSL connection · Visionary Financial LLC<br />
-          Need help? Contact <span style={{ color: '#C47F5A' }}>support@visionaryfinancial.com</span>
-        </div>
-      </div>
-
-    </div>
-  )
 }

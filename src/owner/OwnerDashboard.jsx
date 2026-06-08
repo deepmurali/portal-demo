@@ -10,6 +10,7 @@ import OwnerOverview  from './pages/OwnerOverview'
 import OwnerLeads     from './pages/OwnerLeads'
 import OwnerTasks     from './pages/OwnerTasks'
 import OwnerTraining  from './pages/OwnerTraining'
+import OwnerMessages  from './pages/OwnerMessages'
 import { MESSAGES, notificationsForOwner } from '../data/mockData'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -146,6 +147,7 @@ export default function OwnerDashboard({ onLogout }) {
       case 'leads':    return <OwnerLeads />
       case 'tasks':    return <OwnerTasks />
       case 'training': return <OwnerTraining />
+      case 'messages': return <OwnerMessages />
       default:         return <StubPage title={NAV_ITEMS.find(n => n.id === activePage)?.label} />
     }
   }

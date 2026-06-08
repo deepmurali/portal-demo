@@ -263,7 +263,7 @@ export default function OwnerOverview() {
       <div style={s.pageHeader}>
         <div>
           <h1 style={s.pageTitle}>Good morning, Elli 👋</h1>
-          <p style={s.pageSub}>Here's what's happening across your firm today, June 7, 2026.</p>
+          <p style={s.pageSub}>Here's what's happening across your firm today, June 8, 2026.</p>
         </div>
       </div>
 

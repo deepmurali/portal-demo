@@ -5,7 +5,10 @@
 
 import { useState } from 'react'
 import { IconChevronRight } from './icons'
-import { POLICIES } from '../data/policies'
+import { policiesByClient } from '../data/mockData'
+
+// Client portal is scoped to Sarah Chen (c-001)
+const POLICIES = policiesByClient('c-001')
 
 // ── Component ─────────────────────────────────────────────────────────────────
 

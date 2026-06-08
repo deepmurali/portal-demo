@@ -7,7 +7,7 @@
 
 import { useState } from 'react'
 import {
-  AGENTS, TRAINING,
+  ADMIN, AGENTS, OWNER, TRAINING,
   clientsByAgent, policiesByClient, tasksByAgent, leadsByAgent,
 } from '../../data/mockData'
 
@@ -15,11 +15,21 @@ import {
 // Derived agent data (computed once)
 // ─────────────────────────────────────────────────────────────────────────────
 
-const TRAINING_MAP = {
-  'a-001': { completed: 6, total: 8, status: 'On Track'  },
-  'a-002': { completed: 6, total: 8, status: 'On Track'  },
-  'a-003': { completed: 4, total: 8, status: 'Behind'    },
-  'a-004': { completed: 3, total: 8, status: 'On Track'  },
+const TRAINING_MAP = Object.fromEntries(
+  TRAINING.trainees.map(trainee => [
+    trainee.id,
+    {
+      completed: trainee.progress.filter(progress => progress.completed).length,
+      total: trainee.progress.length,
+      status: trainee.status,
+    },
+  ]),
+)
+
+function trainerName(trainerId) {
+  if (trainerId === OWNER.id) return OWNER.name
+  if (trainerId === ADMIN.id) return ADMIN.name
+  return AGENTS.find(agent => agent.id === trainerId)?.name ?? '—'
 }
 
 const AGENT_DATA = AGENTS.map(agent => {
@@ -29,9 +39,13 @@ const AGENT_DATA = AGENTS.map(agent => {
   const leads         = leadsByAgent(agent.id)
   const openTasks     = tasks.filter(t => !t.completed)
   const pipeline      = leads.filter(l => !['Closed Won', 'Closed Lost'].includes(l.status))
-  const training      = TRAINING_MAP[agent.id] || { completed: 0, total: 8, status: 'On Track' }
-  const q2Pct         = Math.round((agent.q2Actual / agent.q2Target) * 100)
-  const trainerName   = agent.trainerId === 'u-owner' ? 'Elli Kim' : AGENTS.find(a => a.id === agent.trainerId)?.name ?? '—'
+  const training      = TRAINING_MAP[agent.id] || {
+    completed: 0,
+    total: TRAINING.milestones.length,
+    status: agent.reserved ? 'Reserved' : 'On Track',
+  }
+  const q2Pct         = agent.q2Target > 0 ? Math.round((agent.q2Actual / agent.q2Target) * 100) : 0
+  const trainerLabel  = trainerName(agent.trainerId)
   const traineesOf    = TRAINING.trainees.filter(t => t.trainerId === agent.id)
 
   return {
@@ -42,9 +56,9 @@ const AGENT_DATA = AGENTS.map(agent => {
     pipeline,
     training,
     q2Pct,
-    q2Label:     `$${(agent.q2Actual / 1000).toFixed(0)}k / $${(agent.q2Target / 1000).toFixed(0)}k`,
-    q2Status:    q2Pct >= 100 ? 'ahead' : q2Pct >= 80 ? 'near' : 'behind',
-    trainerName,
+    q2Label:     agent.reserved ? 'Reserved slot' : `$${(agent.q2Actual / 1000).toFixed(0)}k / $${(agent.q2Target / 1000).toFixed(0)}k`,
+    q2Status:    agent.q2Target === 0 ? 'reserved' : q2Pct >= 100 ? 'ahead' : q2Pct >= 80 ? 'near' : 'behind',
+    trainerName: trainerLabel,
     traineesOf,
   }
 })
@@ -54,6 +68,10 @@ const FIRM_Q2_ACTUAL = AGENTS.reduce((s, a) => s + a.q2Actual, 0)
 const FIRM_Q2_TARGET = AGENTS.reduce((s, a) => s + a.q2Target, 0)
 const FIRM_Q2_PCT    = Math.round((FIRM_Q2_ACTUAL / FIRM_Q2_TARGET) * 100)
 const BEHIND_COUNT   = AGENT_DATA.filter(a => a.training.status === 'Behind').length
+const TRAINER_COUNT  = new Set(TRAINING.trainees.map(trainee => trainee.trainerId)).size
+const TOTAL_MILESTONES_DONE = AGENT_DATA.reduce((sum, agent) => sum + agent.training.completed, 0)
+const TOTAL_MILESTONES = TRAINING.trainees.reduce((sum, trainee) => sum + trainee.progress.length, 0)
+const ACTIVE_ADVISOR_COUNT = AGENTS.filter(agent => !agent.reserved).length
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Detail Drawer
@@ -111,26 +129,32 @@ function AgentDetailDrawer({ agent, onClose }) {
           {/* Q2 Production */}
           <div style={d.section}>
             <div style={d.sectionTitle}>Q2 Production</div>
-            <div style={d.q2Row}>
-              <div style={d.q2Labels}>
-                <span style={d.q2Actual}>${agent.q2Actual.toLocaleString()}</span>
-                <span style={d.q2Target}> / ${agent.q2Target.toLocaleString()} target</span>
-              </div>
-              <span style={{
-                ...d.q2Badge,
-                color:           agent.q2Status === 'ahead' ? '#2D6A4F' : agent.q2Status === 'near' ? '#C47F5A' : '#D0342C',
-                backgroundColor: agent.q2Status === 'ahead' ? 'rgba(45,106,79,0.1)' : agent.q2Status === 'near' ? 'rgba(196,127,90,0.1)' : 'rgba(208,52,44,0.1)',
-              }}>
-                {agent.q2Pct}%
-              </span>
-            </div>
-            <div style={d.barTrack}>
-              <div style={{
-                ...d.barFill,
-                width: `${Math.min(agent.q2Pct, 100)}%`,
-                backgroundColor: agent.q2Status === 'ahead' ? '#2D6A4F' : agent.q2Status === 'near' ? '#C47F5A' : '#D0342C',
-              }} />
-            </div>
+            {agent.reserved ? (
+              <div style={d.empty}>Reserved seat — production begins once this account is activated.</div>
+            ) : (
+              <>
+                <div style={d.q2Row}>
+                  <div style={d.q2Labels}>
+                    <span style={d.q2Actual}>${agent.q2Actual.toLocaleString()}</span>
+                    <span style={d.q2Target}> / ${agent.q2Target.toLocaleString()} target</span>
+                  </div>
+                  <span style={{
+                    ...d.q2Badge,
+                    color:           agent.q2Status === 'ahead' ? '#2D6A4F' : agent.q2Status === 'near' ? '#C47F5A' : '#D0342C',
+                    backgroundColor: agent.q2Status === 'ahead' ? 'rgba(45,106,79,0.1)' : agent.q2Status === 'near' ? 'rgba(196,127,90,0.1)' : 'rgba(208,52,44,0.1)',
+                  }}>
+                    {agent.q2Pct}%
+                  </span>
+                </div>
+                <div style={d.barTrack}>
+                  <div style={{
+                    ...d.barFill,
+                    width: `${Math.min(agent.q2Pct, 100)}%`,
+                    backgroundColor: agent.q2Status === 'ahead' ? '#2D6A4F' : agent.q2Status === 'near' ? '#C47F5A' : '#D0342C',
+                  }} />
+                </div>
+              </>
+            )}
           </div>
 
           {/* Training milestones */}
@@ -163,7 +187,9 @@ function AgentDetailDrawer({ agent, onClose }) {
           <div style={d.section}>
             <div style={d.sectionTitle}>Clients ({agent.clients.length})</div>
             {agent.clients.length === 0 ? (
-              <div style={d.empty}>No clients assigned</div>
+              <div style={d.empty}>
+                {agent.reserved ? 'Reserved seat — client assignments begin after activation.' : 'No clients assigned yet.'}
+              </div>
             ) : (
               agent.clients.map((c, i) => {
                 const statusColor = c.status === 'Active' ? '#2D6A4F' : c.status === 'Review Due' ? '#C47F5A' : '#D0342C'
@@ -198,6 +224,14 @@ function AgentDetailDrawer({ agent, onClose }) {
                   </div>
                 )
               })}
+            </div>
+          )}
+          {agent.openTasks.length === 0 && (
+            <div style={d.section}>
+              <div style={d.sectionTitle}>Open Tasks (0)</div>
+              <div style={d.empty}>
+                {agent.reserved ? 'Reserved seat — tasks will populate after activation.' : 'No open tasks right now.'}
+              </div>
             </div>
           )}
         </div>
@@ -304,9 +338,18 @@ const d = {
 
 function AgentCard({ agent, onClick }) {
   const [hovered, setHovered] = useState(false)
-  const barColor = agent.q2Status === 'ahead' ? '#2D6A4F' : agent.q2Status === 'near' ? '#C47F5A' : '#D0342C'
-  const trainingColor = agent.training.status === 'On Track' ? '#2D6A4F' : '#D0342C'
-  const trainingBg    = agent.training.status === 'On Track' ? 'rgba(45,106,79,0.1)' : 'rgba(208,52,44,0.1)'
+  const barColor = agent.q2Status === 'ahead'
+    ? '#2D6A4F'
+    : agent.q2Status === 'near'
+    ? '#C47F5A'
+    : agent.q2Status === 'reserved'
+    ? '#C5C3BB'
+    : '#D0342C'
+  const trainingTone = agent.training.status === 'Reserved'
+    ? { color: '#9B9A93', bg: '#F5F3EF' }
+    : ['On Track', 'Complete'].includes(agent.training.status)
+    ? { color: '#2D6A4F', bg: 'rgba(45,106,79,0.1)' }
+    : { color: '#D0342C', bg: 'rgba(208,52,44,0.1)' }
 
   return (
     <div
@@ -314,6 +357,7 @@ function AgentCard({ agent, onClick }) {
         ...s.card,
         boxShadow: hovered ? '0 4px 16px rgba(26,26,24,0.09)' : '0 1px 4px rgba(26,26,24,0.05)',
         transform: hovered ? 'translateY(-1px)' : 'none',
+        opacity: agent.reserved ? 0.66 : 1,
       }}
       onClick={onClick}
       onMouseEnter={() => setHovered(true)}
@@ -328,7 +372,7 @@ function AgentCard({ agent, onClick }) {
         </div>
         <span style={{
           ...s.trainingChip,
-          color: trainingColor, backgroundColor: trainingBg,
+          color: trainingTone.color, backgroundColor: trainingTone.bg,
         }}>
           {agent.training.status}
         </span>
@@ -365,7 +409,7 @@ function AgentCard({ agent, onClick }) {
           <span style={s.q2Caption}>Q2 Production</span>
           <span style={{ ...s.q2Value, fontFamily: "'DM Mono', monospace" }}>
             {agent.q2Label}
-            <span style={{ ...s.q2Pct, color: barColor }}> · {agent.q2Pct}%</span>
+            {!agent.reserved && <span style={{ ...s.q2Pct, color: barColor }}> · {agent.q2Pct}%</span>}
           </span>
         </div>
         <div style={s.barTrack}>
@@ -376,21 +420,25 @@ function AgentCard({ agent, onClick }) {
       {/* Training milestones */}
       <div style={s.msRow}>
         <span style={s.msCaption}>Milestones</span>
-        <div style={s.msDots}>
-          {Array.from({ length: 8 }, (_, i) => {
-            const prog = TRAINING.trainees.find(t => t.id === agent.id)?.progress[i]
-            return (
-              <div
-                key={i}
-                style={{
-                  ...s.msDot,
-                  backgroundColor: prog?.completed ? '#2D6A4F' : '#E8E6DF',
-                }}
-              />
-            )
-          })}
-          <span style={s.msDotLabel}>{agent.training.completed}/8</span>
-        </div>
+        {agent.reserved ? (
+          <span style={s.msDotLabel}>Reserved seat</span>
+        ) : (
+          <div style={s.msDots}>
+            {Array.from({ length: TRAINING.milestones.length }, (_, i) => {
+              const prog = TRAINING.trainees.find(t => t.id === agent.id)?.progress[i]
+              return (
+                <div
+                  key={i}
+                  style={{
+                    ...s.msDot,
+                    backgroundColor: prog?.completed ? '#2D6A4F' : '#E8E6DF',
+                  }}
+                />
+              )
+            })}
+            <span style={s.msDotLabel}>{agent.training.completed}/{agent.training.total}</span>
+          </div>
+        )}
       </div>
 
       <div style={s.cardFooter}>
@@ -414,7 +462,7 @@ export default function OwnerAgents() {
       <div style={s.pageHeader}>
         <div>
           <h1 style={s.pageTitle}>My Agents</h1>
-          <p style={s.pageSub}>{AGENTS.length} agents on your team · firm-wide production overview</p>
+          <p style={s.pageSub}>{AGENTS.length} advisor seats · {ACTIVE_ADVISOR_COUNT} active advisors · 3 reserved seats</p>
         </div>
       </div>
 
@@ -422,9 +470,9 @@ export default function OwnerAgents() {
       <div style={s.kpiRow}>
         <div style={s.kpiCard}>
           <div style={s.kpiAccent} />
-          <div style={s.kpiLabel}>Active Agents</div>
+          <div style={s.kpiLabel}>Agent Seats</div>
           <div style={s.kpiValue}>{AGENTS.length}</div>
-          <div style={s.kpiSub}>2 trainers · 2 trainees</div>
+          <div style={s.kpiSub}>{TRAINER_COUNT} trainers · {TRAINING.trainees.length} trainees</div>
         </div>
         <div style={s.kpiCard}>
           <div style={{ ...s.kpiAccent, backgroundColor: '#2D6A4F' }} />
@@ -444,7 +492,7 @@ export default function OwnerAgents() {
           <div style={{ ...s.kpiValue, color: BEHIND_COUNT > 0 ? '#D0342C' : '#2D6A4F' }}>
             {BEHIND_COUNT > 0 ? `${BEHIND_COUNT} behind` : 'All on track'}
           </div>
-          <div style={s.kpiSub}>{AGENT_DATA.reduce((s, a) => s + a.training.completed, 0)}/32 milestones done</div>
+          <div style={s.kpiSub}>{TOTAL_MILESTONES_DONE}/{TOTAL_MILESTONES} milestones done</div>
         </div>
       </div>
 

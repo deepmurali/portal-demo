@@ -1,7 +1,8 @@
 /**
  * Login.jsx — Authentication screen for Visionary Financial
  * Client credentials: visionaryclient@gmail.com / password123
- * Agent credentials:  Visionary.agent1@gmail.com / agent123
+ * Agent credentials:  visionary.agent1@gmail.com / agent123
+ * Admin credentials:  ari@visionaryfinancial.com / admin123
  * Owner credentials:  owner@visionaryfinancial.com  / owner123
  */
 
@@ -9,32 +10,37 @@ import { useState } from 'react'
 
 const CLIENT_LOGIN_EMAIL = 'visionaryclient@gmail.com'
 const AGENT_LOGIN_EMAIL = 'visionary.agent1@gmail.com'
+const ADMIN_LOGIN_EMAIL = 'ari@visionaryfinancial.com'
 
 const PORTAL_LABELS = {
   client: 'Client Portal',
   agent:  'Agent Portal',
+  admin:  'Admin Portal',
   owner:  'Owner Portal',
 }
 
 const PLACEHOLDERS = {
   client: CLIENT_LOGIN_EMAIL,
-  agent:  'Visionary.agent1@gmail.com',
+  agent:  AGENT_LOGIN_EMAIL,
+  admin:  ADMIN_LOGIN_EMAIL,
   owner:  'owner@visionaryfinancial.com',
 }
 
 const HEADINGS = {
   client: 'Welcome back',
   agent:  'Agent sign in',
+  admin:  'Admin sign in',
   owner:  'Owner sign in',
 }
 
 const SUBHEADINGS = {
   client: 'Sign in to access your policies and documents.',
   agent:  'Sign in to your agent dashboard and manage your book of business.',
+  admin:  'Sign in to manage operations, onboarding, and training across the firm.',
   owner:  'Sign in to the owner command center and manage your firm.',
 }
 
-export default function Login({ onLogin, onAgentLogin, onOwnerLogin }) {
+export default function Login({ onLogin, onAgentLogin, onAdminLogin, onOwnerLogin }) {
   const [mode, setMode] = useState('client')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -71,6 +77,13 @@ export default function Login({ onLogin, onAgentLogin, onOwnerLogin }) {
         onAgentLogin()
       } else {
         setError('Invalid agent credentials. Please try again.')
+        setLoading(false)
+      }
+    } else if (mode === 'admin') {
+      if (normalizedEmail === ADMIN_LOGIN_EMAIL && password === 'admin123') {
+        onAdminLogin()
+      } else {
+        setError('Invalid admin credentials. Please try again.')
         setLoading(false)
       }
     } else {
@@ -111,6 +124,13 @@ export default function Login({ onLogin, onAgentLogin, onOwnerLogin }) {
             style={{ ...styles.toggleBtn, ...(mode === 'agent' ? styles.toggleBtnActive : {}) }}
           >
             Agent
+          </button>
+          <button
+            type="button"
+            onClick={() => handleModeSwitch('admin')}
+            style={{ ...styles.toggleBtn, ...(mode === 'admin' ? styles.toggleBtnActive : {}) }}
+          >
+            Admin
           </button>
           <button
             type="button"
@@ -186,6 +206,15 @@ export default function Login({ onLogin, onAgentLogin, onOwnerLogin }) {
           >
             {loading ? 'Signing in…' : 'Sign In'}
           </button>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginTop: '14px' }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9B9A93" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <span style={{ fontFamily: "'DM Sans',sans-serif", fontSize: '12px', color: '#9B9A93' }}>
+              256-bit encrypted · SOC 2 compliant infrastructure
+            </span>
+          </div>
         </form>
 
         <div style={styles.footer}>

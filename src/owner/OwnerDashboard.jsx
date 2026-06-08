@@ -6,6 +6,7 @@
 
 import { useState } from 'react'
 import { IconLogOut } from '../components/icons'
+import CsvImportModal from '../components/CsvImportModal'
 import OwnerOverview       from './pages/OwnerOverview'
 import OwnerAgents         from './pages/OwnerAgents'
 import OwnerClients        from './pages/OwnerClients'
@@ -14,6 +15,7 @@ import OwnerTasks          from './pages/OwnerTasks'
 import OwnerTraining       from './pages/OwnerTraining'
 import OwnerMessages       from './pages/OwnerMessages'
 import OwnerNotifications  from './pages/OwnerNotifications'
+import OwnerSettings       from './pages/OwnerSettings'
 import { MESSAGES, notificationsForOwner } from '../data/mockData'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -29,6 +31,7 @@ const NAV_ITEMS = [
   { id: 'training',       label: 'Training',       },
   { id: 'messages',       label: 'Messages',       },
   { id: 'notifications',  label: 'Alerts',         },
+  { id: 'settings',       label: 'Settings',       },
 ]
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -144,10 +147,11 @@ const ts = {
 
 export default function OwnerDashboard({ onLogout }) {
   const [activePage, setActivePage] = useState('overview')
+  const [showImport, setShowImport] = useState(false)
 
   function renderPage() {
     switch (activePage) {
-      case 'overview':      return <OwnerOverview />
+      case 'overview':      return <OwnerOverview onImportClick={() => setShowImport(true)} />
       case 'agents':        return <OwnerAgents />
       case 'clients':       return <OwnerClients />
       case 'leads':         return <OwnerLeads />
@@ -155,6 +159,7 @@ export default function OwnerDashboard({ onLogout }) {
       case 'training':      return <OwnerTraining />
       case 'messages':      return <OwnerMessages />
       case 'notifications': return <OwnerNotifications onNavigate={id => setActivePage(id)} />
+      case 'settings':      return <OwnerSettings />
       default:              return <StubPage title={NAV_ITEMS.find(n => n.id === activePage)?.label} />
     }
   }
@@ -206,7 +211,7 @@ export default function OwnerDashboard({ onLogout }) {
           <div style={styles.ownerAvatar}>EK</div>
           <div style={styles.ownerInfo}>
             <div style={styles.ownerName}>Elli Kim</div>
-            <div style={styles.ownerRole}>Marketing Director</div>
+            <div style={styles.ownerRole}>Owner</div>
           </div>
           <div style={styles.onlineDot} />
         </div>
@@ -231,6 +236,7 @@ export default function OwnerDashboard({ onLogout }) {
           {renderPage()}
         </main>
       </div>
+      <CsvImportModal isOpen={showImport} onClose={() => setShowImport(false)} />
     </div>
   )
 }

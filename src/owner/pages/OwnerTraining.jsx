@@ -14,33 +14,31 @@
  */
 
 import { useState } from 'react'
-import { TRAINING, AGENTS, OWNER } from '../../data/mockData'
+import { ADMIN, TRAINING, AGENTS, OWNER } from '../../data/mockData'
 
 const MILESTONES = TRAINING.milestones
+const ACTIVE_AGENTS = AGENTS.filter(agent => !agent.reserved)
 
 // Build trainer lookup
 const TRAINER_MAP = {
   'u-owner': { id: 'u-owner', name: OWNER.name, initials: OWNER.initials, avatarColor: OWNER.avatarColor },
-  ...Object.fromEntries(AGENTS.map(a => [a.id, { id: a.id, name: a.name, initials: a.initials, avatarColor: a.avatarColor }])),
+  'u-admin': { id: 'u-admin', name: ADMIN.name, initials: ADMIN.initials, avatarColor: ADMIN.avatarColor },
+  ...Object.fromEntries(ACTIVE_AGENTS.map(a => [a.id, { id: a.id, name: a.name, initials: a.initials, avatarColor: a.avatarColor }])),
 }
 
 // Eligible trainers (owner + licensed agents)
 const ELIGIBLE_TRAINERS = [
   { id: 'u-owner', name: 'Elli Kim (Owner)' },
-  ...AGENTS.map(a => ({ id: a.id, name: `${a.name} (Agent)` })),
+  { id: 'u-admin', name: 'Ari Costa (Admin)' },
+  ...ACTIVE_AGENTS.map(a => ({ id: a.id, name: `${a.name} (Agent)` })),
 ]
 
 // Trainer groups for display
-const TRAINER_GROUPS = [
-  {
-    trainerId: 'u-owner',
-    trainees:  TRAINING.trainees.filter(t => t.trainerId === 'u-owner'),
-  },
-  {
-    trainerId: 'a-001',
-    trainees:  TRAINING.trainees.filter(t => t.trainerId === 'a-001'),
-  },
-]
+const trainerIds = [...new Set(TRAINING.trainees.map(t => t.trainerId))]
+const TRAINER_GROUPS = trainerIds.map(id => ({
+  trainerId: id,
+  trainees: TRAINING.trainees.filter(t => t.trainerId === id),
+}))
 
 // Firm-wide KPIs
 const ALL_TRAINEES     = TRAINING.trainees
@@ -84,7 +82,7 @@ function ProgressBar({ done, total, height = 5 }) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function StatusBadge({ status }) {
-  const ok = status === 'On Track'
+  const ok = status === 'On Track' || status === 'Complete'
   return (
     <span style={{
       fontFamily: "'DM Sans', sans-serif",
@@ -104,6 +102,7 @@ function StatusBadge({ status }) {
 
 function DrawerMilestoneRow({ ms, progressItem, isConfirmed, onToggle, noBorder }) {
   const isComplete = progressItem?.completed || isConfirmed
+  const isPending  = progressItem?.traineeCompleted && !isComplete
   const dateStr    = progressItem?.date
   const days       = !isComplete ? daysUntil(dateStr) : null
   const overdue    = days !== null && days < 0
@@ -121,8 +120,8 @@ function DrawerMilestoneRow({ ms, progressItem, isConfirmed, onToggle, noBorder 
       <button
         style={{
           width: '22px', height: '22px', borderRadius: '50%', flexShrink: 0,
-          border: isComplete ? '2px solid #2D6A4F' : overdue ? '2px solid #D0342C' : '2px solid #D1CFC7',
-          backgroundColor: isComplete ? '#2D6A4F' : 'transparent',
+          border: isComplete ? '2px solid #2D6A4F' : isPending ? '2px solid #C47F5A' : overdue ? '2px solid #D0342C' : '2px solid #D1CFC7',
+          backgroundColor: isComplete ? '#2D6A4F' : isPending ? 'rgba(196,127,90,0.15)' : 'transparent',
           cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
           transition: 'all 200ms ease',
         }}
@@ -148,8 +147,11 @@ function DrawerMilestoneRow({ ms, progressItem, isConfirmed, onToggle, noBorder 
           {overdue && !isComplete && (
             <span style={s.badgeRed}>OVERDUE</span>
           )}
-          {dueSoon && !isComplete && (
+          {dueSoon && !isComplete && !isPending && (
             <span style={s.badgeClay}>DUE SOON</span>
+          )}
+          {isPending && !isComplete && (
+            <span style={s.badgeClay}>AWAITING CONFIRMATION</span>
           )}
         </div>
         <div style={{
@@ -157,7 +159,13 @@ function DrawerMilestoneRow({ ms, progressItem, isConfirmed, onToggle, noBorder 
           color: overdue && !isComplete ? '#D0342C' : '#9B9A93',
           marginTop: '1px',
         }}>
-          {isComplete ? `Completed ${dateStr}` : overdue ? `Was due ${dateStr}` : `Due ${dateStr}`}
+          {isComplete
+            ? `Completed ${dateStr}`
+            : isPending
+            ? `Awaiting trainer confirmation · ${dateStr}`
+            : overdue
+            ? `Was due ${dateStr}`
+            : `Due ${dateStr}`}
         </div>
       </div>
     </div>
@@ -231,7 +239,7 @@ function DetailDrawer({ trainee, onClose }) {
                 Started {trainee.startDate}
               </span>
             </div>
-            <ProgressBar done={doneCount} total={8} height={6} />
+            <ProgressBar done={doneCount} total={MILESTONES.length} height={6} />
           </div>
 
           {/* Reassign trainer */}
@@ -485,6 +493,7 @@ export default function OwnerTraining() {
             <div>
               {group.trainees.map((trainee, i) => {
                 const doneCount = trainee.progress.filter(p => p.completed).length
+                const pendingCount = trainee.progress.filter(p => p.traineeCompleted && !p.completed).length
                 const nextMs = MILESTONES.find(ms => {
                   const p = trainee.progress.find(pr => pr.milestoneId === ms.id)
                   return p && !p.completed
@@ -525,7 +534,7 @@ export default function OwnerTraining() {
 
                     {/* Progress bar */}
                     <div style={{ flex: '0 0 160px' }}>
-                      <ProgressBar done={doneCount} total={8} />
+                      <ProgressBar done={doneCount} total={MILESTONES.length} />
                     </div>
 
                     {/* Next milestone */}
@@ -536,6 +545,11 @@ export default function OwnerTraining() {
                           {nextDays !== null && (
                             <span style={{ fontFamily: "'DM Mono', monospace", fontSize: '11px', color: nextColor }}>
                               {nextDays < 0 ? `${Math.abs(nextDays)}d overdue` : `in ${nextDays}d`}
+                            </span>
+                          )}
+                          {pendingCount > 0 && (
+                            <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '11px', fontWeight: '600', color: '#C47F5A' }}>
+                              · {pendingCount} awaiting confirmation
                             </span>
                           )}
                         </div>

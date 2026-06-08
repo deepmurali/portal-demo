@@ -1,6 +1,7 @@
 /**
  * App.jsx — Root component for Visionary Financial portals.
- * Three roles: client → Dashboard, agent → AgentDashboard, owner → OwnerDashboard
+ * Four roles: client → Dashboard, agent → AgentDashboard,
+ * admin → AdminDashboard, owner → OwnerDashboard
  * Auth persisted in localStorage per role. Bad state → redirected to correct portal.
  */
 
@@ -9,6 +10,7 @@ import './App.css'
 import Login from './components/Login'
 import Dashboard from './components/Dashboard'
 import AgentDashboard from './agent/AgentDashboard'
+import AdminDashboard from './admin/AdminDashboard'
 import OwnerDashboard from './owner/OwnerDashboard'
 
 export default function App() {
@@ -22,6 +24,10 @@ export default function App() {
 
   const [isOwnerAuthenticated, setIsOwnerAuthenticated] = useState(() => {
     return localStorage.getItem('vf_owner_auth') === 'true'
+  })
+
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(() => {
+    return localStorage.getItem('vf_admin_auth') === 'true'
   })
 
   // ── Login handlers ────────────────────────────────────────────────────────
@@ -44,6 +50,12 @@ export default function App() {
     setIsOwnerAuthenticated(true)
   }
 
+  const handleAdminLogin = () => {
+    localStorage.setItem('vf_admin_auth', 'true')
+    localStorage.setItem('vf_admin_last_login', new Date().toISOString())
+    setIsAdminAuthenticated(true)
+  }
+
   // ── Logout handlers ───────────────────────────────────────────────────────
 
   const handleLogout = () => {
@@ -61,7 +73,20 @@ export default function App() {
     setIsOwnerAuthenticated(false)
   }
 
-  // ── Role-based routing: owner > agent > client ────────────────────────────
+  const handleAdminLogout = () => {
+    localStorage.removeItem('vf_admin_auth')
+    setIsAdminAuthenticated(false)
+  }
+
+  // ── Role-based routing: admin > owner > agent > client ────────────────────
+
+  if (isAdminAuthenticated) {
+    return (
+      <div style={{ height: '100%', minHeight: '100vh' }}>
+        <AdminDashboard onLogout={handleAdminLogout} />
+      </div>
+    )
+  }
 
   if (isOwnerAuthenticated) {
     return (
@@ -92,6 +117,7 @@ export default function App() {
       <Login
         onLogin={handleLogin}
         onAgentLogin={handleAgentLogin}
+        onAdminLogin={handleAdminLogin}
         onOwnerLogin={handleOwnerLogin}
       />
     </div>

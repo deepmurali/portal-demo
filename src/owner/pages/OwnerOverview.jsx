@@ -5,13 +5,26 @@
 
 import { useState } from 'react'
 import {
-  AGENTS, CLIENTS, POLICIES, TASKS, LEADS, MESSAGES, ACTIVITY_LOG,
+  AGENTS, CLIENTS, POLICIES, TASKS, LEADS, MESSAGES, ACTIVITY_LOG, TRAINING,
   FIRM_STATS, clientsByAgent, policiesByClient, tasksByAgent, leadsByAgent,
 } from '../../data/mockData'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Computed agent performance stats (called once, not in render loop)
 // ─────────────────────────────────────────────────────────────────────────────
+
+const TRAINING_MAP = Object.fromEntries(
+  TRAINING.trainees.map(trainee => [
+    trainee.id,
+    {
+      completed: trainee.progress.filter(progress => progress.completed).length,
+      total: trainee.progress.length,
+      status: trainee.status,
+    },
+  ]),
+)
+
+const TOTAL_AGENT_SEATS = AGENTS.length
 
 const AGENT_PERF = AGENTS.map(agent => {
   const clients  = clientsByAgent(agent.id)
@@ -20,16 +33,12 @@ const AGENT_PERF = AGENTS.map(agent => {
   const leads    = leadsByAgent(agent.id)
   const pipelineLeads = leads.filter(l => !['Closed Won', 'Closed Lost'].includes(l.status))
   const completedThisMonth = tasks.filter(t => t.completed).length
-
-  const TRAINING_DATA = {
-    'a-001': { completed: 6, total: 8, status: 'On Track'  },
-    'a-002': { completed: 6, total: 8, status: 'On Track'  },
-    'a-003': { completed: 4, total: 8, status: 'Behind'    },
-    'a-004': { completed: 3, total: 8, status: 'On Track'  },
+  const training = TRAINING_MAP[agent.id] || {
+    completed: 0,
+    total: TRAINING.milestones.length,
+    status: agent.reserved ? 'Reserved' : 'On Track',
   }
-  const training = TRAINING_DATA[agent.id] || { completed: 0, total: 8, status: 'On Track' }
-
-  const pct = Math.round((agent.q2Actual / agent.q2Target) * 100)
+  const pct = agent.q2Target > 0 ? Math.round((agent.q2Actual / agent.q2Target) * 100) : 0
 
   return {
     ...agent,
@@ -39,8 +48,10 @@ const AGENT_PERF = AGENTS.map(agent => {
     completedTasks: completedThisMonth,
     training,
     q2Pct: pct,
-    q2Label: `$${(agent.q2Actual / 1000).toFixed(0)}k / $${(agent.q2Target / 1000).toFixed(0)}k`,
-    q2Status: pct >= 100 ? 'ahead' : pct >= 80 ? 'near' : 'behind',
+    q2Label: agent.reserved
+      ? 'Reserved slot'
+      : `$${(agent.q2Actual / 1000).toFixed(0)}k / $${(agent.q2Target / 1000).toFixed(0)}k`,
+    q2Status: agent.q2Target === 0 ? 'reserved' : pct >= 100 ? 'ahead' : pct >= 80 ? 'near' : 'behind',
   }
 })
 
@@ -86,13 +97,27 @@ function KPICard({ label, value, sub, accentColor = '#1A1A18', trend }) {
 
 function AgentRow({ agent, isLast }) {
   const [hovered, setHovered] = useState(false)
-  const barColor = agent.q2Status === 'ahead' ? '#2D6A4F' : agent.q2Status === 'near' ? '#C47F5A' : '#D0342C'
-  const trainingColor = agent.training.status === 'On Track' ? '#2D6A4F' : '#D0342C'
-  const trainingBg = agent.training.status === 'On Track' ? 'rgba(45,106,79,0.1)' : 'rgba(208,52,44,0.1)'
+  const barColor = agent.q2Status === 'ahead'
+    ? '#2D6A4F'
+    : agent.q2Status === 'near'
+    ? '#C47F5A'
+    : agent.q2Status === 'reserved'
+    ? '#C5C3BB'
+    : '#D0342C'
+  const trainingTone = agent.training.status === 'Reserved'
+    ? { color: '#9B9A93', bg: '#F5F3EF' }
+    : ['On Track', 'Complete'].includes(agent.training.status)
+    ? { color: '#2D6A4F', bg: 'rgba(45,106,79,0.1)' }
+    : { color: '#D0342C', bg: 'rgba(208,52,44,0.1)' }
 
   return (
     <div
-      style={{ ...s.agentRow, borderBottom: isLast ? 'none' : '1px solid #F0EDE6', backgroundColor: hovered ? '#FDFCFA' : 'transparent' }}
+      style={{
+        ...s.agentRow,
+        borderBottom: isLast ? 'none' : '1px solid #F0EDE6',
+        backgroundColor: hovered ? '#FDFCFA' : 'transparent',
+        opacity: agent.reserved ? 0.62 : 1,
+      }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
@@ -130,10 +155,14 @@ function AgentRow({ agent, isLast }) {
 
       {/* Training */}
       <div style={s.trainingCell}>
-        <div style={{ ...s.trainingBadge, color: trainingColor, backgroundColor: trainingBg }}>
+        <div style={{ ...s.trainingBadge, color: trainingTone.color, backgroundColor: trainingTone.bg }}>
           {agent.training.status}
         </div>
-        <div style={s.trainingMeta}>{agent.training.completed}/{agent.training.total} done</div>
+        <div style={s.trainingMeta}>
+          {agent.training.status === 'Reserved'
+            ? 'Awaiting activation'
+            : `${agent.training.completed}/${agent.training.total} done`}
+        </div>
       </div>
     </div>
   )
@@ -241,7 +270,7 @@ function Toast({ message, visible }) {
 // Main component
 // ─────────────────────────────────────────────────────────────────────────────
 
-export default function OwnerOverview() {
+export default function OwnerOverview({ onImportClick }) {
   const [toast, setToast] = useState({ visible: false, message: '' })
 
   function showToast(msg) {
@@ -269,7 +298,7 @@ export default function OwnerOverview() {
 
       {/* ── KPI Bar ──────────────────────────────────────── */}
       <div style={s.kpiGrid}>
-        <KPICard label="Total Clients"      value={FIRM_STATS.totalClients}    sub="across 4 agents"          accentColor="#1A1A18" />
+        <KPICard label="Total Clients"      value={FIRM_STATS.totalClients}    sub={`across ${TOTAL_AGENT_SEATS} advisor seats`} accentColor="#1A1A18" />
         <KPICard label="Active Policies"    value={activePolicies}             sub={`of ${FIRM_STATS.totalPolicies} total`}  accentColor="#2D6A4F" />
         <KPICard label="Total Coverage"     value={FIRM_STATS.totalCoverage}   sub="all active policies"       accentColor="#2D6A4F" />
         <KPICard label="Monthly Premium"    value={FIRM_STATS.monthlyPremium}  sub="recurring revenue"         accentColor="#C47F5A" trend="+8% vs last month" />
@@ -337,6 +366,12 @@ export default function OwnerOverview() {
             <div style={s.cardTitle}>Quick Actions</div>
           </div>
           <div style={s.qaList}>
+            <QuickAction
+              icon="📥" label="Import Data"
+              sub="Upload a spreadsheet and preview mapped records"
+              accent="#2D6A4F"
+              onClick={() => onImportClick ? onImportClick() : showToast('Import flow is unavailable right now')}
+            />
             <QuickAction
               icon="👤" label="Add Client"
               sub="Create a new client profile"

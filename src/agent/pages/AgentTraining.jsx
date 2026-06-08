@@ -65,7 +65,7 @@ function ProgressBar({ done, total, height = 5 }) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function StatusBadge({ status }) {
-  const ok = status === 'On Track'
+  const ok = status === 'On Track' || status === 'Complete'
   return (
     <span style={{
       fontFamily: "'DM Sans', sans-serif",
@@ -211,9 +211,12 @@ function TraineeCard({ trainee }) {
   const [open,         setOpen]         = useState(false)
   const [notes,        setNotes]        = useState(trainee.coachingNotes || '')
   const [editingNotes, setEditingNotes] = useState(false)
-  // Pre-seed Terrence's ms-5 as pending (awaiting Marcus's confirmation) for demo
   const [pendingIds,   setPendingIds]   = useState(
-    trainee.id === 'a-003' ? new Set(['ms-5']) : new Set()
+    new Set(
+      trainee.progress
+        .filter(progress => progress.traineeCompleted && !progress.completed)
+        .map(progress => progress.milestoneId)
+    )
   )
   const [confirmedIds, setConfirmedIds] = useState(new Set())
 
@@ -344,10 +347,16 @@ function TraineeCard({ trainee }) {
 
 export default function AgentTraining({ onNavigate }) {
   const [activeTab,    setActiveTab]    = useState('progress')
-  const [myPendingIds, setMyPendingIds] = useState(new Set())
+  const [myPendingIds, setMyPendingIds] = useState(
+    new Set(
+      MY_DATA.progress
+        .filter(progress => progress.traineeCompleted && !progress.completed)
+        .map(progress => progress.milestoneId)
+    )
+  )
 
   const completedCount = MY_DATA.progress.filter(p => p.completed).length
-  const pct = Math.round((completedCount / 8) * 100)
+  const pct = Math.round((completedCount / MILESTONES.length) * 100)
 
   return (
     <div style={s.page}>
@@ -422,13 +431,13 @@ export default function AgentTraining({ onNavigate }) {
                 {pct}%
               </span>
             </div>
-            <ProgressBar done={completedCount} total={8} height={7} />
+            <ProgressBar done={completedCount} total={MILESTONES.length} height={7} />
             <div style={{ display: 'flex', gap: '20px', marginTop: '12px' }}>
               <span style={s.statChip}>
                 <span style={{ color: '#2D6A4F', fontWeight: '600' }}>{completedCount}</span> complete
               </span>
               <span style={s.statChip}>
-                <span style={{ color: '#C47F5A', fontWeight: '600' }}>{8 - completedCount}</span> remaining
+                <span style={{ color: '#C47F5A', fontWeight: '600' }}>{MILESTONES.length - completedCount}</span> remaining
               </span>
               <span style={s.statChip}>
                 Started <span style={{ color: '#1A1A18', fontWeight: '500' }}>{MY_DATA.startDate}</span>

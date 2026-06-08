@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "gmail:server": "node server/gmail-drafts-server.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"

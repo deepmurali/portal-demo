@@ -5,9 +5,10 @@
  */
 
 import { useState, useEffect } from 'react'
-import { IconX, IconSparkle, IconCopy, IconRefresh } from '../components/icons'
+import { IconX, IconSparkle, IconCopy, IconRefresh, IconMail, IconCheck } from '../components/icons'
 
 const TOPBAR_HEIGHT = 56
+const GMAIL_DRAFTS_ENDPOINT = 'http://localhost:3001/api/gmail/drafts'
 
 function buildEmailPrompt(client) {
   const policyLines = client.policies.map(p =>
@@ -56,12 +57,39 @@ Generate a concise meeting prep briefing as a structured bullet-point list. Incl
 Keep it tight — this is a quick reference card for a 30-minute call. No fluff.`
 }
 
+function parseGeneratedEmail(text) {
+  const lines = text.trim().split('\n')
+  const subjectIndex = lines.findIndex(line => /^subject\s*:/i.test(line.trim()))
+
+  if (subjectIndex === -1) {
+    return {
+      subject: 'Follow-up from Visionary Financial',
+      body: text.trim(),
+    }
+  }
+
+  const subject = lines[subjectIndex].replace(/^subject\s*:\s*/i, '').trim()
+  const body = [
+    ...lines.slice(0, subjectIndex),
+    ...lines.slice(subjectIndex + 1),
+  ].join('\n').trim()
+
+  return {
+    subject: subject || 'Follow-up from Visionary Financial',
+    body,
+  }
+}
+
 export default function AIEmailPanel({ open, onClose, client, mode }) {
   const [result, setResult] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
   const [generated, setGenerated] = useState(false)
+  const [draftLoading, setDraftLoading] = useState(false)
+  const [draftCreated, setDraftCreated] = useState(null)
+  const [draftError, setDraftError] = useState('')
+  const [connectUrl, setConnectUrl] = useState('')
 
   // Reset when client or mode changes
   useEffect(() => {
@@ -69,6 +97,10 @@ export default function AIEmailPanel({ open, onClose, client, mode }) {
     setError('')
     setGenerated(false)
     setCopied(false)
+    setDraftLoading(false)
+    setDraftCreated(null)
+    setDraftError('')
+    setConnectUrl('')
   }, [client?.id, mode])
 
   const generate = async () => {
@@ -76,6 +108,9 @@ export default function AIEmailPanel({ open, onClose, client, mode }) {
     setLoading(true)
     setError('')
     setResult('')
+    setDraftCreated(null)
+    setDraftError('')
+    setConnectUrl('')
 
     try {
       const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY
@@ -119,6 +154,42 @@ export default function AIEmailPanel({ open, onClose, client, mode }) {
     navigator.clipboard.writeText(result)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
+  }
+
+  const createGmailDraft = async () => {
+    if (!client || !result || mode !== 'email' || draftLoading) return
+
+    const parsed = parseGeneratedEmail(result)
+    setDraftLoading(true)
+    setDraftCreated(null)
+    setDraftError('')
+    setConnectUrl('')
+
+    try {
+      const res = await fetch(GMAIL_DRAFTS_ENDPOINT, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          to: client.email,
+          subject: parsed.subject,
+          body: parsed.body,
+          clientId: client.id,
+          clientName: client.name,
+        }),
+      })
+
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        if (data.authUrl) setConnectUrl(data.authUrl)
+        throw new Error(data.error ?? `HTTP ${res.status}`)
+      }
+
+      setDraftCreated(data)
+    } catch (err) {
+      setDraftError(err.message)
+    } finally {
+      setDraftLoading(false)
+    }
   }
 
   const modeLabel = mode === 'email' ? 'Follow-up Email' : 'Meeting Prep'
@@ -258,8 +329,60 @@ export default function AIEmailPanel({ open, onClose, client, mode }) {
                     {copied ? 'Copied' : 'Copy'}
                   </span>
                 </button>
+                {mode === 'email' && (
+                  <button
+                    style={{
+                      ...styles.actionBtn,
+                      ...styles.gmailBtn,
+                      ...(draftCreated ? styles.gmailBtnDone : {}),
+                    }}
+                    onClick={createGmailDraft}
+                    disabled={draftLoading || Boolean(draftCreated)}
+                    title={draftCreated ? 'Draft created in Gmail' : 'Create Gmail draft'}
+                    onMouseEnter={e => {
+                      if (!draftCreated && !draftLoading) e.currentTarget.style.backgroundColor = '#B36D48'
+                    }}
+                    onMouseLeave={e => {
+                      if (!draftCreated && !draftLoading) e.currentTarget.style.backgroundColor = '#C47F5A'
+                    }}
+                  >
+                    {draftCreated ? (
+                      <IconCheck size={13} color="#2D6A4F" />
+                    ) : (
+                      <IconMail size={13} color="#FAF9F6" />
+                    )}
+                    <span style={{
+                      ...styles.actionBtnLabel,
+                      color: draftCreated ? '#2D6A4F' : '#FAF9F6',
+                    }}>
+                      {draftLoading ? 'Creating…' : draftCreated ? 'Drafted' : 'Gmail Draft'}
+                    </span>
+                  </button>
+                )}
               </div>
             </div>
+            {mode === 'email' && (
+              <div style={styles.draftStatus}>
+                {draftCreated && (
+                  <div style={styles.draftSuccess}>
+                    Draft created in Gmail for {draftCreated.to}.
+                  </div>
+                )}
+                {draftError && (
+                  <div style={styles.draftError}>
+                    <span>{draftError}</span>
+                    {connectUrl && (
+                      <button
+                        style={styles.connectBtn}
+                        onClick={() => window.open(connectUrl, '_blank', 'noopener,noreferrer')}
+                      >
+                        Connect Gmail
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
             <div style={styles.resultText}>{result}</div>
           </div>
         )}
@@ -527,11 +650,63 @@ const styles = {
     borderColor: 'rgba(45,106,79,0.2)',
   },
 
+  gmailBtn: {
+    backgroundColor: '#C47F5A',
+    borderColor: '#C47F5A',
+  },
+
+  gmailBtnDone: {
+    backgroundColor: 'rgba(45,106,79,0.08)',
+    borderColor: 'rgba(45,106,79,0.2)',
+    cursor: 'default',
+  },
+
   actionBtnLabel: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
     fontWeight: '500',
     transition: 'color 150ms ease',
+  },
+
+  draftStatus: {
+    marginBottom: '10px',
+  },
+
+  draftSuccess: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px',
+    color: '#2D6A4F',
+    backgroundColor: 'rgba(45,106,79,0.08)',
+    border: '1px solid rgba(45,106,79,0.18)',
+    borderRadius: '8px',
+    padding: '9px 10px',
+  },
+
+  draftError: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '10px',
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px',
+    color: '#C0392B',
+    backgroundColor: '#FEF2F0',
+    border: '1px solid #FCCFC9',
+    borderRadius: '8px',
+    padding: '9px 10px',
+  },
+
+  connectBtn: {
+    border: 'none',
+    borderRadius: '7px',
+    backgroundColor: '#1A1A18',
+    color: '#FAF9F6',
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px',
+    fontWeight: '500',
+    padding: '6px 9px',
+    cursor: 'pointer',
+    flexShrink: 0,
   },
 
   resultText: {

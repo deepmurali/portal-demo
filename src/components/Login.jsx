@@ -1,11 +1,14 @@
 /**
  * Login.jsx — Authentication screen for Visionary Financial
- * Client credentials: client@visionaryfinancial.com / client123
- * Agent credentials:  agent@visionaryfinancial.com  / agent123
+ * Client credentials: visionaryclient@gmail.com / password123
+ * Agent credentials:  Visionary.agent1@gmail.com / agent123
  * Owner credentials:  owner@visionaryfinancial.com  / owner123
  */
 
 import { useState } from 'react'
+
+const CLIENT_LOGIN_EMAIL = 'visionaryclient@gmail.com'
+const AGENT_LOGIN_EMAIL = 'visionary.agent1@gmail.com'
 
 const PORTAL_LABELS = {
   client: 'Client Portal',
@@ -14,8 +17,8 @@ const PORTAL_LABELS = {
 }
 
 const PLACEHOLDERS = {
-  client: 'client@visionaryfinancial.com',
-  agent:  'agent@visionaryfinancial.com',
+  client: CLIENT_LOGIN_EMAIL,
+  agent:  'Visionary.agent1@gmail.com',
   owner:  'owner@visionaryfinancial.com',
 }
 
@@ -54,15 +57,17 @@ export default function Login({ onLogin, onAgentLogin, onOwnerLogin }) {
 
     await new Promise(resolve => setTimeout(resolve, 600))
 
+    const normalizedEmail = email.trim().toLowerCase()
+
     if (mode === 'client') {
-      if (email === 'client@visionaryfinancial.com' && password === 'client123') {
+      if (normalizedEmail === CLIENT_LOGIN_EMAIL && password === 'password123') {
         onLogin()
       } else {
         setError('Invalid email or password. Please try again.')
         setLoading(false)
       }
     } else if (mode === 'agent') {
-      if (email === 'agent@visionaryfinancial.com' && password === 'agent123') {
+      if (normalizedEmail === AGENT_LOGIN_EMAIL && password === 'agent123') {
         onAgentLogin()
       } else {
         setError('Invalid agent credentials. Please try again.')

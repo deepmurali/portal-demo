@@ -1,4 +1,4 @@
-import { IconHome, IconUsers, IconClipboard, IconUserPlus, IconBookOpen, IconInbox, IconLogOut, IconSparkle } from '../components/icons'
+import { IconHome, IconUsers, IconClipboard, IconUserPlus, IconBookOpen, IconInbox, IconLogOut, IconSparkle, IconCalendar } from '../components/icons'
 import { tasksByAgent, leadsByAgent, messagesByRecipient, notificationsForAgent } from '../data/mockData'
 
 const AGENT_ID    = 'a-001'
@@ -14,7 +14,8 @@ const NAV_ITEMS = [
   { id: 'leads',    label: 'Leads',     Icon: IconUserPlus,  badge: pipeLeads > 0 ? String(pipeLeads) : null },
   { id: 'training', label: 'Training',  Icon: IconBookOpen,  badge: null           },
   { id: 'messages', label: 'Messages',  Icon: IconInbox,     badge: unreadMsgs > 0 ? String(unreadMsgs) : null },
-  { id: 'aiEmail',  label: 'AI Drafts', Icon: IconSparkle,   badge: null },
+  { id: 'aiEmail',     label: 'AI Drafts',    Icon: IconSparkle,  badge: null },
+  { id: 'meetingPrep', label: 'Meeting Prep', Icon: IconCalendar, badge: null },
 ]
 
 export default function AgentSidebar({ activePage, onNavigate, onLogout }) {

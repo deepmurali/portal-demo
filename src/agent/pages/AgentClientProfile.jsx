@@ -602,6 +602,16 @@ function AIPrepTab({ client, policies, tasks }) {
   const [copied,    setCopied]    = useState(false)
   const agent = AGENT_MAP[AGENT_ID]
 
+  // Email drafter state
+  const [emailPrompt,  setEmailPrompt]  = useState('')
+  const [emailLoading, setEmailLoading] = useState(false)
+  const [emailResult,  setEmailResult]  = useState(null)
+  const [emailError,   setEmailError]   = useState('')
+  const [emailCopied,  setEmailCopied]  = useState(false)
+  const [gmailLoading, setGmailLoading] = useState(false)
+  const [gmailSuccess, setGmailSuccess] = useState(false)
+  const [gmailError,   setGmailError]   = useState('')
+
   function generate() {
     setLoading(true)
     setBriefing(null)
@@ -618,8 +628,125 @@ function AIPrepTab({ client, policies, tasks }) {
     setTimeout(() => setCopied(false), 2000)
   }
 
+  async function generateEmail() {
+    if (!emailPrompt.trim() || emailLoading) return
+    setEmailLoading(true)
+    setEmailResult(null)
+    setEmailError('')
+    setGmailSuccess(false)
+    setGmailError('')
+
+    try {
+      const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY
+      const policyList = policies.map(p => `${p.name} — ${p.coverage}`).join(', ') || 'None on file'
+
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'claude-haiku-4-5-20251001',
+          max_tokens: 1024,
+          system: `You are an insurance advisor's assistant. Write professional, warm follow-up emails on behalf of the advisor.
+
+STRICT FORMATTING RULES:
+- Output the subject line on the VERY FIRST LINE as: Subject: <subject here>
+- Then output a blank line
+- Then output the email body
+- Do NOT use markdown. No **bold**, no *italics*, no bullet points with asterisks.
+- Write in plain conversational prose only.
+- Do not include 'Subject:' anywhere in the body — only on line 1.`,
+          messages: [{
+            role: 'user',
+            content: `Client: ${client.name}
+Email: ${client.email}
+Status: ${client.status}
+Policies: ${policyList}
+Next Review: ${client.nextReview}
+Last Contact: ${client.lastInteraction}
+
+Advisor (sender):
+Name: ${agent?.name ?? 'Marcus Webb'}
+Title: ${agent?.role ?? 'Financial Professional'}
+Email: ${agent?.email ?? ''}
+Phone: ${agent?.phone ?? ''}
+Region: ${agent?.region ?? ''}
+
+Agent's instruction: ${emailPrompt.trim()}
+
+Write a follow-up email. Use the advisor's real name, title, email, and phone in the closing signature — no placeholders.`,
+          }],
+        }),
+      })
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        throw new Error(err?.error?.message ?? `API error ${res.status}`)
+      }
+
+      const data = await res.json()
+      const raw = data.content?.[0]?.text ?? ''
+      const lines = raw.trim().split('\n')
+      const subject = lines[0].replace(/^Subject:\s*/i, '').trim()
+      const body = lines.slice(2).join('\n').trim()
+      setEmailResult({ subject, body })
+    } catch (err) {
+      setEmailError(err.message)
+    } finally {
+      setEmailLoading(false)
+    }
+  }
+
+  function copyEmail() {
+    if (!emailResult) return
+    navigator.clipboard?.writeText(`Subject: ${emailResult.subject}\n\n${emailResult.body}`).catch(() => {})
+    setEmailCopied(true)
+    setTimeout(() => setEmailCopied(false), 2000)
+  }
+
+  const [gmailConnectUrl, setGmailConnectUrl] = useState('')
+
+  async function saveToGmail() {
+    if (!emailResult || gmailLoading || gmailSuccess) return
+    setGmailLoading(true)
+    setGmailError('')
+    setGmailConnectUrl('')
+
+    try {
+      const res = await fetch('http://localhost:3001/api/gmail/drafts', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          to: client.email,
+          subject: emailResult.subject,
+          body: emailResult.body,
+          clientId: client.id,
+          clientName: client.name,
+        }),
+      })
+
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        if (data.authUrl) setGmailConnectUrl(data.authUrl)
+        throw new Error(data.error ?? `Server error ${res.status}`)
+      }
+
+      setGmailSuccess(true)
+    } catch (err) {
+      setGmailError(err.message)
+    } finally {
+      setGmailLoading(false)
+    }
+  }
+
   return (
     <div style={s.tabContent}>
+
+      {/* ── Meeting Prep Briefing ── */}
       <div style={s.card}>
         <div style={s.aiprepHeader}>
           <div>
@@ -676,6 +803,103 @@ function AIPrepTab({ client, policies, tasks }) {
           </div>
         )}
       </div>
+
+      {/* ── Follow-up Email Drafter ── */}
+      <div style={{ ...s.card, marginTop: '16px' }}>
+        <div style={s.aiprepHeader}>
+          <div>
+            <div style={s.aiprepTitle}>Follow-up Email</div>
+            <div style={s.aiprepSub}>
+              Draft a personalized follow-up email for {client.name}.
+            </div>
+          </div>
+        </div>
+
+        <div style={s.emailSection}>
+          <textarea
+            value={emailPrompt}
+            onChange={e => setEmailPrompt(e.target.value)}
+            placeholder="e.g. Check in before their March review, mention their IUL and Term Life policies"
+            style={s.emailTextarea}
+            rows={3}
+            disabled={emailLoading}
+          />
+          <button
+            onClick={generateEmail}
+            disabled={emailLoading || !emailPrompt.trim()}
+            style={{ ...s.generateBtn, opacity: (emailLoading || !emailPrompt.trim()) ? 0.55 : 1 }}
+            onMouseEnter={e => { if (!emailLoading && emailPrompt.trim()) e.currentTarget.style.backgroundColor = '#333330' }}
+            onMouseLeave={e => { if (!emailLoading && emailPrompt.trim()) e.currentTarget.style.backgroundColor = '#1A1A18' }}
+          >
+            {emailLoading ? 'Generating…' : '✦ Generate Draft'}
+          </button>
+
+          {emailLoading && (
+            <div style={s.loadingRow}>
+              <div style={s.loadingDots}>
+                <span style={s.dot1} />
+                <span style={s.dot2} />
+                <span style={s.dot3} />
+              </div>
+              <span style={s.loadingText}>Drafting email…</span>
+            </div>
+          )}
+
+          {emailError && !emailLoading && (
+            <div style={s.emailError}>{emailError}</div>
+          )}
+
+          {emailResult && !emailLoading && (
+            <div style={s.emailResultWrap}>
+              <div style={s.emailSubjectRow}>
+                <span style={s.emailSubjectLabel}>Subject</span>
+                <span style={s.emailSubjectValue}>{emailResult.subject}</span>
+              </div>
+              <pre style={s.emailBodyText}>{emailResult.body}</pre>
+              <div style={s.emailActions}>
+                <button
+                  onClick={copyEmail}
+                  style={{ ...s.copyBtn, backgroundColor: emailCopied ? '#2D6A4F' : '#F0EDE6', color: emailCopied ? '#FAF9F6' : '#1A1A18' }}
+                  onMouseEnter={e => { if (!emailCopied) e.currentTarget.style.backgroundColor = '#E8E6DF' }}
+                  onMouseLeave={e => { if (!emailCopied) e.currentTarget.style.backgroundColor = '#F0EDE6' }}
+                >
+                  {emailCopied ? '✓ Copied' : '⎘ Copy'}
+                </button>
+                <button
+                  onClick={saveToGmail}
+                  disabled={gmailLoading || gmailSuccess}
+                  style={{
+                    ...s.gmailDraftBtn,
+                    opacity: gmailLoading ? 0.7 : 1,
+                    ...(gmailSuccess ? s.gmailDraftBtnDone : {}),
+                  }}
+                  onMouseEnter={e => { if (!gmailLoading && !gmailSuccess) e.currentTarget.style.backgroundColor = '#B36D48' }}
+                  onMouseLeave={e => { if (!gmailLoading && !gmailSuccess) e.currentTarget.style.backgroundColor = '#C47F5A' }}
+                >
+                  {gmailLoading ? 'Saving…' : gmailSuccess ? '✓ Saved to Gmail' : '✉ Save to Gmail Drafts'}
+                </button>
+              </div>
+              {gmailSuccess && (
+                <div style={s.gmailSuccessMsg}>Draft saved to Gmail for {client.email}.</div>
+              )}
+              {gmailError && (
+                <div style={{ ...s.gmailErrorMsg, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                  <span>{gmailError}</span>
+                  {gmailConnectUrl && (
+                    <button
+                      onClick={() => window.open(gmailConnectUrl, '_blank', 'noopener,noreferrer')}
+                      style={s.gmailConnectBtn}
+                    >
+                      Connect Gmail
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
     </div>
   )
 }
@@ -1380,5 +1604,107 @@ const s = {
   aiprepPromptText: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px', color: '#6B6A63', lineHeight: '1.6', margin: 0,
+  },
+
+  // ── Email Drafter ──
+
+  emailSection: {
+    padding: '16px 20px 20px',
+    display: 'flex', flexDirection: 'column', gap: '12px',
+  },
+
+  emailTextarea: {
+    width: '100%', fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px', color: '#1A1A18', lineHeight: '1.6',
+    border: '1px solid #E8E6DF', borderRadius: '8px',
+    padding: '10px 12px', outline: 'none', resize: 'vertical',
+    boxSizing: 'border-box', backgroundColor: '#FAFAF8',
+    display: 'block',
+  },
+
+  emailResultWrap: {
+    border: '1px solid #E8E6DF', borderRadius: '10px',
+    overflow: 'hidden', marginTop: '4px',
+  },
+
+  emailSubjectRow: {
+    display: 'flex', alignItems: 'baseline', gap: '10px',
+    padding: '10px 14px', borderBottom: '1px solid #F0EDE6',
+    backgroundColor: '#FAFAF8',
+  },
+
+  emailSubjectLabel: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '10px', fontWeight: '700',
+    color: '#9B9A93', textTransform: 'uppercase', letterSpacing: '0.06em',
+    flexShrink: 0,
+  },
+
+  emailSubjectValue: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px', fontWeight: '500', color: '#1A1A18',
+  },
+
+  emailBodyText: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px', lineHeight: '1.7', color: '#1A1A18',
+    padding: '14px', margin: 0,
+    whiteSpace: 'pre-wrap', overflowX: 'auto',
+    backgroundColor: '#FFFFFF',
+  },
+
+  emailActions: {
+    display: 'flex', gap: '8px', alignItems: 'center',
+    padding: '10px 14px', borderTop: '1px solid #F0EDE6',
+    backgroundColor: '#FAFAF8',
+  },
+
+  gmailDraftBtn: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', fontWeight: '500',
+    color: '#FAF9F6', backgroundColor: '#C47F5A',
+    border: 'none', borderRadius: '6px',
+    padding: '6px 14px', cursor: 'pointer',
+    transition: 'background-color 150ms ease',
+  },
+
+  gmailDraftBtnDone: {
+    backgroundColor: 'rgba(45,106,79,0.1)',
+    color: '#2D6A4F',
+    cursor: 'default',
+  },
+
+  gmailSuccessMsg: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', color: '#2D6A4F',
+    backgroundColor: 'rgba(45,106,79,0.08)',
+    border: '1px solid rgba(45,106,79,0.18)',
+    borderRadius: '6px', padding: '8px 12px',
+    margin: '0 14px 12px',
+  },
+
+  gmailErrorMsg: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', color: '#C0392B',
+    backgroundColor: '#FEF2F0',
+    border: '1px solid #FCCFC9',
+    borderRadius: '6px', padding: '8px 12px',
+    margin: '0 14px 12px',
+  },
+
+  emailError: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', color: '#C0392B',
+    backgroundColor: '#FEF2F0',
+    border: '1px solid #FCCFC9',
+    borderRadius: '6px', padding: '8px 12px',
+  },
+
+  gmailConnectBtn: {
+    border: 'none', borderRadius: '6px',
+    backgroundColor: '#1A1A18', color: '#FAF9F6',
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', fontWeight: '500',
+    padding: '5px 10px', cursor: 'pointer', flexShrink: 0,
   },
 }

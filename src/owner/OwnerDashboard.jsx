@@ -6,9 +6,10 @@
 
 import { useState } from 'react'
 import { IconLogOut } from '../components/icons'
-import OwnerOverview from './pages/OwnerOverview'
-import OwnerLeads    from './pages/OwnerLeads'
-import OwnerTasks    from './pages/OwnerTasks'
+import OwnerOverview  from './pages/OwnerOverview'
+import OwnerLeads     from './pages/OwnerLeads'
+import OwnerTasks     from './pages/OwnerTasks'
+import OwnerTraining  from './pages/OwnerTraining'
 import { MESSAGES, notificationsForOwner } from '../data/mockData'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -144,6 +145,7 @@ export default function OwnerDashboard({ onLogout }) {
       case 'overview': return <OwnerOverview />
       case 'leads':    return <OwnerLeads />
       case 'tasks':    return <OwnerTasks />
+      case 'training': return <OwnerTraining />
       default:         return <StubPage title={NAV_ITEMS.find(n => n.id === activePage)?.label} />
     }
   }

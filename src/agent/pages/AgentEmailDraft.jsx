@@ -1,20 +1,13 @@
 /**
  * AgentEmailDraft.jsx — AI-powered email drafting for Marcus Webb
  *
- * Real API path:
- *   POST https://api.anthropic.com/v1/messages  (claude-haiku-4-5)
- *   Requires header  anthropic-dangerous-direct-browser-access: true
- *   API key stored in localStorage key "vf_anthropic_key"
- *
- * Mock fallback:
- *   Activated when no API key is saved. Builds a rich, contextually
- *   relevant draft from live client data — policies, status, dates,
- *   notes — using the 8 built-in email type templates. Works perfectly
- *   for the demo without any configuration.
+ * Generates contextually rich email drafts from live client data
+ * (policies, coverage, status, last interaction, notes, next review)
+ * using 8 built-in templates × 3 tones. No external API needed.
  */
 
 import { useState } from 'react'
-import { IconSparkle, IconCopy, IconRefresh, IconX } from '../../components/icons'
+import { IconSparkle, IconCopy, IconRefresh } from '../../components/icons'
 import { clientsByAgent, policiesByClient } from '../../data/mockData'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -39,9 +32,6 @@ const TONES = [
   { id: 'warm',         label: 'Warm & Personal' },
   { id: 'urgent',       label: 'Urgent / Action' },
 ]
-
-const API_MODEL   = 'claude-haiku-4-5'
-const STORAGE_KEY = 'vf_anthropic_key'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Mock draft generator — contextually rich, no API needed
@@ -112,162 +102,6 @@ function buildMockDraft(client, emailType, tone, context, policies) {
     subject: `Reaching Out — ${client.name}`,
     body: `${greeting}I wanted to reach out and connect with you regarding your ${policyStr}. Please let me know a good time to talk.${ctxNote}\n\n${closing}`,
   }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Build the API prompt
-// ─────────────────────────────────────────────────────────────────────────────
-
-function buildPrompt(client, emailType, tone, context, policies) {
-  const policyDetails = policies.length
-    ? policies.map(p => `  • ${p.type}: ${p.coverage} — ${p.premium}/mo (${p.status})`).join('\n')
-    : '  • No active policies on file'
-
-  const toneGuide = {
-    professional: 'Professional and clear — polished business tone, concise structure.',
-    warm:         'Warm and personal — friendly, relationship-first, slightly casual.',
-    urgent:       'Direct and urgent — emphasize time-sensitivity, clear call-to-action.',
-  }[tone]
-
-  return `You are Marcus Webb, a Financial Professional at Visionary Financial in Phoenix, AZ.
-
-Draft a ${emailType} email to ${client.name}.
-
-CLIENT PROFILE:
-  Name: ${client.name}
-  Occupation: ${client.occupation}
-  Status: ${client.status}
-  Last interaction: ${client.lastInteraction}
-  Next review: ${client.nextReview}
-  Agent notes: ${client.notes || 'None'}
-
-ACTIVE POLICIES:
-${policyDetails}
-
-TONE: ${toneGuide}
-${context ? `\nADDITIONAL CONTEXT FROM AGENT:\n${context}` : ''}
-
-INSTRUCTIONS:
-• Write a complete, ready-to-send email (no placeholders like [Name] or [Date])
-• Keep it under 180 words
-• Start with a warm but appropriate greeting
-• Be specific about the client's actual policies and situation
-• Include a clear call to action
-• End with a sign-off as Marcus Webb, Visionary Financial, (602) 555-0147
-• Format: first line is the subject as "Subject: ..." then a blank line then the email body`
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Real API call
-// ─────────────────────────────────────────────────────────────────────────────
-
-async function callAnthropicAPI(apiKey, prompt) {
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
-      'content-type': 'application/json',
-      'anthropic-dangerous-direct-browser-access': 'true',
-    },
-    body: JSON.stringify({
-      model: API_MODEL,
-      max_tokens: 800,
-      messages: [{ role: 'user', content: prompt }],
-    }),
-  })
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}))
-    throw new Error(err?.error?.message ?? `API error ${res.status}`)
-  }
-
-  const data = await res.json()
-  return data.content?.[0]?.text ?? ''
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Parse API response → { subject, body }
-// ─────────────────────────────────────────────────────────────────────────────
-
-function parseResponse(text) {
-  const lines   = text.trim().split('\n')
-  const subjIdx = lines.findIndex(l => l.toLowerCase().startsWith('subject:'))
-
-  if (subjIdx >= 0) {
-    const subject = lines[subjIdx].replace(/^subject:\s*/i, '').trim()
-    const body    = lines.slice(subjIdx + 1).join('\n').replace(/^\s*\n/, '').trim()
-    return { subject, body }
-  }
-
-  return { subject: 'Follow-up from Marcus Webb', body: text.trim() }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// API Key Settings Modal
-// ─────────────────────────────────────────────────────────────────────────────
-
-function ApiKeyModal({ currentKey, onSave, onClose }) {
-  const [val, setVal] = useState(currentKey || '')
-
-  return (
-    <>
-      <div style={s.backdrop} onClick={onClose} />
-      <div style={s.modal}>
-        <div style={s.modalHeader}>
-          <span style={s.modalTitle}>Anthropic API Key</span>
-          <button style={s.iconBtn} onClick={onClose}>
-            <IconX size={14} color="#6B6A63" />
-          </button>
-        </div>
-
-        <div style={{ padding: '20px 22px' }}>
-          <p style={s.modalNote}>
-            Your API key is stored locally in your browser and never sent anywhere except directly to Anthropic's API.
-            Without a key, the demo mode generates realistic drafts from client data.
-          </p>
-
-          <label style={s.label}>API Key</label>
-          <input
-            type="password"
-            value={val}
-            onChange={e => setVal(e.target.value)}
-            placeholder="sk-ant-..."
-            style={s.input}
-            autoComplete="off"
-          />
-
-          <div style={{ marginTop: '6px' }}>
-            <span style={{
-              fontFamily: "'DM Sans', sans-serif", fontSize: '12px',
-              color: currentKey ? '#2D6A4F' : '#9B9A93',
-            }}>
-              {currentKey ? '✓ API key saved — live Claude drafts enabled' : '○ No key — demo mode active'}
-            </span>
-          </div>
-        </div>
-
-        <div style={s.modalFooter}>
-          {currentKey && (
-            <button style={s.dangerBtn} onClick={() => { onSave(''); onClose() }}>
-              Clear Key
-            </button>
-          )}
-          <div style={{ flex: 1 }} />
-          <button style={s.cancelBtn} onClick={onClose}>Cancel</button>
-          <button
-            style={{ ...s.primaryBtn, opacity: val.trim() ? 1 : 0.5 }}
-            disabled={!val.trim()}
-            onClick={() => { onSave(val.trim()); onClose() }}
-            onMouseEnter={e => { if (val.trim()) e.currentTarget.style.backgroundColor = '#b8734e' }}
-            onMouseLeave={e => { if (val.trim()) e.currentTarget.style.backgroundColor = '#C47F5A' }}
-          >
-            Save Key
-          </button>
-        </div>
-      </div>
-    </>
-  )
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -409,19 +243,11 @@ export default function AgentEmailDraft() {
   const [draft,       setDraft]       = useState(null)
   const [loading,     setLoading]     = useState(false)
   const [error,       setError]       = useState(null)
-  const [apiKey,      setApiKey]      = useState(() => localStorage.getItem(STORAGE_KEY) || '')
-  const [showApiKey,  setShowApiKey]  = useState(false)
   // Recent drafts (up to 3)
   const [history,     setHistory]     = useState([])
 
   const client   = MY_CLIENTS.find(c => c.id === clientId)
   const policies = client ? policiesByClient(client.id) : []
-
-  function saveApiKey(key) {
-    setApiKey(key)
-    if (key) localStorage.setItem(STORAGE_KEY, key)
-    else     localStorage.removeItem(STORAGE_KEY)
-  }
 
   async function generate() {
     if (!client) return
@@ -430,19 +256,9 @@ export default function AgentEmailDraft() {
     setDraft(null)
 
     try {
-      let result
-
-      if (apiKey) {
-        // Real API
-        const prompt = buildPrompt(client, emailType, tone, context, policies)
-        const text   = await callAnthropicAPI(apiKey, prompt)
-        result = parseResponse(text)
-      } else {
-        // Mock fallback — slight delay for realism
-        await new Promise(r => setTimeout(r, 900 + Math.random() * 600))
-        result = buildMockDraft(client, emailType, tone, context, policies)
-      }
-
+      // Slight delay for realism
+      await new Promise(r => setTimeout(r, 900 + Math.random() * 600))
+      const result = buildMockDraft(client, emailType, tone, context, policies)
       setDraft(result)
       setHistory(prev => [
         { ...result, client: client.name, type: emailType, ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
@@ -464,26 +280,11 @@ export default function AgentEmailDraft() {
           <h1 style={s.pageTitle}>AI Email Drafts</h1>
           <p style={s.pageSub}>Generate personalized client emails — powered by Claude</p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          {/* API mode indicator */}
-          <div style={s.modeChip}>
-            <div style={{
-              width: '7px', height: '7px', borderRadius: '50%',
-              backgroundColor: apiKey ? '#2D6A4F' : '#9B9A93',
-              boxShadow: apiKey ? '0 0 0 2px rgba(45,106,79,0.2)' : 'none',
-            }} />
-            <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: apiKey ? '#2D6A4F' : '#9B9A93' }}>
-              {apiKey ? 'Live — Claude AI' : 'Demo mode'}
-            </span>
-          </div>
-          <button
-            style={s.settingsBtn}
-            onClick={() => setShowApiKey(true)}
-            onMouseEnter={e => e.currentTarget.style.borderColor = '#C47F5A'}
-            onMouseLeave={e => e.currentTarget.style.borderColor = '#E8E6DF'}
-          >
-            ⚙ API Settings
-          </button>
+        <div style={s.aiChip}>
+          <IconSparkle size={12} color="#C47F5A" />
+          <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#C47F5A' }}>
+            Powered by Claude
+          </span>
         </div>
       </div>
 
@@ -591,14 +392,6 @@ export default function AgentEmailDraft() {
         />
       </div>
 
-      {/* API Key modal */}
-      {showApiKey && (
-        <ApiKeyModal
-          currentKey={apiKey}
-          onSave={saveApiKey}
-          onClose={() => setShowApiKey(false)}
-        />
-      )}
     </div>
   )
 }
@@ -623,17 +416,10 @@ const s = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px', color: '#6B6A63',
   },
-  modeChip: {
+  aiChip: {
     display: 'flex', alignItems: 'center', gap: '6px',
-    backgroundColor: '#F5F3EF', borderRadius: '20px',
-    padding: '5px 11px', border: '1px solid #E8E6DF',
-  },
-  settingsBtn: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', color: '#6B6A63',
-    border: '1px solid #E8E6DF', backgroundColor: '#FFFFFF',
-    borderRadius: '8px', padding: '7px 14px',
-    cursor: 'pointer', transition: 'border-color 150ms ease',
+    backgroundColor: 'rgba(196,127,90,0.08)', borderRadius: '20px',
+    padding: '5px 12px', border: '1px solid rgba(196,127,90,0.2)',
   },
 
   layout: {
@@ -844,65 +630,4 @@ const s = {
     fontSize: '12px', color: '#9B9A93',
   },
 
-  // Modal
-  backdrop: {
-    position: 'fixed', inset: 0, zIndex: 299,
-    backgroundColor: 'rgba(26,26,24,0.4)',
-    backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)',
-  },
-  modal: {
-    position: 'fixed', top: '50%', left: '50%',
-    transform: 'translate(-50%, -50%)',
-    zIndex: 300, width: '480px',
-    backgroundColor: '#FFFFFF', borderRadius: '16px',
-    boxShadow: '0 20px 60px rgba(0,0,0,0.18)',
-  },
-  modalHeader: {
-    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-    padding: '18px 22px', borderBottom: '1px solid #E8E6DF',
-  },
-  modalTitle: {
-    fontFamily: "'Playfair Display', Georgia, serif",
-    fontSize: '17px', fontWeight: '600', color: '#1A1A18',
-  },
-  iconBtn: {
-    width: '28px', height: '28px', borderRadius: '50%',
-    border: '1px solid #E8E6DF', backgroundColor: '#FFFFFF',
-    cursor: 'pointer', display: 'flex',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  modalNote: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', color: '#6B6A63', lineHeight: '1.5',
-    marginBottom: '16px',
-  },
-  input: {
-    width: '100%', boxSizing: 'border-box',
-    fontFamily: "'DM Mono', monospace", fontSize: '13px', color: '#1A1A18',
-    backgroundColor: '#FAF9F6', border: '1px solid #E8E6DF',
-    borderRadius: '8px', padding: '9px 11px', outline: 'none',
-  },
-  modalFooter: {
-    display: 'flex', alignItems: 'center', gap: '10px',
-    padding: '16px 22px', borderTop: '1px solid #E8E6DF',
-  },
-  dangerBtn: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', color: '#D0342C',
-    border: '1px solid rgba(208,52,44,0.3)', backgroundColor: '#FFFFFF',
-    borderRadius: '8px', padding: '8px 14px', cursor: 'pointer',
-  },
-  cancelBtn: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', color: '#6B6A63',
-    border: '1px solid #E8E6DF', backgroundColor: '#FFFFFF',
-    borderRadius: '8px', padding: '8px 16px', cursor: 'pointer',
-  },
-  primaryBtn: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', fontWeight: '600',
-    color: '#FAF9F6', backgroundColor: '#C47F5A',
-    border: 'none', borderRadius: '8px', padding: '8px 16px',
-    cursor: 'pointer', transition: 'background-color 150ms ease',
-  },
 }

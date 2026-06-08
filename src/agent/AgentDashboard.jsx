@@ -13,10 +13,11 @@ import AgentTasks         from './pages/AgentTasks'
 import AgentLeads         from './pages/AgentLeads'
 import AgentTraining      from './pages/AgentTraining'
 import AgentMessages      from './pages/AgentMessages'
+import AgentEmailDraft    from './pages/AgentEmailDraft'
 import AgentClientProfile from './pages/AgentClientProfile'
 
 // Pages that appear in the sidebar nav
-const SIDEBAR_PAGES = ['home', 'clients', 'tasks', 'leads', 'training', 'messages']
+const SIDEBAR_PAGES = ['home', 'clients', 'tasks', 'leads', 'training', 'messages', 'aiEmail']
 
 const PAGE_MAP = {
   home:          AgentHome,
@@ -25,6 +26,7 @@ const PAGE_MAP = {
   leads:         AgentLeads,
   training:      AgentTraining,
   messages:      AgentMessages,
+  aiEmail:       AgentEmailDraft,
   clientProfile: AgentClientProfile,
 }
 

@@ -156,7 +156,7 @@ export default function AgentHome({ onNavigate }) {
       <div style={s.header}>
         <div>
           <h1 style={s.title}>Good morning, Marcus 👋</h1>
-          <p style={s.sub}>Here's your day — June 7, 2026.</p>
+          <p style={s.sub}>Here's your day — June 8, 2026.</p>
         </div>
       </div>
 

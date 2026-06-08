@@ -74,7 +74,7 @@ export default function Login({ onLogin, onAgentLogin, onOwnerLogin }) {
         setLoading(false)
       }
     } else {
-      if (email === 'owner@visionaryfinancial.com' && password === 'owner123') {
+      if (normalizedEmail === 'owner@visionaryfinancial.com' && password === 'owner123') {
         onOwnerLogin()
       } else {
         setError('Invalid owner credentials. Please try again.')

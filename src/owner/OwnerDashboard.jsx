@@ -7,6 +7,8 @@
 import { useState } from 'react'
 import { IconLogOut } from '../components/icons'
 import OwnerOverview       from './pages/OwnerOverview'
+import OwnerAgents         from './pages/OwnerAgents'
+import OwnerClients        from './pages/OwnerClients'
 import OwnerLeads          from './pages/OwnerLeads'
 import OwnerTasks          from './pages/OwnerTasks'
 import OwnerTraining       from './pages/OwnerTraining'
@@ -145,10 +147,12 @@ export default function OwnerDashboard({ onLogout }) {
 
   function renderPage() {
     switch (activePage) {
-      case 'overview': return <OwnerOverview />
-      case 'leads':    return <OwnerLeads />
-      case 'tasks':    return <OwnerTasks />
-      case 'training': return <OwnerTraining />
+      case 'overview':      return <OwnerOverview />
+      case 'agents':        return <OwnerAgents />
+      case 'clients':       return <OwnerClients />
+      case 'leads':         return <OwnerLeads />
+      case 'tasks':         return <OwnerTasks />
+      case 'training':      return <OwnerTraining />
       case 'messages':      return <OwnerMessages />
       case 'notifications': return <OwnerNotifications onNavigate={id => setActivePage(id)} />
       default:              return <StubPage title={NAV_ITEMS.find(n => n.id === activePage)?.label} />

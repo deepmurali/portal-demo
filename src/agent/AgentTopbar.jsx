@@ -1,6 +1,3 @@
-import { useState, useEffect, useRef } from 'react'
-import { IconBell, IconClipboard, IconUsers, IconUserPlus } from '../components/icons'
-
 const PAGE_TITLES = {
   home:          'Home',
   clients:       'Clients',
@@ -8,94 +5,10 @@ const PAGE_TITLES = {
   leads:         'Pipeline',
   training:      'Training',
   messages:      'Messages',
+  aiEmail:       'AI Email Drafts',
+  meetingPrep:   'Meeting Prep',
+  notifications: 'Alerts',
   clientProfile: 'Client Profile',
-}
-
-const NOTIFICATIONS = [
-  {
-    Icon: IconUsers,
-    iconBg: '#FEF2EB',
-    iconColor: '#C47F5A',
-    text: "James Hartley's premium is in grace period — action required",
-    time: '2 hours ago',
-  },
-  {
-    Icon: IconClipboard,
-    iconBg: '#EEFAF3',
-    iconColor: '#2D6A4F',
-    text: 'Priya Nair review due in 9 days',
-    time: 'Today',
-  },
-  {
-    Icon: IconUserPlus,
-    iconBg: '#FEF2EB',
-    iconColor: '#C47F5A',
-    text: 'New lead: Aaliyah Johnson via cold outreach',
-    time: '1 hour ago',
-  },
-]
-
-function NotificationsPanel() {
-  const [open, setOpen] = useState(false)
-  const [unread, setUnread] = useState(3)
-  const [hoverBtn, setHoverBtn] = useState(false)
-  const [hoverMarkRead, setHoverMarkRead] = useState(false)
-  const ref = useRef(null)
-
-  useEffect(() => {
-    if (!open) return
-    function handleOutside(e) {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false)
-    }
-    document.addEventListener('mousedown', handleOutside)
-    return () => document.removeEventListener('mousedown', handleOutside)
-  }, [open])
-
-  return (
-    <div ref={ref} style={styles.wrap}>
-      <button
-        onClick={() => setOpen(o => !o)}
-        onMouseEnter={() => setHoverBtn(true)}
-        onMouseLeave={() => setHoverBtn(false)}
-        style={{ ...styles.bellBtn, ...(hoverBtn ? styles.bellBtnHover : {}) }}
-        aria-label="Notifications"
-      >
-        <IconBell size={16} color={open || hoverBtn ? '#1A1A18' : '#6B6A63'} />
-        {unread > 0 && <span style={styles.badge}>{unread}</span>}
-      </button>
-
-      {open && (
-        <div className="notif-panel" style={styles.panel}>
-          <div style={styles.panelHeader}>
-            <span style={styles.panelTitle}>Notifications</span>
-            {unread > 0 && (
-              <button
-                onClick={() => { setUnread(0); setOpen(false) }}
-                onMouseEnter={() => setHoverMarkRead(true)}
-                onMouseLeave={() => setHoverMarkRead(false)}
-                style={{ ...styles.markRead, ...(hoverMarkRead ? styles.markReadHover : {}) }}
-              >
-                Mark all read
-              </button>
-            )}
-          </div>
-
-          {NOTIFICATIONS.map(({ Icon, iconBg, iconColor, text, time }, i) => (
-            <div key={i} style={styles.item}>
-              <div style={{ ...styles.itemIcon, backgroundColor: iconBg }}>
-                <Icon size={14} color={iconColor} />
-              </div>
-              <div style={styles.itemBody}>
-                <p style={styles.itemText}>{text}</p>
-                <span style={styles.itemTime}>{time}</span>
-              </div>
-              {i < unread && <div style={styles.unreadDot} />}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  )
 }
 
 export default function AgentTopbar({ activePage }) {
@@ -123,10 +36,6 @@ export default function AgentTopbar({ activePage }) {
             <div style={styles.divider} />
           </>
         )}
-
-        <NotificationsPanel />
-
-        <div style={styles.divider} />
 
         <div style={styles.userChip}>
           <div style={styles.userAvatar}>MW</div>
@@ -214,143 +123,4 @@ const styles = {
     color: '#1A1A18',
   },
 
-  wrap: { position: 'relative' },
-
-  bellBtn: {
-    position: 'relative',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '32px',
-    height: '32px',
-    border: '1px solid #E8E6DF',
-    borderRadius: '8px',
-    backgroundColor: 'transparent',
-    cursor: 'pointer',
-    transition: 'background-color 120ms, border-color 120ms',
-    padding: 0,
-  },
-
-  bellBtnHover: {
-    backgroundColor: '#F0EEE8',
-    borderColor: '#D4D0C8',
-  },
-
-  badge: {
-    position: 'absolute',
-    top: '-5px',
-    right: '-5px',
-    minWidth: '16px',
-    height: '16px',
-    padding: '0 4px',
-    backgroundColor: '#D0342C',
-    borderRadius: '8px',
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '10px',
-    fontWeight: '700',
-    color: '#FFFFFF',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    lineHeight: 1,
-    border: '1.5px solid #FAF9F6',
-    boxSizing: 'border-box',
-  },
-
-  panel: {
-    position: 'absolute',
-    top: 'calc(100% + 10px)',
-    right: 0,
-    width: '320px',
-    backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
-    borderRadius: '12px',
-    boxShadow: '0 8px 24px rgba(26,26,24,0.10), 0 2px 6px rgba(26,26,24,0.06)',
-    overflow: 'hidden',
-    zIndex: 100,
-  },
-
-  panelHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: '14px 16px',
-    borderBottom: '1px solid #F0EEE8',
-  },
-
-  panelTitle: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px',
-    fontWeight: '600',
-    color: '#1A1A18',
-    letterSpacing: '0.01em',
-  },
-
-  markRead: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px',
-    fontWeight: '500',
-    color: '#C47F5A',
-    background: 'none',
-    border: 'none',
-    cursor: 'pointer',
-    padding: '2px 0',
-    transition: 'color 120ms',
-  },
-
-  markReadHover: {
-    color: '#A6673F',
-  },
-
-  item: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    gap: '12px',
-    padding: '12px 16px',
-    borderBottom: '1px solid #F5F4F0',
-    position: 'relative',
-  },
-
-  itemIcon: {
-    width: '32px',
-    height: '32px',
-    borderRadius: '8px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-    marginTop: '1px',
-  },
-
-  itemBody: {
-    flex: 1,
-    minWidth: 0,
-  },
-
-  itemText: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12.5px',
-    fontWeight: '500',
-    color: '#1A1A18',
-    lineHeight: '1.45',
-    margin: '0 0 3px 0',
-    paddingRight: '12px',
-  },
-
-  itemTime: {
-    fontFamily: "'DM Mono', monospace",
-    fontSize: '10.5px',
-    color: '#9B9A93',
-  },
-
-  unreadDot: {
-    position: 'absolute',
-    top: '16px',
-    right: '14px',
-    width: '6px',
-    height: '6px',
-    borderRadius: '50%',
-    backgroundColor: '#D0342C',
-    flexShrink: 0,
-  },
 }

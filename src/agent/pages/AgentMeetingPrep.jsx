@@ -1,20 +1,102 @@
 /**
  * AgentMeetingPrep.jsx — AI meeting briefing generator for Marcus Webb
  *
- * Generates a rich multi-section pre-meeting brief from live client data:
- *   • Client Snapshot     — status, policies, coverage, last contact
- *   • Talking Points      — 5 personalized bullets per meeting type
- *   • Open Action Items   — open tasks linked to this client
- *   • Questions to Ask    — 4-5 tailored to client profile & occupation
- *   • Opportunities       — derived from notes, policy gaps, life stage
- *
- * 100% mock — no API call. Content is built dynamically from CLIENTS,
- * POLICIES, and TASKS in mockData. Every client produces distinct output.
+ * When VITE_ANTHROPIC_API_KEY is set, generates Talking Points, Questions,
+ * and Opportunities via Claude (claude-haiku-4-5). Client Snapshot and
+ * Action Items are always pulled from live mockData.
+ * Falls back to the built-in mock generator when no key is present.
  */
 
 import { useState } from 'react'
 import { IconCalendar, IconSparkle, IconCopy, IconRefresh } from '../../components/icons'
 import { clientsByAgent, policiesByClient, tasksByClient } from '../../data/mockData'
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Real API helpers
+// ─────────────────────────────────────────────────────────────────────────────
+
+async function callAnthropicForBrief(client, meetingType, agentNotes, policies, tasks) {
+  const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY
+  const policyDetails = policies.map(p => `  • ${p.type}: ${p.coverage} (${p.status})`).join('\n') || '  • None on file'
+  const taskDetails   = tasks.map(t => `  • ${t.description} — due ${t.dueDate}`).join('\n') || '  • None'
+
+  const prompt = `You are Marcus Webb, a Financial Professional at Visionary Financial in Phoenix, AZ.
+Prepare a pre-meeting brief for a ${meetingType} with ${client.name}.
+
+CLIENT:
+  Name: ${client.name} | Occupation: ${client.occupation} | Status: ${client.status}
+  Last interaction: ${client.lastInteraction} | Next review: ${client.nextReview}
+  Notes: ${client.notes || 'None'}
+
+POLICIES:
+${policyDetails}
+
+OPEN TASKS:
+${taskDetails}
+${agentNotes ? `\nAGENT AGENDA: ${agentNotes}` : ''}
+
+Respond with EXACTLY this structure (use these exact headers):
+
+TALKING POINTS
+1. [specific bullet]
+2. [specific bullet]
+3. [specific bullet]
+4. [specific bullet]
+5. [specific bullet]
+
+QUESTIONS TO ASK
+1. [question]
+2. [question]
+3. [question]
+4. [question]
+
+OPPORTUNITIES
+• [Label]: [1-sentence detail]
+• [Label]: [1-sentence detail]
+• [Label]: [1-sentence detail]
+
+Be specific to this client's actual policies and situation. No generic filler.`
+
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'content-type': 'application/json',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify({
+      model: 'claude-haiku-4-5',
+      max_tokens: 1000,
+      messages: [{ role: 'user', content: prompt }],
+    }),
+  })
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}))
+    throw new Error(err?.error?.message ?? `API error ${res.status}`)
+  }
+
+  const data = await res.json()
+  return parseAPIBrief(data.content?.[0]?.text ?? '')
+}
+
+function parseAPIBrief(text) {
+  const sections = { talkingPoints: [], questions: [], opportunities: [] }
+
+  const tpMatch  = text.match(/TALKING POINTS\s*([\s\S]*?)(?=QUESTIONS TO ASK|$)/i)
+  const qMatch   = text.match(/QUESTIONS TO ASK\s*([\s\S]*?)(?=OPPORTUNITIES|$)/i)
+  const oppMatch = text.match(/OPPORTUNITIES\s*([\s\S]*?)$/i)
+
+  if (tpMatch)  sections.talkingPoints = tpMatch[1].trim().split('\n').filter(l => /^\d+\./.test(l.trim())).map(l => l.replace(/^\d+\.\s*/, '').trim())
+  if (qMatch)   sections.questions     = qMatch[1].trim().split('\n').filter(l => /^\d+\./.test(l.trim())).map(l => l.replace(/^\d+\.\s*/, '').trim())
+  if (oppMatch) sections.opportunities = oppMatch[1].trim().split('\n').filter(l => l.trim().startsWith('•')).map(l => {
+    const parts = l.replace(/^•\s*/, '').split(':')
+    return { label: parts[0]?.trim() || 'Opportunity', detail: parts.slice(1).join(':').trim() }
+  })
+
+  return sections
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Data
@@ -462,16 +544,32 @@ export default function AgentMeetingPrep() {
   const [loading,     setLoading]     = useState(false)
   const [history,     setHistory]     = useState([])
 
-  const client = MY_CLIENTS.find(c => c.id === clientId)
+  const client    = MY_CLIENTS.find(c => c.id === clientId)
+  const hasApiKey = !!import.meta.env.VITE_ANTHROPIC_API_KEY
 
   async function generate() {
     if (!client) return
     setLoading(true)
     setBrief(null)
 
-    await new Promise(r => setTimeout(r, 800 + Math.random() * 500))
+    const policies = policiesByClient(client.id)
+    const tasks    = tasksByClient(client.id).filter(t => !t.completed)
 
-    const result = buildBrief(client, meetingType, meetingDate, agentNotes)
+    let result = buildBrief(client, meetingType, meetingDate, agentNotes)
+
+    if (hasApiKey) {
+      try {
+        const aiSections = await callAnthropicForBrief(client, meetingType, agentNotes, policies, tasks)
+        if (aiSections.talkingPoints.length) result = { ...result, talkingPoints: aiSections.talkingPoints }
+        if (aiSections.questions.length)     result = { ...result, questions: aiSections.questions }
+        if (aiSections.opportunities.length) result = { ...result, opportunities: aiSections.opportunities }
+      } catch {
+        // silently fall back to mock on API error
+      }
+    } else {
+      await new Promise(r => setTimeout(r, 800 + Math.random() * 500))
+    }
+
     setBrief(result)
     setLoading(false)
 
@@ -491,9 +589,9 @@ export default function AgentMeetingPrep() {
           <p style={s.pageSub}>AI-generated briefing before every client meeting — powered by live data</p>
         </div>
         <div style={s.aiChip}>
-          <IconSparkle size={12} color="#C47F5A" />
-          <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#C47F5A' }}>
-            Powered by Claude
+          <div style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: hasApiKey ? '#2D6A4F' : '#9B9A93', flexShrink: 0 }} />
+          <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: hasApiKey ? '#2D6A4F' : '#9B9A93' }}>
+            {hasApiKey ? 'Live — Claude AI' : 'Demo mode'}
           </span>
         </div>
       </div>
@@ -621,9 +719,9 @@ const s = {
     fontSize: '14px', color: '#6B6A63',
   },
   aiChip: {
-    display: 'flex', alignItems: 'center', gap: '6px',
-    backgroundColor: 'rgba(196,127,90,0.08)', borderRadius: '20px',
-    padding: '5px 12px', border: '1px solid rgba(196,127,90,0.2)',
+    display: 'flex', alignItems: 'center', gap: '7px',
+    backgroundColor: '#F5F3EF', borderRadius: '20px',
+    padding: '5px 12px', border: '1px solid #E8E6DF',
   },
 
   layout: {

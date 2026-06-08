@@ -1,4 +1,4 @@
-import { IconHome, IconUsers, IconClipboard, IconUserPlus, IconBookOpen, IconInbox, IconLogOut, IconSparkle, IconCalendar } from '../components/icons'
+import { IconHome, IconUsers, IconClipboard, IconUserPlus, IconBookOpen, IconInbox, IconLogOut, IconSparkle, IconCalendar, IconBell } from '../components/icons'
 import { tasksByAgent, leadsByAgent, messagesByRecipient, notificationsForAgent } from '../data/mockData'
 
 const AGENT_ID    = 'a-001'
@@ -8,14 +8,15 @@ const unreadMsgs  = messagesByRecipient(AGENT_ID).filter(m => m.unread).length
 const unreadNotif = notificationsForAgent(AGENT_ID).filter(n => !n.read).length
 
 const NAV_ITEMS = [
-  { id: 'home',     label: 'Home',      Icon: IconHome,      badge: unreadNotif > 0 ? String(unreadNotif) : null },
-  { id: 'clients',  label: 'Clients',   Icon: IconUsers,     badge: null           },
-  { id: 'tasks',    label: 'Tasks',     Icon: IconClipboard, badge: openTasks > 0 ? String(openTasks) : null },
-  { id: 'leads',    label: 'Leads',     Icon: IconUserPlus,  badge: pipeLeads > 0 ? String(pipeLeads) : null },
-  { id: 'training', label: 'Training',  Icon: IconBookOpen,  badge: null           },
-  { id: 'messages', label: 'Messages',  Icon: IconInbox,     badge: unreadMsgs > 0 ? String(unreadMsgs) : null },
-  { id: 'aiEmail',     label: 'AI Drafts',    Icon: IconSparkle,  badge: null },
-  { id: 'meetingPrep', label: 'Meeting Prep', Icon: IconCalendar, badge: null },
+  { id: 'home',          label: 'Home',         Icon: IconHome,      badge: null },
+  { id: 'clients',       label: 'Clients',      Icon: IconUsers,     badge: null },
+  { id: 'tasks',         label: 'Tasks',        Icon: IconClipboard, badge: openTasks > 0 ? String(openTasks) : null },
+  { id: 'leads',         label: 'Leads',        Icon: IconUserPlus,  badge: pipeLeads > 0 ? String(pipeLeads) : null },
+  { id: 'training',      label: 'Training',     Icon: IconBookOpen,  badge: null },
+  { id: 'messages',      label: 'Messages',     Icon: IconInbox,     badge: unreadMsgs > 0 ? String(unreadMsgs) : null },
+  { id: 'notifications', label: 'Alerts',       Icon: IconBell,      badge: unreadNotif > 0 ? String(unreadNotif) : null },
+  { id: 'aiEmail',       label: 'AI Drafts',    Icon: IconSparkle,   badge: null },
+  { id: 'meetingPrep',   label: 'Meeting Prep', Icon: IconCalendar,  badge: null },
 ]
 
 export default function AgentSidebar({ activePage, onNavigate, onLogout }) {

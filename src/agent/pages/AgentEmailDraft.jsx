@@ -1,9 +1,10 @@
 /**
  * AgentEmailDraft.jsx — AI-powered email drafting for Marcus Webb
  *
- * Generates contextually rich email drafts from live client data
- * (policies, coverage, status, last interaction, notes, next review)
- * using 8 built-in templates × 3 tones. No external API needed.
+ * When VITE_ANTHROPIC_API_KEY is set in .env, uses Claude (claude-haiku-4-5)
+ * via direct browser fetch with anthropic-dangerous-direct-browser-access: true.
+ * Falls back to the built-in mock generator when no key is present —
+ * mock drafts are contextually rich and work perfectly for demo without config.
  */
 
 import { useState } from 'react'
@@ -32,6 +33,75 @@ const TONES = [
   { id: 'warm',         label: 'Warm & Personal' },
   { id: 'urgent',       label: 'Urgent / Action' },
 ]
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Real API helpers (used when VITE_ANTHROPIC_API_KEY is set)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function buildPrompt(client, emailType, tone, context, policies) {
+  const policyDetails = policies.length
+    ? policies.map(p => `  • ${p.type}: ${p.coverage} — ${p.premium}/mo (${p.status})`).join('\n')
+    : '  • No active policies on file'
+  const toneGuide = {
+    professional: 'Professional and clear — polished business tone, concise.',
+    warm:         'Warm and personal — friendly, relationship-first, slightly casual.',
+    urgent:       'Direct and urgent — time-sensitive, strong call-to-action.',
+  }[tone]
+  return `You are Marcus Webb, a Financial Professional at Visionary Financial in Phoenix, AZ.
+Draft a ${emailType} email to ${client.name}.
+
+CLIENT PROFILE:
+  Name: ${client.name}  |  Occupation: ${client.occupation}
+  Status: ${client.status}  |  Last interaction: ${client.lastInteraction}
+  Next review: ${client.nextReview}
+  Agent notes: ${client.notes || 'None'}
+
+ACTIVE POLICIES:
+${policyDetails}
+
+TONE: ${toneGuide}
+${context ? `\nADDITIONAL CONTEXT: ${context}` : ''}
+
+FORMAT (required):
+Line 1: Subject: <subject line>
+Blank line
+Email body (under 180 words, no placeholder brackets, sign off as Marcus Webb, Visionary Financial, (602) 555-0147)`
+}
+
+async function callAnthropicAPI(prompt) {
+  const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'content-type': 'application/json',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify({
+      model: 'claude-haiku-4-5',
+      max_tokens: 800,
+      messages: [{ role: 'user', content: prompt }],
+    }),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}))
+    throw new Error(err?.error?.message ?? `API error ${res.status}`)
+  }
+  const data = await res.json()
+  return data.content?.[0]?.text ?? ''
+}
+
+function parseAPIResponse(text) {
+  const lines   = text.trim().split('\n')
+  const subjIdx = lines.findIndex(l => l.toLowerCase().startsWith('subject:'))
+  if (subjIdx >= 0) {
+    const subject = lines[subjIdx].replace(/^subject:\s*/i, '').trim()
+    const body    = lines.slice(subjIdx + 1).join('\n').replace(/^\s*\n/, '').trim()
+    return { subject, body }
+  }
+  return { subject: 'Follow-up from Marcus Webb', body: text.trim() }
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Mock draft generator — contextually rich, no API needed
@@ -249,6 +319,8 @@ export default function AgentEmailDraft() {
   const client   = MY_CLIENTS.find(c => c.id === clientId)
   const policies = client ? policiesByClient(client.id) : []
 
+  const hasApiKey = !!import.meta.env.VITE_ANTHROPIC_API_KEY
+
   async function generate() {
     if (!client) return
     setLoading(true)
@@ -256,9 +328,15 @@ export default function AgentEmailDraft() {
     setDraft(null)
 
     try {
-      // Slight delay for realism
-      await new Promise(r => setTimeout(r, 900 + Math.random() * 600))
-      const result = buildMockDraft(client, emailType, tone, context, policies)
+      let result
+      if (hasApiKey) {
+        const prompt = buildPrompt(client, emailType, tone, context, policies)
+        const text   = await callAnthropicAPI(prompt)
+        result = parseAPIResponse(text)
+      } else {
+        await new Promise(r => setTimeout(r, 900 + Math.random() * 600))
+        result = buildMockDraft(client, emailType, tone, context, policies)
+      }
       setDraft(result)
       setHistory(prev => [
         { ...result, client: client.name, type: emailType, ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
@@ -281,9 +359,9 @@ export default function AgentEmailDraft() {
           <p style={s.pageSub}>Generate personalized client emails — powered by Claude</p>
         </div>
         <div style={s.aiChip}>
-          <IconSparkle size={12} color="#C47F5A" />
-          <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#C47F5A' }}>
-            Powered by Claude
+          <div style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: hasApiKey ? '#2D6A4F' : '#9B9A93', flexShrink: 0 }} />
+          <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: hasApiKey ? '#2D6A4F' : '#9B9A93' }}>
+            {hasApiKey ? 'Live — Claude AI' : 'Demo mode'}
           </span>
         </div>
       </div>
@@ -417,9 +495,9 @@ const s = {
     fontSize: '14px', color: '#6B6A63',
   },
   aiChip: {
-    display: 'flex', alignItems: 'center', gap: '6px',
-    backgroundColor: 'rgba(196,127,90,0.08)', borderRadius: '20px',
-    padding: '5px 12px', border: '1px solid rgba(196,127,90,0.2)',
+    display: 'flex', alignItems: 'center', gap: '7px',
+    backgroundColor: '#F5F3EF', borderRadius: '20px',
+    padding: '5px 12px', border: '1px solid #E8E6DF',
   },
 
   layout: {

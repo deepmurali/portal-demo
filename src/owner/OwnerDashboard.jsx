@@ -6,11 +6,12 @@
 
 import { useState } from 'react'
 import { IconLogOut } from '../components/icons'
-import OwnerOverview  from './pages/OwnerOverview'
-import OwnerLeads     from './pages/OwnerLeads'
-import OwnerTasks     from './pages/OwnerTasks'
-import OwnerTraining  from './pages/OwnerTraining'
-import OwnerMessages  from './pages/OwnerMessages'
+import OwnerOverview       from './pages/OwnerOverview'
+import OwnerLeads          from './pages/OwnerLeads'
+import OwnerTasks          from './pages/OwnerTasks'
+import OwnerTraining       from './pages/OwnerTraining'
+import OwnerMessages       from './pages/OwnerMessages'
+import OwnerNotifications  from './pages/OwnerNotifications'
 import { MESSAGES, notificationsForOwner } from '../data/mockData'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -18,13 +19,14 @@ import { MESSAGES, notificationsForOwner } from '../data/mockData'
 // ─────────────────────────────────────────────────────────────────────────────
 
 const NAV_ITEMS = [
-  { id: 'overview',  label: 'Overview',    },
-  { id: 'agents',    label: 'My Agents',   },
-  { id: 'clients',   label: 'All Clients', },
-  { id: 'leads',     label: 'Pipeline',    },
-  { id: 'tasks',     label: 'Tasks',       },
-  { id: 'training',  label: 'Training',    },
-  { id: 'messages',  label: 'Messages',    },
+  { id: 'overview',       label: 'Overview',       },
+  { id: 'agents',         label: 'My Agents',      },
+  { id: 'clients',        label: 'All Clients',    },
+  { id: 'leads',          label: 'Pipeline',       },
+  { id: 'tasks',          label: 'Tasks',          },
+  { id: 'training',       label: 'Training',       },
+  { id: 'messages',       label: 'Messages',       },
+  { id: 'notifications',  label: 'Alerts',         },
 ]
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -147,8 +149,9 @@ export default function OwnerDashboard({ onLogout }) {
       case 'leads':    return <OwnerLeads />
       case 'tasks':    return <OwnerTasks />
       case 'training': return <OwnerTraining />
-      case 'messages': return <OwnerMessages />
-      default:         return <StubPage title={NAV_ITEMS.find(n => n.id === activePage)?.label} />
+      case 'messages':      return <OwnerMessages />
+      case 'notifications': return <OwnerNotifications onNavigate={id => setActivePage(id)} />
+      default:              return <StubPage title={NAV_ITEMS.find(n => n.id === activePage)?.label} />
     }
   }
 

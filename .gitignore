@@ -1,5 +1,6 @@
 # Environment — never commit real keys
 .env
+.gmail-token.json
 
 # Graphify — generated, rebuild with: ANTHROPIC_API_KEY=... graphify . --backend claude
 graphify-out/

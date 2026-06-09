@@ -1,641 +1,703 @@
-import { useState } from 'react'
-import { IconBookOpen, IconCheck, IconMail, IconPhone } from '../../components/icons'
-import { TRAINING } from '../../data/agents'
+/**
+ * AgentTraining.jsx — Training & Mentorship for Marcus Webb (a-001)
+ *
+ * Two-tab layout:
+ *   My Progress  — trainee view: own milestone checklist + trainer card
+ *   My Team (2)  — senior trainer view: Terrence Obi + Nina Kowalski
+ *
+ * Two-step milestone completion:
+ *   Trainee clicks "Request Completion" → milestone enters Awaiting state
+ *   Trainer clicks "Confirm ✓"          → milestone marked complete
+ */
 
-export default function AgentTraining() {
-  const [isTrainer, setIsTrainer] = useState(true)
+import { useState } from 'react'
+import { TRAINING, AGENTS } from '../../data/mockData'
+
+const TODAY      = new Date('2026-06-08')
+const MY_ID      = 'a-001'
+const MY_DATA    = TRAINING.trainees.find(t => t.id === MY_ID)
+const TRAINER    = TRAINING.trainer     
+const MILESTONES = TRAINING.milestones
+
+// Marcus's trainees (trainerId === 'a-001')
+const MY_TRAINEES = TRAINING.trainees.filter(t => t.trainerId === MY_ID)
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Helpers
+// ─────────────────────────────────────────────────────────────────────────────
+
+function daysUntil(dateStr) {
+  if (!dateStr) return null
+  return Math.ceil((new Date(dateStr) - TODAY) / 86400000)
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ProgressBar
+// ─────────────────────────────────────────────────────────────────────────────
+
+function ProgressBar({ done, total, height = 5 }) {
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0
+  const color = done === total ? '#2D6A4F' : pct >= 50 ? '#2D6A4F' : '#C47F5A'
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%' }}>
+      <div style={{
+        flex: 1, height: `${height}px`,
+        backgroundColor: '#E8E6DF', borderRadius: '3px', overflow: 'hidden',
+      }}>
+        <div style={{
+          width: `${pct}%`, height: '100%',
+          backgroundColor: color, borderRadius: '3px',
+          transition: 'width 500ms ease',
+        }} />
+      </div>
+      <span style={{
+        fontFamily: "'DM Mono', monospace", fontSize: '11px',
+        color: '#6B6A63', flexShrink: 0, minWidth: '28px', textAlign: 'right',
+      }}>
+        {done}/{total}
+      </span>
+    </div>
+  )
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// StatusBadge
+// ─────────────────────────────────────────────────────────────────────────────
+
+function StatusBadge({ status }) {
+  const ok = status === 'On Track' || status === 'Complete'
+  return (
+    <span style={{
+      fontFamily: "'DM Sans', sans-serif",
+      fontSize: '11px', fontWeight: '700',
+      letterSpacing: '0.04em', textTransform: 'uppercase',
+      color: ok ? '#2D6A4F' : '#D0342C',
+      backgroundColor: ok ? 'rgba(45,106,79,0.1)' : 'rgba(208,52,44,0.1)',
+      borderRadius: '20px', padding: '3px 9px', flexShrink: 0,
+    }}>
+      {status}
+    </span>
+  )
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MilestoneRow — shared between trainee view and trainer view
+// ─────────────────────────────────────────────────────────────────────────────
+
+function MilestoneRow({ ms, progressItem, isPending, isConfirmed, viewerRole, onRequest, onConfirm, noBorder }) {
+  const [expanded, setExpanded] = useState(false)
+
+  const isComplete = progressItem?.completed || isConfirmed
+  const dateStr    = progressItem?.date
+  const days       = !isComplete ? daysUntil(dateStr) : null
+  const overdue    = days !== null && days < 0
+  const dueSoon    = days !== null && days >= 0 && days <= 14
+
+  // Visual state for circle
+  let circleStyle = {
+    width: '22px', height: '22px', borderRadius: '50%', flexShrink: 0,
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    transition: 'all 200ms ease',
+  }
+  if (isComplete) {
+    circleStyle = { ...circleStyle, backgroundColor: '#2D6A4F', border: '2px solid #2D6A4F' }
+  } else if (isPending) {
+    circleStyle = { ...circleStyle, backgroundColor: 'rgba(196,127,90,0.15)', border: '2px solid #C47F5A' }
+  } else if (overdue) {
+    circleStyle = { ...circleStyle, backgroundColor: 'transparent', border: '2px solid #D0342C' }
+  } else {
+    circleStyle = { ...circleStyle, backgroundColor: 'transparent', border: '2px solid #D1CFC7' }
+  }
 
   return (
-    <div className="fade-in">
-
-      {/* ── Header + toggle ── */}
-      <div style={styles.header}>
-        <div>
-          <h1 style={styles.pageTitle}>Training</h1>
-          <p style={styles.pageSub}>
-            {isTrainer
-              ? `${TRAINING.trainees.length} trainees assigned to you`
-              : 'Your progress with Kassandra Talavera'}
-          </p>
+    <div style={{
+      borderLeft: overdue && !isComplete ? '3px solid #D0342C' : '3px solid transparent',
+      borderBottom: noBorder ? 'none' : '1px solid #F0EDE6',
+    }}>
+      <div
+        style={s.msMain}
+        onClick={() => setExpanded(x => !x)}
+        onMouseEnter={e => e.currentTarget.style.backgroundColor = '#FDFCFA'}
+        onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+      >
+        {/* Circle */}
+        <div style={circleStyle}>
+          {isComplete && (
+            <svg width="11" height="9" viewBox="0 0 11 9" fill="none">
+              <path d="M1 4.5L4 7.5L10 1" stroke="#FAF9F6" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          )}
+          {isPending && !isComplete && (
+            <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#C47F5A' }} />
+          )}
         </div>
 
-        {/* Trainer / Trainee toggle */}
-        <div style={styles.toggle}>
-          <button
-            onClick={() => setIsTrainer(true)}
-            style={{ ...styles.toggleBtn, ...(isTrainer ? styles.toggleBtnActive : {}) }}
-          >
-            <IconBookOpen size={14} color={isTrainer ? '#FAF9F6' : '#6B6A63'} />
-            Trainer View
-          </button>
-          <button
-            onClick={() => setIsTrainer(false)}
-            style={{ ...styles.toggleBtn, ...(!isTrainer ? styles.toggleBtnActive : {}) }}
-          >
-            <IconCheck size={14} color={!isTrainer ? '#FAF9F6' : '#6B6A63'} />
-            Trainee View
-          </button>
+        {/* Content */}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap' }}>
+            <span style={{
+              fontFamily: "'DM Sans', sans-serif",
+              fontSize: '14px', fontWeight: isComplete ? '400' : '500',
+              color: isComplete ? '#6B6A63' : '#1A1A18',
+            }}>
+              {ms.title}
+            </span>
+            {overdue && !isComplete && (
+              <span style={s.badgeRed}>OVERDUE</span>
+            )}
+            {dueSoon && !isComplete && !isPending && (
+              <span style={s.badgeClay}>DUE SOON</span>
+            )}
+            {isPending && !isComplete && (
+              <span style={s.badgeClay}>AWAITING CONFIRMATION</span>
+            )}
+          </div>
+          <div style={{
+            fontFamily: "'DM Mono', monospace", fontSize: '11px',
+            color: overdue && !isComplete ? '#D0342C' : '#9B9A93', marginTop: '2px',
+          }}>
+            {isComplete
+              ? `Completed ${dateStr}`
+              : overdue
+              ? `Was due ${dateStr}`
+              : `Due ${dateStr}`}
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }} onClick={e => e.stopPropagation()}>
+          {viewerRole === 'trainee' && !isComplete && !isPending && (
+            <button
+              style={s.requestBtn}
+              onClick={onRequest}
+              onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(196,127,90,0.14)'}
+              onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgba(196,127,90,0.06)'}
+            >
+              Request Completion
+            </button>
+          )}
+          {viewerRole === 'trainer' && isPending && !isComplete && (
+            <button
+              style={s.confirmBtn}
+              onClick={onConfirm}
+              onMouseEnter={e => e.currentTarget.style.backgroundColor = '#256040'}
+              onMouseLeave={e => e.currentTarget.style.backgroundColor = '#2D6A4F'}
+            >
+              Confirm ✓
+            </button>
+          )}
+          <div style={{
+            color: '#C5C3BB', fontSize: '12px', userSelect: 'none',
+            transform: expanded ? 'rotate(180deg)' : 'none',
+            transition: 'transform 200ms ease',
+          }}>▾</div>
         </div>
       </div>
 
-      {isTrainer ? (
-        <TrainerView />
-      ) : (
-        <TraineeView />
+      {expanded && (
+        <div style={s.msExpand}>
+          <p style={s.msDesc}>{ms.description}</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TraineeCard — used in "My Team" senior view
+// ─────────────────────────────────────────────────────────────────────────────
+
+function TraineeCard({ trainee }) {
+  const [open,         setOpen]         = useState(false)
+  const [notes,        setNotes]        = useState(trainee.coachingNotes || '')
+  const [editingNotes, setEditingNotes] = useState(false)
+  const [pendingIds,   setPendingIds]   = useState(
+    new Set(
+      trainee.progress
+        .filter(progress => progress.traineeCompleted && !progress.completed)
+        .map(progress => progress.milestoneId)
+    )
+  )
+  const [confirmedIds, setConfirmedIds] = useState(new Set())
+
+  const doneCount = trainee.progress.filter(p =>
+    p.completed || confirmedIds.has(p.milestoneId)
+  ).length
+
+  const nextMs = MILESTONES.find(ms => {
+    const p = trainee.progress.find(pr => pr.milestoneId === ms.id)
+    return p && !p.completed && !confirmedIds.has(ms.id)
+  })
+
+  const nextP     = nextMs ? trainee.progress.find(pr => pr.milestoneId === nextMs.id) : null
+  const nextDays  = nextP  ? daysUntil(nextP.date) : null
+  const nextColor = nextDays === null ? '#9B9A93'
+                  : nextDays < 0     ? '#D0342C'
+                  : nextDays <= 14   ? '#C47F5A'
+                  :                    '#6B6A63'
+
+  return (
+    <div style={s.traineeCard}>
+      {/* Header row */}
+      <div
+        style={s.traineeHeader}
+        onClick={() => setOpen(x => !x)}
+        onMouseEnter={e => e.currentTarget.style.backgroundColor = '#FDFCFA'}
+        onMouseLeave={e => e.currentTarget.style.backgroundColor = '#FFFFFF'}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
+          <div style={{ ...s.avatar, backgroundColor: trainee.avatarColor }}>
+            {trainee.initials}
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div style={s.traineeName}>{trainee.name}</div>
+            <div style={s.traineeEmail}>{trainee.email}</div>
+          </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexShrink: 0 }}>
+          <StatusBadge status={trainee.status} />
+          <div style={{ width: '110px' }}>
+            <ProgressBar done={doneCount} total={8} />
+          </div>
+          <div style={{
+            color: '#C5C3BB', fontSize: '13px', userSelect: 'none',
+            transform: open ? 'rotate(180deg)' : 'none',
+            transition: 'transform 200ms ease',
+          }}>▾</div>
+        </div>
+      </div>
+
+      {/* Collapsed quick-info */}
+      {!open && nextMs && (
+        <div style={s.traineeQuick}>
+          <span style={s.traineeQuickLabel}>Next milestone:</span>
+          <span style={s.traineeQuickVal}>{nextMs.title}</span>
+          {nextDays !== null && (
+            <span style={{ fontFamily: "'DM Mono', monospace", fontSize: '11px', color: nextColor }}>
+              {nextDays < 0 ? `${Math.abs(nextDays)}d overdue` : `in ${nextDays}d`}
+            </span>
+          )}
+          {pendingIds.size > 0 && (
+            <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '11px', fontWeight: '600', color: '#C47F5A' }}>
+              · {pendingIds.size} awaiting confirmation
+            </span>
+          )}
+        </div>
+      )}
+
+      {/* Expanded */}
+      {open && (
+        <div style={s.traineeExpand}>
+          {/* Milestones */}
+          <div style={s.expandSection}>
+            <span style={s.sectionLabel}>MILESTONES</span>
+            <div style={s.innerMsList}>
+              {MILESTONES.map((ms, i) => {
+                const p = trainee.progress.find(pr => pr.milestoneId === ms.id)
+                return (
+                  <MilestoneRow
+                    key={ms.id}
+                    ms={ms}
+                    progressItem={p}
+                    isPending={pendingIds.has(ms.id)}
+                    isConfirmed={confirmedIds.has(ms.id)}
+                    viewerRole="trainer"
+                    noBorder={i === MILESTONES.length - 1}
+                    onConfirm={() => {
+                      setConfirmedIds(prev => new Set([...prev, ms.id]))
+                      setPendingIds(prev => { const n = new Set(prev); n.delete(ms.id); return n })
+                    }}
+                  />
+                )
+              })}
+            </div>
+          </div>
+
+          {/* Coaching notes */}
+          <div style={{ padding: '0 20px 20px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+              <span style={s.sectionLabel}>PRIVATE COACHING NOTES</span>
+              {editingNotes ? (
+                <button style={s.saveBtn} onClick={() => setEditingNotes(false)}>Save Notes</button>
+              ) : (
+                <button style={s.editBtn} onClick={() => setEditingNotes(true)}>Edit</button>
+              )}
+            </div>
+            {editingNotes ? (
+              <textarea
+                value={notes}
+                onChange={e => setNotes(e.target.value)}
+                style={s.notesArea}
+                rows={3}
+                placeholder="Add private coaching notes for this trainee…"
+              />
+            ) : (
+              <p style={s.notesText}>{notes || 'No coaching notes yet. Click Edit to add.'}</p>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Main component
+// ─────────────────────────────────────────────────────────────────────────────
+
+export default function AgentTraining({ onNavigate }) {
+  const [activeTab,    setActiveTab]    = useState('progress')
+  const [myPendingIds, setMyPendingIds] = useState(
+    new Set(
+      MY_DATA.progress
+        .filter(progress => progress.traineeCompleted && !progress.completed)
+        .map(progress => progress.milestoneId)
+    )
+  )
+
+  const completedCount = MY_DATA.progress.filter(p => p.completed).length
+  const pct = Math.round((completedCount / MILESTONES.length) * 100)
+
+  return (
+    <div style={s.page}>
+
+      {/* ── Page header ── */}
+      <div style={s.pageHeader}>
+        <div>
+          <h1 style={s.pageTitle}>Training & Mentorship</h1>
+          <p style={s.pageSub}>Track your milestones and develop your trainees.</p>
+        </div>
+      </div>
+
+      {/* ── Tab bar ── */}
+      <div style={s.tabBar}>
+        {[
+          { id: 'progress', label: 'My Progress' },
+          { id: 'team',     label: `My Team (${MY_TRAINEES.length})` },
+        ].map(t => (
+          <button
+            key={t.id}
+            style={{ ...s.tab, ...(activeTab === t.id ? s.tabActive : {}) }}
+            onClick={() => setActiveTab(t.id)}
+            onMouseEnter={e => { if (activeTab !== t.id) e.currentTarget.style.color = '#1A1A18' }}
+            onMouseLeave={e => { if (activeTab !== t.id) e.currentTarget.style.color = '#6B6A63' }}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* ══════════════════════════════════════════════════════════
+          MY PROGRESS TAB
+      ══════════════════════════════════════════════════════════ */}
+      {activeTab === 'progress' && (
+        <div style={s.tabContent}>
+
+          {/* Trainer card */}
+          <div style={s.trainerCard}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flex: 1 }}>
+              <div style={{ ...s.avatar, width: '46px', height: '46px', backgroundColor: '#C47F5A', fontSize: '14px', flexShrink: 0 }}>
+                {TRAINER.initials}
+              </div>
+              <div>
+                <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '14px', fontWeight: '600', color: '#1A1A18' }}>
+                  {TRAINER.name}
+                </div>
+                <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#6B6A63', marginTop: '1px' }}>
+                  {TRAINER.role}
+                </div>
+                <div style={{ fontFamily: "'DM Mono', monospace", fontSize: '11px', color: '#9B9A93', marginTop: '3px' }}>
+                  {TRAINER.email} · {TRAINER.phone}
+                </div>
+              </div>
+            </div>
+            <button
+              style={s.msgBtn}
+              onClick={() => onNavigate && onNavigate('messages')}
+              onMouseEnter={e => e.currentTarget.style.backgroundColor = '#111110'}
+              onMouseLeave={e => e.currentTarget.style.backgroundColor = '#1A1A18'}
+            >
+              Message Trainer
+            </button>
+          </div>
+
+          {/* Progress summary */}
+          <div style={s.progressCard}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+              <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '13px', fontWeight: '500', color: '#1A1A18' }}>
+                Overall Progress
+              </span>
+              <span style={{ fontFamily: "'DM Mono', monospace", fontSize: '15px', fontWeight: '700', color: '#2D6A4F' }}>
+                {pct}%
+              </span>
+            </div>
+            <ProgressBar done={completedCount} total={MILESTONES.length} height={7} />
+            <div style={{ display: 'flex', gap: '20px', marginTop: '12px' }}>
+              <span style={s.statChip}>
+                <span style={{ color: '#2D6A4F', fontWeight: '600' }}>{completedCount}</span> complete
+              </span>
+              <span style={s.statChip}>
+                <span style={{ color: '#C47F5A', fontWeight: '600' }}>{MILESTONES.length - completedCount}</span> remaining
+              </span>
+              <span style={s.statChip}>
+                Started <span style={{ color: '#1A1A18', fontWeight: '500' }}>{MY_DATA.startDate}</span>
+              </span>
+            </div>
+          </div>
+
+          {/* Milestone list */}
+          <div style={s.milestoneCard}>
+            {MILESTONES.map((ms, i) => {
+              const p = MY_DATA.progress.find(pr => pr.milestoneId === ms.id)
+              return (
+                <MilestoneRow
+                  key={ms.id}
+                  ms={ms}
+                  progressItem={p}
+                  isPending={myPendingIds.has(ms.id)}
+                  isConfirmed={false}
+                  viewerRole="trainee"
+                  noBorder={i === MILESTONES.length - 1}
+                  onRequest={() => setMyPendingIds(prev => new Set([...prev, ms.id]))}
+                />
+              )
+            })}
+          </div>
+
+          <p style={s.hint}>
+            Click "Request Completion" on a milestone to notify your trainer for confirmation.
+          </p>
+        </div>
+      )}
+
+      {/* ══════════════════════════════════════════════════════════
+          MY TEAM TAB
+      ══════════════════════════════════════════════════════════ */}
+      {activeTab === 'team' && (
+        <div style={s.tabContent}>
+          <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#6B6A63', marginBottom: '20px' }}>
+            You are the assigned trainer for {MY_TRAINEES.length} agents. Review milestone progress, confirm completions, and add private coaching notes.
+          </p>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            {MY_TRAINEES.map(t => <TraineeCard key={t.id} trainee={t} />)}
+          </div>
+
+          <p style={s.hint}>
+            Milestones marked "Awaiting Confirmation" have been requested by the trainee and are waiting for your approval.
+          </p>
+        </div>
       )}
 
     </div>
   )
 }
 
-// ── Trainer View ──────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// Styles
+// ─────────────────────────────────────────────────────────────────────────────
 
-function TrainerView() {
-  return (
-    <div>
-      {TRAINING.trainees.map((trainee, i) => (
-        <TraineeCard key={trainee.id} trainee={trainee} index={i} />
-      ))}
-    </div>
-  )
-}
+const s = {
+  page: { maxWidth: '840px' },
 
-function TraineeCard({ trainee, index }) {
-  const [hovered, setHovered] = useState(false)
-  const pct = Math.round((trainee.progress / trainee.total) * 100)
-  const isOnTrack = trainee.status === 'On Track'
-
-  return (
-    <div
-      style={{
-        ...styles.traineeCard,
-        animation: 'cardFadeUp 300ms cubic-bezier(0.23, 1, 0.32, 1) both',
-        animationDelay: `${index * 80}ms`,
-        boxShadow: hovered
-          ? '0 6px 20px rgba(0,0,0,0.08)'
-          : '0 1px 3px rgba(0,0,0,0.06)',
-        transform: hovered ? 'translateY(-2px)' : 'translateY(0)',
-        transition: 'transform 180ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 180ms ease',
-      }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-    >
-      {/* Top row: avatar + info + status */}
-      <div style={styles.traineeTopRow}>
-        <div style={{ ...styles.traineeAvatar, backgroundColor: trainee.avatarColor }}>
-          {trainee.initials}
-        </div>
-        <div style={styles.traineeInfo}>
-          <div style={styles.traineeName}>{trainee.name}</div>
-          <div style={styles.traineeEmail}>{trainee.email}</div>
-        </div>
-        <div style={{
-          ...styles.statusBadge,
-          color: isOnTrack ? '#2D6A4F' : '#C47F5A',
-          backgroundColor: isOnTrack ? 'rgba(45,106,79,0.1)' : 'rgba(196,127,90,0.1)',
-          borderColor: isOnTrack ? 'rgba(45,106,79,0.2)' : 'rgba(196,127,90,0.2)',
-        }}>
-          {trainee.status}
-        </div>
-      </div>
-
-      {/* Progress bar */}
-      <div style={styles.progressSection}>
-        <div style={styles.progressHeader}>
-          <span style={styles.progressLabel}>Milestone Progress</span>
-          <span style={styles.progressFraction}>
-            <span style={{ fontFamily: "'DM Mono', monospace", fontWeight: '600', color: '#1A1A18' }}>{trainee.progress}</span>
-            <span style={{ color: '#9B9A93' }}>/{trainee.total}</span>
-          </span>
-        </div>
-        <div style={styles.progressTrack}>
-          <div style={{
-            ...styles.progressFill,
-            width: `${pct}%`,
-            backgroundColor: isOnTrack ? '#2D6A4F' : '#C47F5A',
-          }} />
-        </div>
-        <div style={styles.progressFooter}>
-          <span style={styles.nextMilestone}>Next: {trainee.nextMilestone}</span>
-          <span style={styles.progressPct}>{pct}%</span>
-        </div>
-      </div>
-
-      {/* Meta row */}
-      <div style={styles.traineeMeta}>
-        <span style={styles.metaItem}>
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="2"/>
-            <line x1="16" y1="2" x2="16" y2="6"/>
-            <line x1="8" y1="2" x2="8" y2="6"/>
-            <line x1="3" y1="10" x2="21" y2="10"/>
-          </svg>
-          Started {trainee.startDate}
-        </span>
-        <button
-          style={styles.contactBtn}
-          onMouseEnter={e => { e.currentTarget.style.backgroundColor = '#F0EDE6'; e.currentTarget.style.borderColor = '#C47F5A'; e.currentTarget.style.color = '#C47F5A' }}
-          onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.borderColor = '#E8E6DF'; e.currentTarget.style.color = '#6B6A63' }}
-        >
-          <IconMail size={12} color="currentColor" />
-          Message
-        </button>
-      </div>
-    </div>
-  )
-}
-
-// ── Trainee View ──────────────────────────────────────────────────────────────
-
-function TraineeView() {
-  const { trainer, myProgress } = TRAINING
-  const completed = myProgress.filter(m => m.completed).length
-  const total = myProgress.length
-  const pct = Math.round((completed / total) * 100)
-
-  return (
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: '24px', alignItems: 'start' }}>
-
-      {/* ── Trainer card ── */}
-      <div style={styles.trainerCard}>
-        <div style={styles.trainerHeader}>
-          <div style={styles.trainerAvatarLg}>
-            {trainer.initials}
-          </div>
-          <div style={styles.onlineDot} title="Available Mon–Fri" />
-        </div>
-        <div style={styles.trainerName}>{trainer.name}</div>
-        <div style={styles.trainerRole}>{trainer.role}</div>
-
-        <div style={styles.trainerDivider} />
-
-        <div style={styles.trainerContactRow}>
-          <IconMail size={14} color="#C47F5A" />
-          <a href={`mailto:${trainer.email}`} style={styles.trainerLink}>{trainer.email}</a>
-        </div>
-        <div style={styles.trainerContactRow}>
-          <IconPhone size={14} color="#C47F5A" />
-          <span style={styles.trainerContactValue}>{trainer.phone}</span>
-        </div>
-
-        <button
-          style={styles.scheduleBtn}
-          onMouseEnter={e => e.currentTarget.style.backgroundColor = '#333330'}
-          onMouseLeave={e => e.currentTarget.style.backgroundColor = '#1A1A18'}
-        >
-          Schedule a Call
-        </button>
-      </div>
-
-      {/* ── My progress ── */}
-      <div style={styles.progressCard}>
-        <div style={styles.progressCardHeader}>
-          <div>
-            <div style={styles.progressCardTitle}>My Progress</div>
-            <div style={styles.progressCardSub}>{completed} of {total} milestones complete</div>
-          </div>
-          <div style={styles.progressRing}>
-            <svg width="52" height="52" viewBox="0 0 52 52">
-              <circle cx="26" cy="26" r="22" fill="none" stroke="#E8E6DF" strokeWidth="4" />
-              <circle
-                cx="26" cy="26" r="22"
-                fill="none"
-                stroke="#2D6A4F"
-                strokeWidth="4"
-                strokeLinecap="round"
-                strokeDasharray={`${2 * Math.PI * 22}`}
-                strokeDashoffset={`${2 * Math.PI * 22 * (1 - pct / 100)}`}
-                transform="rotate(-90 26 26)"
-                style={{ transition: 'stroke-dashoffset 600ms cubic-bezier(0.23, 1, 0.32, 1)' }}
-              />
-              <text x="26" y="30" textAnchor="middle" fontFamily="'DM Mono', monospace" fontSize="12" fontWeight="600" fill="#1A1A18">
-                {pct}%
-              </text>
-            </svg>
-          </div>
-        </div>
-
-        <div style={styles.milestoneList}>
-          {myProgress.map((m, i) => (
-            <div key={i} style={{
-              ...styles.milestoneRow,
-              borderBottom: i < myProgress.length - 1 ? '1px solid #F5F4F0' : 'none',
-              opacity: !m.completed && i > completed ? 0.5 : 1,
-            }}>
-              <div style={{
-                ...styles.milestoneCheck,
-                backgroundColor: m.completed ? '#2D6A4F' : '#E8E6DF',
-                border: m.completed ? 'none' : '1.5px solid #C8C5BC',
-              }}>
-                {m.completed && <IconCheck size={11} color="#FAF9F6" />}
-              </div>
-              <div style={styles.milestoneContent}>
-                <div style={{
-                  ...styles.milestoneName,
-                  textDecoration: m.completed ? 'none' : 'none',
-                  color: m.completed ? '#1A1A18' : '#6B6A63',
-                  fontWeight: m.completed ? '500' : '400',
-                }}>
-                  {m.milestone}
-                </div>
-                {m.date && (
-                  <div style={styles.milestoneDate}>
-                    {m.completed ? `Completed ${m.date}` : `Target: ${m.date}`}
-                  </div>
-                )}
-              </div>
-              {m.completed && (
-                <div style={styles.completedBadge}>✓</div>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-
-    </div>
-  )
-}
-
-const styles = {
-  header: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+  pageHeader: {
+    display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between',
     marginBottom: '28px',
   },
-
   pageTitle: {
     fontFamily: "'Playfair Display', Georgia, serif",
-    fontSize: '32px',
-    fontWeight: '600',
-    color: '#1A1A18',
-    letterSpacing: '-0.02em',
-    lineHeight: '1.15',
-    marginBottom: '6px',
+    fontSize: '26px', fontWeight: '600', color: '#1A1A18',
+    letterSpacing: '-0.02em', marginBottom: '6px',
   },
-
   pageSub: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px',
-    color: '#6B6A63',
+    fontSize: '14px', color: '#6B6A63',
   },
 
-  toggle: {
-    display: 'flex',
-    gap: '4px',
-    backgroundColor: '#F5F3EF',
-    borderRadius: '10px',
-    padding: '4px',
-    flexShrink: 0,
+  tabBar: {
+    display: 'flex', borderBottom: '2px solid #E8E6DF',
+    marginBottom: '28px',
   },
-
-  toggleBtn: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '6px',
-    padding: '8px 16px',
-    border: 'none',
-    borderRadius: '7px',
-    backgroundColor: 'transparent',
+  tab: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px',
-    fontWeight: '500',
-    color: '#6B6A63',
-    cursor: 'pointer',
-    transition: 'background-color 150ms ease, color 150ms ease, box-shadow 150ms ease',
+    fontSize: '13px', fontWeight: '500', color: '#6B6A63',
+    padding: '10px 20px', border: 'none', backgroundColor: 'transparent',
+    cursor: 'pointer', borderBottom: '2px solid transparent',
+    marginBottom: '-2px', transition: 'color 150ms ease',
+  },
+  tabActive: {
+    color: '#C47F5A',
+    borderBottomColor: '#C47F5A',
   },
 
-  toggleBtnActive: {
-    backgroundColor: '#1A1A18',
-    color: '#FAF9F6',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
+  tabContent: {
+    display: 'flex', flexDirection: 'column',
   },
-
-  // ── Trainer view ──
-
-  traineeCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: '14px',
-    border: '1px solid #E8E6DF',
-    padding: '24px',
-    marginBottom: '16px',
-  },
-
-  traineeTopRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '14px',
-    marginBottom: '20px',
-  },
-
-  traineeAvatar: {
-    width: '44px',
-    height: '44px',
-    borderRadius: '50%',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px',
-    fontWeight: '600',
-    color: '#FAF9F6',
-    flexShrink: 0,
-    letterSpacing: '0.02em',
-  },
-
-  traineeInfo: { flex: 1, minWidth: 0 },
-
-  traineeName: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '15px',
-    fontWeight: '600',
-    color: '#1A1A18',
-    marginBottom: '2px',
-  },
-
-  traineeEmail: {
-    fontFamily: "'DM Mono', monospace",
-    fontSize: '11px',
-    color: '#9B9A93',
-  },
-
-  statusBadge: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px',
-    fontWeight: '600',
-    padding: '4px 10px',
-    borderRadius: '20px',
-    border: '1px solid',
-    flexShrink: 0,
-  },
-
-  progressSection: { marginBottom: '16px' },
-
-  progressHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '8px',
-  },
-
-  progressLabel: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px',
-    fontWeight: '500',
-    color: '#6B6A63',
-  },
-
-  progressFraction: {
-    fontFamily: "'DM Mono', monospace",
-    fontSize: '12px',
-    color: '#1A1A18',
-  },
-
-  progressTrack: {
-    height: '6px',
-    backgroundColor: '#E8E6DF',
-    borderRadius: '3px',
-    overflow: 'hidden',
-    marginBottom: '6px',
-  },
-
-  progressFill: {
-    height: '100%',
-    borderRadius: '3px',
-    transition: 'width 500ms cubic-bezier(0.23, 1, 0.32, 1)',
-  },
-
-  progressFooter: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-
-  nextMilestone: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px',
-    color: '#6B6A63',
-  },
-
-  progressPct: {
-    fontFamily: "'DM Mono', monospace",
-    fontSize: '11px',
-    color: '#9B9A93',
-  },
-
-  traineeMeta: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: '14px',
-    borderTop: '1px solid #F0EDE6',
-  },
-
-  metaItem: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '5px',
-    fontFamily: "'DM Mono', monospace",
-    fontSize: '11px',
-    color: '#9B9A93',
-  },
-
-  contactBtn: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '5px',
-    padding: '5px 12px',
-    border: '1px solid #E8E6DF',
-    borderRadius: '7px',
-    backgroundColor: 'transparent',
-    color: '#6B6A63',
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px',
-    fontWeight: '500',
-    cursor: 'pointer',
-    transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
-  },
-
-  // ── Trainee view ──
 
   trainerCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: '14px',
-    border: '1px solid #E8E6DF',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
-    padding: '28px 24px',
-    textAlign: 'center',
-    position: 'sticky',
-    top: '24px',
-  },
-
-  trainerHeader: {
-    position: 'relative',
-    display: 'inline-block',
-    marginBottom: '16px',
-  },
-
-  trainerAvatarLg: {
-    width: '64px',
-    height: '64px',
-    borderRadius: '50%',
-    backgroundColor: '#C47F5A',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '20px',
-    fontWeight: '600',
-    color: '#FAF9F6',
-    letterSpacing: '0.02em',
-    margin: '0 auto',
-  },
-
-  onlineDot: {
-    position: 'absolute',
-    bottom: '2px',
-    right: '2px',
-    width: '14px',
-    height: '14px',
-    backgroundColor: '#6DBF93',
-    borderRadius: '50%',
-    border: '2px solid #FFFFFF',
-    boxShadow: '0 0 0 2px rgba(109,191,147,0.2)',
-  },
-
-  trainerName: {
-    fontFamily: "'Playfair Display', Georgia, serif",
-    fontSize: '20px',
-    fontWeight: '600',
-    color: '#1A1A18',
-    letterSpacing: '-0.01em',
-    marginBottom: '4px',
-  },
-
-  trainerRole: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px',
-    color: '#6B6A63',
-    lineHeight: '1.4',
-    marginBottom: '0',
-  },
-
-  trainerDivider: {
-    borderTop: '1px solid #F0EDE6',
-    margin: '20px 0 16px',
-  },
-
-  trainerContactRow: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '8px',
-    marginBottom: '10px',
-  },
-
-  trainerLink: {
-    fontFamily: "'DM Mono', monospace",
-    fontSize: '12px',
-    color: '#6B6A63',
-    textDecoration: 'none',
-  },
-
-  trainerContactValue: {
-    fontFamily: "'DM Mono', monospace",
-    fontSize: '12px',
-    color: '#6B6A63',
-  },
-
-  scheduleBtn: {
-    display: 'block',
-    width: '100%',
-    height: '40px',
-    marginTop: '20px',
-    backgroundColor: '#1A1A18',
-    color: '#FAF9F6',
-    border: 'none',
-    borderRadius: '8px',
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px',
-    fontWeight: '500',
-    cursor: 'pointer',
-    transition: 'background-color 150ms ease',
-    letterSpacing: '0.01em',
+    display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px',
+    backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF',
+    borderRadius: '12px', padding: '20px 24px', marginBottom: '14px',
+    boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
   },
 
   progressCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: '14px',
-    border: '1px solid #E8E6DF',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
-    overflow: 'hidden',
+    backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF',
+    borderRadius: '12px', padding: '20px 24px', marginBottom: '14px',
+    boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
   },
 
-  progressCardHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: '20px 24px',
-    borderBottom: '1px solid #F0EDE6',
-  },
-
-  progressCardTitle: {
+  statChip: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '15px',
-    fontWeight: '600',
-    color: '#1A1A18',
+    fontSize: '12px', color: '#6B6A63',
+  },
+
+  milestoneCard: {
+    backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF',
+    borderRadius: '12px', overflow: 'hidden',
+    boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
+    marginBottom: '14px',
+  },
+
+  msMain: {
+    display: 'flex', alignItems: 'center', gap: '14px',
+    padding: '14px 20px', cursor: 'pointer',
+    transition: 'background-color 100ms ease',
+  },
+  msExpand: {
+    padding: '0 20px 14px 56px',
+  },
+  msDesc: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px', color: '#6B6A63', lineHeight: '1.5', margin: 0,
+  },
+
+  badgeRed: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '10px', fontWeight: '700', letterSpacing: '0.04em',
+    color: '#D0342C', backgroundColor: 'rgba(208,52,44,0.1)',
+    borderRadius: '4px', padding: '2px 6px',
+  },
+  badgeClay: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '10px', fontWeight: '700', letterSpacing: '0.04em',
+    color: '#C47F5A', backgroundColor: 'rgba(196,127,90,0.1)',
+    borderRadius: '4px', padding: '2px 6px',
+  },
+
+  requestBtn: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', fontWeight: '500',
+    color: '#C47F5A', border: '1px solid rgba(196,127,90,0.35)',
+    backgroundColor: 'rgba(196,127,90,0.06)',
+    borderRadius: '6px', padding: '5px 10px',
+    cursor: 'pointer', transition: 'background-color 150ms ease', whiteSpace: 'nowrap',
+  },
+  confirmBtn: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', fontWeight: '600',
+    color: '#FAF9F6', backgroundColor: '#2D6A4F',
+    border: 'none', borderRadius: '6px', padding: '5px 10px',
+    cursor: 'pointer', transition: 'background-color 150ms ease', whiteSpace: 'nowrap',
+  },
+  msgBtn: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px', fontWeight: '500',
+    color: '#FAF9F6', backgroundColor: '#1A1A18',
+    border: 'none', borderRadius: '8px', padding: '9px 16px',
+    cursor: 'pointer', transition: 'background-color 150ms ease', whiteSpace: 'nowrap',
+  },
+
+  hint: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', color: '#9B9A93',
+    textAlign: 'center', padding: '8px 0 4px',
+    lineHeight: '1.5',
+  },
+
+  // Trainee card (My Team)
+  traineeCard: {
+    backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF',
+    borderRadius: '12px', overflow: 'hidden',
+    boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
+  },
+  traineeHeader: {
+    display: 'flex', alignItems: 'center', gap: '16px',
+    padding: '16px 20px', cursor: 'pointer',
+    backgroundColor: '#FFFFFF', transition: 'background-color 100ms ease',
+  },
+  traineeName: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '14px', fontWeight: '500', color: '#1A1A18',
+  },
+  traineeEmail: {
+    fontFamily: "'DM Mono', monospace",
+    fontSize: '11px', color: '#9B9A93', marginTop: '2px',
+  },
+  traineeQuick: {
+    display: 'flex', alignItems: 'center', gap: '8px',
+    padding: '0 20px 14px 70px', flexWrap: 'wrap',
+  },
+  traineeQuickLabel: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', color: '#9B9A93',
+  },
+  traineeQuickVal: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', fontWeight: '500', color: '#1A1A18',
+  },
+  traineeExpand: {
+    borderTop: '1px solid #F0EDE6',
+  },
+  expandSection: {
+    padding: '16px 20px 0',
+  },
+  innerMsList: {
+    border: '1px solid #E8E6DF', borderRadius: '8px',
+    overflow: 'hidden', marginTop: '8px',
     marginBottom: '4px',
   },
 
-  progressCardSub: {
+  sectionLabel: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px',
-    color: '#6B6A63',
+    fontSize: '10px', fontWeight: '700', letterSpacing: '0.1em',
+    color: '#9B9A93', textTransform: 'uppercase',
+    display: 'block',
   },
 
-  progressRing: { flexShrink: 0 },
-
-  milestoneList: { padding: '0' },
-
-  milestoneRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-    padding: '14px 24px',
-    transition: 'opacity 200ms ease',
-  },
-
-  milestoneCheck: {
-    width: '24px',
-    height: '24px',
-    borderRadius: '50%',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-    transition: 'background-color 200ms ease',
-  },
-
-  milestoneContent: { flex: 1, minWidth: 0 },
-
-  milestoneName: {
+  editBtn: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px',
-    lineHeight: '1.4',
-    marginBottom: '2px',
+    fontSize: '12px', color: '#6B6A63',
+    border: '1px solid #E8E6DF', backgroundColor: '#FFFFFF',
+    borderRadius: '6px', padding: '4px 10px', cursor: 'pointer',
   },
-
-  milestoneDate: {
-    fontFamily: "'DM Mono', monospace",
-    fontSize: '10px',
-    color: '#9B9A93',
-  },
-
-  completedBadge: {
+  saveBtn: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px',
-    color: '#2D6A4F',
-    fontWeight: '600',
+    fontSize: '12px', fontWeight: '600', color: '#FAF9F6',
+    backgroundColor: '#2D6A4F', border: 'none',
+    borderRadius: '6px', padding: '4px 10px', cursor: 'pointer',
+  },
+  notesArea: {
+    width: '100%', boxSizing: 'border-box',
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px', color: '#1A1A18',
+    backgroundColor: '#FAF9F6', border: '1px solid #E8E6DF',
+    borderRadius: '8px', padding: '10px 12px',
+    resize: 'vertical', outline: 'none', lineHeight: '1.5',
+  },
+  notesText: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px', color: '#6B6A63',
+    lineHeight: '1.6', margin: 0,
+    backgroundColor: '#FAF9F6', borderRadius: '8px',
+    padding: '12px 14px', border: '1px solid #F0EDE6',
+  },
+
+  avatar: {
+    width: '36px', height: '36px', borderRadius: '50%',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', fontWeight: '600', color: '#FAF9F6',
     flexShrink: 0,
   },
 }

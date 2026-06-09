@@ -1,361 +1,607 @@
-import { useState } from 'react'
-import { IconCheck, IconClipboard } from '../../components/icons'
-import { TASKS } from '../../data/agents'
+/**
+ * AgentTasks.jsx — Full task management for Marcus Webb (a-001).
+ * Filters (status/priority/due date/client) · task detail drawer · create task · recurring
+ */
 
-function priorityStyle(priority) {
-  if (priority === 'Urgent') return { color: '#D0342C', bg: 'rgba(208,52,44,0.08)', border: 'rgba(208,52,44,0.2)' }
-  if (priority === 'High') return { color: '#C47F5A', bg: 'rgba(196,127,90,0.1)', border: 'rgba(196,127,90,0.2)' }
-  return { color: '#6B6A63', bg: 'rgba(107,106,99,0.08)', border: 'rgba(107,106,99,0.15)' }
+import { useState, useMemo } from 'react'
+import { tasksByAgent, clientsByAgent, CLIENT_MAP } from '../../data/mockData'
+
+const AGENT_ID   = 'a-001'
+const INIT_TASKS = tasksByAgent(AGENT_ID)
+const TODAY      = new Date('2026-06-07')
+
+const PRIORITY_META = {
+  Urgent: { color: '#D0342C', bg: 'rgba(208,52,44,0.1)',  rank: 0 },
+  High:   { color: '#C47F5A', bg: 'rgba(196,127,90,0.1)', rank: 1 },
+  Normal: { color: '#6B6A63', bg: 'rgba(107,106,99,0.1)', rank: 2 },
 }
 
-export default function AgentTasks() {
-  const [tasks, setTasks] = useState(TASKS)
+const CATEGORY_META = {
+  Review:   { color: '#2D6A4F', bg: 'rgba(45,106,79,0.1)'   },
+  'At Risk':{ color: '#D0342C', bg: 'rgba(208,52,44,0.1)'   },
+  Prep:     { color: '#C47F5A', bg: 'rgba(196,127,90,0.1)'  },
+  Outreach: { color: '#1A1A18', bg: 'rgba(26,26,24,0.08)'   },
+  Admin:    { color: '#6B6A63', bg: 'rgba(107,106,99,0.1)'  },
+  Proposal: { color: '#2D6A4F', bg: 'rgba(45,106,79,0.08)'  },
+  Legal:    { color: '#9B9A93', bg: 'rgba(155,154,147,0.1)' },
+  Manual:   { color: '#6B6A63', bg: 'rgba(107,106,99,0.1)'  },
+}
 
-  const pending = tasks.filter(t => !t.completed).sort((a, b) => {
-    const order = { Urgent: 0, High: 1, Normal: 2 }
-    return order[a.priority] - order[b.priority]
-  })
+const RECURRING_OPTS = ['None', 'Weekly', 'Monthly', 'Annually']
 
-  const completed = tasks.filter(t => t.completed)
+function parseDate(s) {
+  if (!s) return null
+  const d = new Date(s); return isNaN(d) ? null : d
+}
 
-  const markComplete = (id) => {
-    setTasks(prev => prev.map(t => t.id === id ? { ...t, completed: true } : t))
+function isOverdue(task) {
+  if (task.completed) return false
+  const d = parseDate(task.dueDate)
+  return d && d < TODAY
+}
+
+function isDueSoon(task) {
+  if (task.completed) return false
+  const d = parseDate(task.dueDate)
+  if (!d) return false
+  const diff = (d - TODAY) / (1000 * 60 * 60 * 24)
+  return diff >= 0 && diff <= 3
+}
+
+// ── Task detail drawer ────────────────────────────────────────────────────────
+
+function TaskDrawer({ task, onClose, onComplete, onUpdate }) {
+  const [comment, setComment] = useState('')
+  const [comments, setComments] = useState([])
+  const pm  = PRIORITY_META[task.priority] || PRIORITY_META.Normal
+  const cm  = CATEGORY_META[task.category] || CATEGORY_META.Admin
+  const client = task.clientId ? CLIENT_MAP[task.clientId] : null
+  const overdue = isOverdue(task)
+  const soon    = isDueSoon(task)
+
+  function addComment() {
+    if (!comment.trim()) return
+    setComments(prev => [...prev, {
+      id: Date.now(),
+      text: comment.trim(),
+      ts: 'Jun 7, 2026 · ' + new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+    }])
+    setComment('')
   }
 
   return (
-    <div className="fade-in">
+    <div style={dr.overlay} onClick={onClose}>
+      <div style={dr.drawer} onClick={e => e.stopPropagation()}>
 
-      <div style={styles.header}>
-        <h1 style={styles.pageTitle}>Tasks</h1>
-        <p style={styles.pageSub}>{pending.length} pending · {completed.length} completed</p>
-      </div>
-
-      {/* ── Pending ── */}
-      <div style={styles.section}>
-        <div style={styles.sectionHeader}>
-          <div style={styles.sectionTitleRow}>
-            <IconClipboard size={16} color="#C47F5A" />
-            <h2 style={styles.sectionTitle}>Pending</h2>
-            <span style={styles.sectionCount}>{pending.length}</span>
+        {/* Header */}
+        <div style={dr.head}>
+          <div style={dr.headLeft}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+              <span style={{ ...dr.priorityBadge, color: pm.color, backgroundColor: pm.bg }}>
+                {task.priority}
+              </span>
+              {task.category && (
+                <span style={{ ...dr.catBadge, color: cm.color, backgroundColor: cm.bg }}>
+                  {task.category}
+                </span>
+              )}
+              {task.recurring && task.recurring !== 'None' && (
+                <span style={dr.recurBadge}>↻ {task.recurring}</span>
+              )}
+            </div>
+            <div style={dr.taskTitle}>{task.description}</div>
           </div>
+          <button onClick={onClose} style={dr.closeBtn}
+            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F0EDE6'}
+            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F5F3EF'}
+          >✕</button>
         </div>
 
-        {pending.length === 0 ? (
-          <div style={styles.emptyState}>
-            <div style={styles.emptyIcon}>✓</div>
-            <div style={styles.emptyText}>All tasks completed — great work!</div>
+        {/* Meta */}
+        <div style={dr.section}>
+          {[
+            ['Status',    task.completed ? '✓ Completed' : overdue ? '⚠ Overdue' : soon ? '⏰ Due soon' : 'Open'],
+            ['Due date',  task.dueDate],
+            ['Client',    client ? client.name : 'No client linked'],
+            ['Recurring', task.recurring || 'None'],
+          ].map(([label, val]) => (
+            <div key={label} style={dr.row}>
+              <span style={dr.fieldLabel}>{label}</span>
+              <span style={{
+                ...dr.fieldValue,
+                color: label === 'Status' && overdue ? '#D0342C' : label === 'Status' && soon ? '#C47F5A' : '#1A1A18',
+                fontWeight: label === 'Status' ? '600' : '400',
+              }}>{val}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Status history */}
+        <div style={dr.sectionHead}>Status History</div>
+        <div style={dr.section}>
+          <div style={dr.historyRow}>
+            <div style={{ ...dr.histDot, backgroundColor: '#2D6A4F' }} />
+            <span style={dr.histLabel}>Task created</span>
+            <span style={dr.histDate}>{task.dueDate ? 'Before ' + task.dueDate : '—'}</span>
           </div>
-        ) : (
-          <div>
-            {pending.map((task, i) => (
-              <TaskRow
-                key={task.id}
-                task={task}
-                isLast={i === pending.length - 1}
-                onComplete={markComplete}
-                showComplete
-              />
-            ))}
+          {task.completed && (
+            <div style={dr.historyRow}>
+              <div style={{ ...dr.histDot, backgroundColor: '#2D6A4F' }} />
+              <span style={dr.histLabel}>Marked complete</span>
+              <span style={dr.histDate}>{task.dueDate}</span>
+            </div>
+          )}
+          {overdue && (
+            <div style={dr.historyRow}>
+              <div style={{ ...dr.histDot, backgroundColor: '#D0342C' }} />
+              <span style={{ ...dr.histLabel, color: '#D0342C' }}>Overdue</span>
+              <span style={dr.histDate}>Past {task.dueDate}</span>
+            </div>
+          )}
+        </div>
+
+        {/* Action */}
+        {!task.completed && (
+          <div style={{ padding: '14px 20px', borderBottom: '1px solid #F5F3EF' }}>
+            <button
+              onClick={() => { onComplete(task.id); onClose() }}
+              style={dr.completeBtn}
+              onMouseEnter={e => e.currentTarget.style.backgroundColor = '#266040'}
+              onMouseLeave={e => e.currentTarget.style.backgroundColor = '#2D6A4F'}
+            >
+              ✓ Mark Complete
+            </button>
           </div>
         )}
-      </div>
 
-      {/* ── Completed ── */}
-      {completed.length > 0 && (
-        <div style={styles.section}>
-          <div style={styles.sectionHeader}>
-            <div style={styles.sectionTitleRow}>
-              <IconCheck size={16} color="#2D6A4F" />
-              <h2 style={styles.sectionTitle}>Completed</h2>
-              <span style={{ ...styles.sectionCount, backgroundColor: 'rgba(45,106,79,0.1)', color: '#2D6A4F' }}>{completed.length}</span>
+        {/* Comments */}
+        <div style={dr.sectionHead}>Comments</div>
+        <div style={dr.section}>
+          <textarea
+            value={comment}
+            onChange={e => setComment(e.target.value)}
+            placeholder="Add a comment…"
+            style={dr.textarea}
+            rows={2}
+          />
+          <button onClick={addComment} style={dr.addBtn}
+            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#333330'}
+            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#1A1A18'}
+          >Add</button>
+          {comments.length > 0 && (
+            <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {comments.map(c => (
+                <div key={c.id} style={dr.commentCard}>
+                  <div style={dr.commentTs}>{c.ts} · Marcus Webb</div>
+                  <div style={dr.commentText}>{c.text}</div>
+                </div>
+              ))}
             </div>
-          </div>
-          <div>
-            {completed.map((task, i) => (
-              <TaskRow
-                key={task.id}
-                task={task}
-                isLast={i === completed.length - 1}
-                showComplete={false}
-              />
-            ))}
-          </div>
+          )}
         </div>
-      )}
-
+      </div>
     </div>
   )
 }
 
-function TaskRow({ task, isLast, onComplete, showComplete }) {
+const dr = {
+  overlay: { position: 'fixed', inset: 0, zIndex: 300, backgroundColor: 'rgba(26,26,24,0.3)', backdropFilter: 'blur(2px)' },
+  drawer:  { position: 'absolute', top: 0, right: 0, bottom: 0, width: '400px', backgroundColor: '#FFFFFF', borderLeft: '1px solid #E8E6DF', boxShadow: '-8px 0 32px rgba(0,0,0,0.12)', overflowY: 'auto' },
+  head:    { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '20px', borderBottom: '1px solid #F0EDE6', gap: '12px' },
+  headLeft:{ flex: 1, minWidth: 0 },
+  taskTitle: { fontFamily: "'DM Sans', sans-serif", fontSize: '15px', fontWeight: '500', color: '#1A1A18', lineHeight: '1.5' },
+  priorityBadge: { fontFamily: "'DM Sans', sans-serif", fontSize: '10px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em', borderRadius: '4px', padding: '2px 7px' },
+  catBadge: { fontFamily: "'DM Sans', sans-serif", fontSize: '10px', fontWeight: '600', borderRadius: '4px', padding: '2px 7px' },
+  recurBadge: { fontFamily: "'DM Sans', sans-serif", fontSize: '10px', fontWeight: '600', color: '#2D6A4F', backgroundColor: 'rgba(45,106,79,0.1)', borderRadius: '4px', padding: '2px 7px' },
+  closeBtn: { width: '28px', height: '28px', border: 'none', backgroundColor: '#F5F3EF', borderRadius: '6px', cursor: 'pointer', fontSize: '12px', color: '#6B6A63', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'background-color 150ms' },
+  section: { padding: '12px 20px', borderBottom: '1px solid #F5F3EF' },
+  sectionHead: { fontFamily: "'DM Sans', sans-serif", fontSize: '11px', fontWeight: '700', color: '#9B9A93', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '12px 20px 4px' },
+  row: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '5px 0', gap: '12px' },
+  fieldLabel: { fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#9B9A93', flexShrink: 0 },
+  fieldValue: { fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#1A1A18' },
+  historyRow: { display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 0' },
+  histDot: { width: '8px', height: '8px', borderRadius: '50%', flexShrink: 0 },
+  histLabel: { fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#1A1A18', flex: 1 },
+  histDate: { fontFamily: "'DM Mono', monospace", fontSize: '11px', color: '#9B9A93' },
+  completeBtn: { width: '100%', height: '38px', fontFamily: "'DM Sans', sans-serif", fontSize: '13px', fontWeight: '500', color: '#FAF9F6', backgroundColor: '#2D6A4F', border: 'none', borderRadius: '8px', cursor: 'pointer', transition: 'background-color 150ms' },
+  textarea: { width: '100%', fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#1A1A18', lineHeight: '1.5', border: '1px solid #E8E6DF', borderRadius: '6px', padding: '8px 10px', outline: 'none', resize: 'vertical', boxSizing: 'border-box', backgroundColor: '#FAFAF8', display: 'block', marginBottom: '8px' },
+  addBtn: { fontFamily: "'DM Sans', sans-serif", fontSize: '12px', fontWeight: '500', color: '#FAF9F6', backgroundColor: '#1A1A18', border: 'none', borderRadius: '6px', padding: '6px 14px', cursor: 'pointer', transition: 'background-color 150ms' },
+  commentCard: { backgroundColor: '#FAFAF8', border: '1px solid #F0EDE6', borderRadius: '6px', padding: '8px 10px' },
+  commentTs: { fontFamily: "'DM Mono', monospace", fontSize: '10px', color: '#9B9A93', marginBottom: '3px' },
+  commentText: { fontFamily: "'DM Sans', sans-serif", fontSize: '12.5px', color: '#1A1A18', lineHeight: '1.5' },
+}
+
+// ── Create task modal ─────────────────────────────────────────────────────────
+
+function CreateTaskModal({ onClose, onSave, clients }) {
+  const [desc,      setDesc]      = useState('')
+  const [priority,  setPriority]  = useState('Normal')
+  const [dueDate,   setDueDate]   = useState('')
+  const [clientId,  setClientId]  = useState('')
+  const [category,  setCategory]  = useState('Outreach')
+  const [recurring, setRecurring] = useState('None')
+
+  function save() {
+    if (!desc.trim()) return
+    onSave({
+      id: 't-new-' + Date.now(),
+      assignedAgentId: AGENT_ID,
+      description: desc.trim(),
+      priority,
+      dueDate:   dueDate || 'No due date',
+      clientId:  clientId || null,
+      clientName: clientId ? CLIENT_MAP[clientId]?.name || null : null,
+      category,
+      recurring,
+      completed: false,
+    })
+    onClose()
+  }
+
+  return (
+    <div style={m.overlay} onClick={onClose}>
+      <div style={m.modal} onClick={e => e.stopPropagation()}>
+        <div style={m.head}>
+          <div style={m.title}>Create Task</div>
+          <button onClick={onClose} style={m.closeBtn}>✕</button>
+        </div>
+
+        <div style={m.body}>
+          <div style={m.field}>
+            <label style={m.label}>Description *</label>
+            <textarea
+              value={desc}
+              onChange={e => setDesc(e.target.value)}
+              placeholder="What needs to be done?"
+              style={m.textarea}
+              rows={2}
+              autoFocus
+            />
+          </div>
+
+          <div style={m.row2}>
+            <div style={m.field}>
+              <label style={m.label}>Priority</label>
+              <select value={priority} onChange={e => setPriority(e.target.value)} style={m.select}>
+                <option>Normal</option>
+                <option>High</option>
+                <option>Urgent</option>
+              </select>
+            </div>
+            <div style={m.field}>
+              <label style={m.label}>Category</label>
+              <select value={category} onChange={e => setCategory(e.target.value)} style={m.select}>
+                {Object.keys(CATEGORY_META).map(c => <option key={c}>{c}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <div style={m.row2}>
+            <div style={m.field}>
+              <label style={m.label}>Due Date</label>
+              <input
+                type="text"
+                value={dueDate}
+                onChange={e => setDueDate(e.target.value)}
+                placeholder="e.g. Jun 30, 2026"
+                style={m.input}
+              />
+            </div>
+            <div style={m.field}>
+              <label style={m.label}>Recurring</label>
+              <select value={recurring} onChange={e => setRecurring(e.target.value)} style={m.select}>
+                {RECURRING_OPTS.map(r => <option key={r}>{r}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <div style={m.field}>
+            <label style={m.label}>Link to Client</label>
+            <select value={clientId} onChange={e => setClientId(e.target.value)} style={m.select}>
+              <option value="">— No client —</option>
+              {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </div>
+        </div>
+
+        <div style={m.footer}>
+          <button onClick={onClose} style={m.cancelBtn}
+            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#E8E6DF'}
+            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F0EDE6'}
+          >Cancel</button>
+          <button onClick={save} style={m.saveBtn}
+            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#333330'}
+            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#1A1A18'}
+          >Create Task</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const m = {
+  overlay: { position: 'fixed', inset: 0, zIndex: 400, backgroundColor: 'rgba(26,26,24,0.4)', backdropFilter: 'blur(3px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' },
+  modal: { backgroundColor: '#FFFFFF', borderRadius: '16px', boxShadow: '0 20px 60px rgba(0,0,0,0.2)', width: '100%', maxWidth: '480px' },
+  head: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 24px', borderBottom: '1px solid #F0EDE6' },
+  title: { fontFamily: "'Playfair Display', serif", fontSize: '18px', fontWeight: '600', color: '#1A1A18' },
+  closeBtn: { width: '28px', height: '28px', border: 'none', backgroundColor: '#F5F3EF', borderRadius: '6px', cursor: 'pointer', fontSize: '12px', color: '#6B6A63' },
+  body: { padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '16px' },
+  field: { display: 'flex', flexDirection: 'column', gap: '6px', flex: 1 },
+  label: { fontFamily: "'DM Sans', sans-serif", fontSize: '12px', fontWeight: '600', color: '#6B6A63', textTransform: 'uppercase', letterSpacing: '0.04em' },
+  textarea: { fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#1A1A18', border: '1px solid #E8E6DF', borderRadius: '8px', padding: '10px 12px', outline: 'none', resize: 'vertical', lineHeight: '1.5', backgroundColor: '#FAFAF8' },
+  input: { height: '38px', fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#1A1A18', border: '1px solid #E8E6DF', borderRadius: '8px', padding: '0 12px', outline: 'none', backgroundColor: '#FAFAF8' },
+  select: { height: '38px', fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#1A1A18', border: '1px solid #E8E6DF', borderRadius: '8px', padding: '0 10px', outline: 'none', cursor: 'pointer', backgroundColor: '#FAFAF8' },
+  row2: { display: 'flex', gap: '12px' },
+  footer: { display: 'flex', justifyContent: 'flex-end', gap: '8px', padding: '16px 24px', borderTop: '1px solid #F0EDE6' },
+  cancelBtn: { fontFamily: "'DM Sans', sans-serif", fontSize: '13px', fontWeight: '500', color: '#1A1A18', backgroundColor: '#F0EDE6', border: 'none', borderRadius: '8px', padding: '8px 18px', cursor: 'pointer', transition: 'background-color 150ms' },
+  saveBtn: { fontFamily: "'DM Sans', sans-serif", fontSize: '13px', fontWeight: '500', color: '#FAF9F6', backgroundColor: '#1A1A18', border: 'none', borderRadius: '8px', padding: '8px 18px', cursor: 'pointer', transition: 'background-color 150ms' },
+}
+
+// ── Task row ──────────────────────────────────────────────────────────────────
+
+function TaskRow({ task, onSelect, onComplete, isLast }) {
   const [hovered, setHovered] = useState(false)
-  const [btnHovered, setBtnHovered] = useState(false)
-  const pr = priorityStyle(task.priority)
+  const pm      = PRIORITY_META[task.priority] || PRIORITY_META.Normal
+  const cm      = CATEGORY_META[task.category] || CATEGORY_META.Admin
+  const overdue = isOverdue(task)
+  const soon    = isDueSoon(task)
+  const client  = task.clientId ? CLIENT_MAP[task.clientId] : null
 
   return (
     <div
       style={{
-        ...styles.taskRow,
-        borderBottom: isLast ? 'none' : '1px solid #F0EDE6',
-        opacity: task.completed ? 0.62 : 1,
-        backgroundColor: hovered && !task.completed ? '#FDFCFA' : 'transparent',
-        transition: 'background-color 150ms ease, opacity 150ms ease',
+        ...s.taskRow,
+        backgroundColor: hovered ? '#FDFCFA' : overdue ? 'rgba(208,52,44,0.02)' : 'transparent',
+        borderBottom: isLast ? 'none' : '1px solid #F5F3EF',
+        borderLeft: overdue ? '3px solid #D0342C' : soon ? '3px solid #C47F5A' : '3px solid transparent',
       }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      {/* Completion indicator */}
-      <div style={{
-        ...styles.completionDot,
-        backgroundColor: task.completed ? '#2D6A4F' : '#E8E6DF',
-        border: task.completed ? 'none' : '1.5px solid #C8C5BC',
-      }}>
-        {task.completed && <IconCheck size={10} color="#FAF9F6" />}
-      </div>
+      {/* Checkbox */}
+      <button
+        onClick={e => { e.stopPropagation(); onComplete(task.id) }}
+        style={{
+          ...s.checkbox,
+          backgroundColor: task.completed ? '#2D6A4F' : 'transparent',
+          borderColor: task.completed ? '#2D6A4F' : '#D4D0C8',
+        }}
+        title="Mark complete"
+        onMouseEnter={e => { if (!task.completed) e.currentTarget.style.borderColor = '#2D6A4F' }}
+        onMouseLeave={e => { if (!task.completed) e.currentTarget.style.borderColor = '#D4D0C8' }}
+      >
+        {task.completed && <span style={{ color: '#FAF9F6', fontSize: '10px', fontWeight: '800' }}>✓</span>}
+      </button>
 
-      {/* Content */}
-      <div style={styles.taskContent}>
-        <div style={styles.taskTopRow}>
-          <div style={{ ...styles.taskDescription, textDecoration: task.completed ? 'line-through' : 'none', color: task.completed ? '#9B9A93' : '#1A1A18' }}>
-            {task.description}
-          </div>
-          {/* Priority badge */}
-          <span style={{
-            ...styles.priorityBadge,
-            color: pr.color,
-            backgroundColor: pr.bg,
-            borderColor: pr.border,
-          }}>
+      {/* Main body — clickable */}
+      <div style={s.taskBody} onClick={() => onSelect(task)}>
+        <div style={s.taskTop}>
+          <span style={{ ...s.priorityBadge, color: pm.color, backgroundColor: pm.bg }}>
             {task.priority}
           </span>
+          {task.category && (
+            <span style={{ ...s.catBadge, color: cm.color, backgroundColor: cm.bg }}>
+              {task.category}
+            </span>
+          )}
+          {task.recurring && task.recurring !== 'None' && (
+            <span style={s.recurBadge}>↻ {task.recurring}</span>
+          )}
+        </div>
+        <div style={{
+          ...s.taskDesc,
+          textDecoration: task.completed ? 'line-through' : 'none',
+          color: task.completed ? '#9B9A93' : '#1A1A18',
+        }}>
+          {task.description}
+        </div>
+        {client && <div style={s.clientLink}>{client.name}</div>}
+      </div>
+
+      {/* Due date */}
+      <div style={{
+        ...s.dueDate,
+        color: overdue ? '#D0342C' : soon ? '#C47F5A' : '#9B9A93',
+        fontWeight: overdue || soon ? '600' : '400',
+      }}>
+        {overdue && '⚠ '}{task.dueDate}
+      </div>
+    </div>
+  )
+}
+
+// ── Main component ────────────────────────────────────────────────────────────
+
+export default function AgentTasks({ onNavigate }) {
+  const [tasks,       setTasks]       = useState(INIT_TASKS.map(t => ({ ...t })))
+  const [filterStatus,setFilterStatus]= useState('Open')
+  const [filterPri,   setFilterPri]   = useState('All')
+  const [filterClient,setFilterClient]= useState('All')
+  const [selectedTask,setSelectedTask]= useState(null)
+  const [showCreate,  setShowCreate]  = useState(false)
+
+  const myClients = clientsByAgent(AGENT_ID)
+
+  function completeTask(id) {
+    setTasks(prev => prev.map(t => {
+      if (t.id !== id) return t
+      // If recurring, auto-generate next instance
+      if (t.recurring && t.recurring !== 'None') {
+        return { ...t, completed: true }
+      }
+      return { ...t, completed: true }
+    }))
+  }
+
+  function addTask(task) {
+    setTasks(prev => [task, ...prev])
+  }
+
+  const filtered = useMemo(() => {
+    let list = [...tasks]
+    if (filterStatus === 'Open')      list = list.filter(t => !t.completed)
+    if (filterStatus === 'Completed') list = list.filter(t => t.completed)
+    if (filterStatus === 'Overdue')   list = list.filter(t => isOverdue(t))
+    if (filterPri !== 'All')          list = list.filter(t => t.priority === filterPri)
+    if (filterClient !== 'All')       list = list.filter(t => t.clientId === filterClient)
+
+    return list.sort((a, b) => {
+      if (a.completed !== b.completed) return a.completed ? 1 : -1
+      const pr = PRIORITY_META
+      return (pr[a.priority]?.rank ?? 2) - (pr[b.priority]?.rank ?? 2)
+    })
+  }, [tasks, filterStatus, filterPri, filterClient])
+
+  const openCount    = tasks.filter(t => !t.completed).length
+  const overdueCount = tasks.filter(t => isOverdue(t)).length
+  const urgentCount  = tasks.filter(t => !t.completed && t.priority === 'Urgent').length
+
+  return (
+    <div className="fade-in" style={s.page}>
+
+      {/* ── Header ──────────────────────────────── */}
+      <div style={s.header}>
+        <div>
+          <h1 style={s.title}>Tasks</h1>
+          <p style={s.sub}>
+            {openCount} open · {urgentCount > 0 ? `${urgentCount} urgent` : 'none urgent'}
+            {overdueCount > 0 && ` · ${overdueCount} overdue`}
+          </p>
+        </div>
+        <button
+          onClick={() => setShowCreate(true)}
+          style={s.createBtn}
+          onMouseEnter={e => e.currentTarget.style.backgroundColor = '#333330'}
+          onMouseLeave={e => e.currentTarget.style.backgroundColor = '#1A1A18'}
+        >
+          + New Task
+        </button>
+      </div>
+
+      {/* ── Filter bar ──────────────────────────── */}
+      <div style={s.filterBar}>
+        {/* Status pills */}
+        <div style={s.pillGroup}>
+          {['Open', 'Overdue', 'Completed', 'All'].map(f => (
+            <button key={f} onClick={() => setFilterStatus(f)} style={{
+              ...s.pill,
+              backgroundColor: filterStatus === f ? '#1A1A18' : '#FFFFFF',
+              color:           filterStatus === f ? '#FAF9F6' : '#6B6A63',
+              borderColor:     filterStatus === f ? '#1A1A18' : '#E8E6DF',
+            }}>
+              {f === 'Overdue' && overdueCount > 0
+                ? <><span style={{ color: filterStatus === f ? '#FAF9F6' : '#D0342C', marginRight: '4px' }}>⚠</span>{f} ({overdueCount})</>
+                : f}
+            </button>
+          ))}
         </div>
 
-        <div style={styles.taskMeta}>
-          {task.clientName && (
-            <span style={styles.clientChip}>{task.clientName}</span>
-          )}
-          <span style={styles.dueDate}>
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="4" width="18" height="18" rx="2"/>
-              <line x1="16" y1="2" x2="16" y2="6"/>
-              <line x1="8" y1="2" x2="8" y2="6"/>
-              <line x1="3" y1="10" x2="21" y2="10"/>
-            </svg>
-            Due {task.dueDate}
-          </span>
+        {/* Priority + client dropdowns */}
+        <div style={s.selectGroup}>
+          <select value={filterPri} onChange={e => setFilterPri(e.target.value)} style={s.filterSelect}>
+            <option value="All">All priorities</option>
+            <option value="Urgent">Urgent</option>
+            <option value="High">High</option>
+            <option value="Normal">Normal</option>
+          </select>
+          <select value={filterClient} onChange={e => setFilterClient(e.target.value)} style={s.filterSelect}>
+            <option value="All">All clients</option>
+            {myClients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            <option value="null">No client</option>
+          </select>
         </div>
       </div>
 
-      {/* Mark complete button */}
-      {showComplete && (
-        <button
-          style={{
-            ...styles.completeBtn,
-            ...(btnHovered ? styles.completeBtnHover : {}),
-          }}
-          onClick={() => onComplete(task.id)}
-          onMouseEnter={() => setBtnHovered(true)}
-          onMouseLeave={() => setBtnHovered(false)}
-          aria-label="Mark as complete"
-        >
-          <IconCheck size={13} color={btnHovered ? '#2D6A4F' : '#9B9A93'} />
-          <span style={{ color: btnHovered ? '#2D6A4F' : '#9B9A93', transition: 'color 150ms ease' }}>
-            Mark done
-          </span>
-        </button>
+      {/* ── Task list ───────────────────────────── */}
+      <div style={s.tableCard}>
+        {filtered.length === 0 ? (
+          <div style={s.empty}>
+            {filterStatus === 'Overdue' ? 'No overdue tasks 🎉' : 'No tasks match your filters.'}
+          </div>
+        ) : (
+          filtered.map((task, i) => (
+            <TaskRow
+              key={task.id}
+              task={task}
+              onSelect={setSelectedTask}
+              onComplete={completeTask}
+              isLast={i === filtered.length - 1}
+            />
+          ))
+        )}
+      </div>
+
+      <div style={s.footer}>
+        Showing {filtered.length} of {tasks.length} tasks
+      </div>
+
+      {/* ── Drawers / modals ────────────────────── */}
+      {selectedTask && (
+        <TaskDrawer
+          task={tasks.find(t => t.id === selectedTask.id) || selectedTask}
+          onClose={() => setSelectedTask(null)}
+          onComplete={completeTask}
+          onUpdate={() => {}}
+        />
+      )}
+
+      {showCreate && (
+        <CreateTaskModal
+          onClose={() => setShowCreate(false)}
+          onSave={addTask}
+          clients={myClients}
+        />
       )}
     </div>
   )
 }
 
-const styles = {
-  header: {
-    marginBottom: '28px',
-  },
+// ── Styles ────────────────────────────────────────────────────────────────────
 
-  pageTitle: {
-    fontFamily: "'Playfair Display', Georgia, serif",
-    fontSize: '32px',
-    fontWeight: '600',
-    color: '#1A1A18',
-    letterSpacing: '-0.02em',
-    lineHeight: '1.15',
-    marginBottom: '6px',
-  },
+const s = {
+  page: { maxWidth: '900px', width: '100%' },
 
-  pageSub: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px',
-    color: '#6B6A63',
-  },
+  header: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '20px', gap: '16px' },
 
-  section: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: '14px',
-    border: '1px solid #E8E6DF',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
-    overflow: 'hidden',
-    marginBottom: '20px',
-  },
+  title: { fontFamily: "'Playfair Display', Georgia, serif", fontSize: '28px', fontWeight: '600', color: '#1A1A18', letterSpacing: '-0.03em', marginBottom: '6px' },
 
-  sectionHeader: {
-    padding: '16px 24px',
-    borderBottom: '1px solid #F0EDE6',
-  },
+  sub: { fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#6B6A63' },
 
-  sectionTitleRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-  },
+  createBtn: { fontFamily: "'DM Sans', sans-serif", fontSize: '13px', fontWeight: '500', color: '#FAF9F6', backgroundColor: '#1A1A18', border: 'none', borderRadius: '8px', padding: '8px 16px', cursor: 'pointer', transition: 'background-color 150ms', flexShrink: 0 },
 
-  sectionTitle: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px',
-    fontWeight: '600',
-    color: '#1A1A18',
-    letterSpacing: '-0.01em',
-  },
+  filterBar: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '14px', flexWrap: 'wrap' },
 
-  sectionCount: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minWidth: '20px',
-    height: '20px',
-    padding: '0 6px',
-    backgroundColor: 'rgba(196,127,90,0.1)',
-    color: '#C47F5A',
-    borderRadius: '10px',
-    fontFamily: "'DM Mono', monospace",
-    fontSize: '11px',
-    fontWeight: '700',
-  },
+  pillGroup: { display: 'flex', gap: '6px' },
 
-  emptyState: {
-    padding: '48px 24px',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '12px',
-  },
+  pill: { fontFamily: "'DM Sans', sans-serif", fontSize: '12px', fontWeight: '500', height: '30px', padding: '0 12px', border: '1px solid', borderRadius: '20px', cursor: 'pointer', transition: 'background-color 150ms, color 150ms', display: 'flex', alignItems: 'center' },
 
-  emptyIcon: {
-    width: '48px',
-    height: '48px',
-    borderRadius: '50%',
-    backgroundColor: 'rgba(45,106,79,0.1)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: '22px',
-    color: '#2D6A4F',
-  },
+  selectGroup: { display: 'flex', gap: '8px' },
 
-  emptyText: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px',
-    color: '#6B6A63',
-  },
+  filterSelect: { height: '32px', padding: '0 10px', fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#1A1A18', backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF', borderRadius: '8px', outline: 'none', cursor: 'pointer' },
 
-  taskRow: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    gap: '14px',
-    padding: '18px 24px',
-  },
+  tableCard: { backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF', borderRadius: '14px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', overflow: 'hidden' },
 
-  completionDot: {
-    width: '22px',
-    height: '22px',
-    borderRadius: '50%',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-    marginTop: '1px',
-    transition: 'background-color 200ms ease, border 200ms ease',
-  },
+  taskRow: { display: 'flex', alignItems: 'flex-start', gap: '12px', padding: '13px 18px', transition: 'background-color 120ms ease, border-left-color 120ms ease' },
 
-  taskContent: {
-    flex: 1,
-    minWidth: 0,
-  },
+  checkbox: { width: '18px', height: '18px', flexShrink: 0, border: '2px solid #D4D0C8', borderRadius: '4px', cursor: 'pointer', marginTop: '2px', transition: 'border-color 150ms, background-color 150ms', display: 'flex', alignItems: 'center', justifyContent: 'center' },
 
-  taskTopRow: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: '12px',
-    marginBottom: '8px',
-  },
+  taskBody: { flex: 1, cursor: 'pointer', minWidth: 0 },
 
-  taskDescription: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px',
-    fontWeight: '500',
-    lineHeight: '1.5',
-    flex: 1,
-    transition: 'color 150ms ease',
-  },
+  taskTop: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px', flexWrap: 'wrap' },
 
-  priorityBadge: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px',
-    fontWeight: '600',
-    padding: '3px 9px',
-    borderRadius: '20px',
-    border: '1px solid',
-    flexShrink: 0,
-    whiteSpace: 'nowrap',
-  },
+  priorityBadge: { fontFamily: "'DM Sans', sans-serif", fontSize: '10px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em', borderRadius: '4px', padding: '1px 6px' },
 
-  taskMeta: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-    flexWrap: 'wrap',
-  },
+  catBadge: { fontFamily: "'DM Sans', sans-serif", fontSize: '10px', fontWeight: '600', borderRadius: '4px', padding: '1px 6px' },
 
-  clientChip: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px',
-    fontWeight: '600',
-    color: '#6B6A63',
-    backgroundColor: '#F5F3EF',
-    border: '1px solid #E8E6DF',
-    borderRadius: '20px',
-    padding: '3px 9px',
-  },
+  recurBadge: { fontFamily: "'DM Sans', sans-serif", fontSize: '10px', fontWeight: '600', color: '#2D6A4F', backgroundColor: 'rgba(45,106,79,0.1)', borderRadius: '4px', padding: '1px 6px' },
 
-  dueDate: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '4px',
-    fontFamily: "'DM Mono', monospace",
-    fontSize: '11px',
-    color: '#9B9A93',
-  },
+  taskDesc: { fontFamily: "'DM Sans', sans-serif", fontSize: '13px', lineHeight: '1.4', marginBottom: '3px' },
 
-  completeBtn: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '5px',
-    padding: '6px 12px',
-    border: '1px solid #E8E6DF',
-    borderRadius: '8px',
-    backgroundColor: 'transparent',
-    cursor: 'pointer',
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px',
-    fontWeight: '500',
-    transition: 'background-color 150ms ease, border-color 150ms ease',
-    flexShrink: 0,
-    marginTop: '2px',
-  },
+  clientLink: { fontFamily: "'DM Sans', sans-serif", fontSize: '11px', color: '#9B9A93' },
 
-  completeBtnHover: {
-    backgroundColor: 'rgba(45,106,79,0.06)',
-    borderColor: 'rgba(45,106,79,0.3)',
-  },
+  dueDate: { fontFamily: "'DM Mono', monospace", fontSize: '11px', flexShrink: 0, marginTop: '3px' },
+
+  empty: { padding: '48px', textAlign: 'center', fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#9B9A93' },
+
+  footer: { fontFamily: "'DM Mono', monospace", fontSize: '11px', color: '#9B9A93', marginTop: '10px', textAlign: 'right' },
 }

@@ -1,37 +1,43 @@
 /**
  * Login.jsx — Authentication screen for Visionary Financial
- * Client credentials: client@visionaryfinancial.com / client123
- * Agent credentials:  agent@visionaryfinancial.com  / agent123
- * Owner credentials:  owner@visionaryfinancial.com  / owner123
+ * Client:     visionaryclient@gmail.com    / password123
+ * Agent:      visionary.agent1@gmail.com   / agent123
+ * Lead Agent: trainer@visionaryfinancial.com / trainer123
+ * Admin:      admin@visionaryfinancial.com  / admin123
  */
 
 import { useState } from 'react'
 
+const CLIENT_LOGIN_EMAIL     = 'visionaryclient@gmail.com'
+const AGENT_LOGIN_EMAIL      = 'visionary.agent1@gmail.com'
+const LEAD_AGENT_LOGIN_EMAIL = 'trainer@visionaryfinancial.com'
+const ADMIN_LOGIN_EMAIL      = 'admin@visionaryfinancial.com'
+
 const PORTAL_LABELS = {
   client: 'Client Portal',
   agent:  'Agent Portal',
-  owner:  'Owner Portal',
+  admin:  'Admin Portal',
 }
 
 const PLACEHOLDERS = {
-  client: 'client@visionaryfinancial.com',
-  agent:  'agent@visionaryfinancial.com',
-  owner:  'owner@visionaryfinancial.com',
+  client: CLIENT_LOGIN_EMAIL,
+  agent:  AGENT_LOGIN_EMAIL,
+  admin:  ADMIN_LOGIN_EMAIL,
 }
 
 const HEADINGS = {
   client: 'Welcome back',
   agent:  'Agent sign in',
-  owner:  'Owner sign in',
+  admin:  'Admin sign in',
 }
 
 const SUBHEADINGS = {
   client: 'Sign in to access your policies and documents.',
   agent:  'Sign in to your agent dashboard and manage your book of business.',
-  owner:  'Sign in to the owner command center and manage your firm.',
+  admin:  'Sign in to manage operations, onboarding, and training across the firm.',
 }
 
-export default function Login({ onLogin, onAgentLogin, onOwnerLogin }) {
+export default function Login({ onLogin, onAgentLogin, onAdminLogin }) {
   const [mode, setMode] = useState('client')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -54,25 +60,29 @@ export default function Login({ onLogin, onAgentLogin, onOwnerLogin }) {
 
     await new Promise(resolve => setTimeout(resolve, 600))
 
+    const normalizedEmail = email.trim().toLowerCase()
+
     if (mode === 'client') {
-      if (email === 'client@visionaryfinancial.com' && password === 'client123') {
+      if (normalizedEmail === CLIENT_LOGIN_EMAIL && password === 'password123') {
         onLogin()
       } else {
         setError('Invalid email or password. Please try again.')
         setLoading(false)
       }
     } else if (mode === 'agent') {
-      if (email === 'agent@visionaryfinancial.com' && password === 'agent123') {
-        onAgentLogin()
+      if (normalizedEmail === AGENT_LOGIN_EMAIL && password === 'agent123') {
+        onAgentLogin('agent')
+      } else if (normalizedEmail === LEAD_AGENT_LOGIN_EMAIL && password === 'trainer123') {
+        onAgentLogin('lead_agent')
       } else {
         setError('Invalid agent credentials. Please try again.')
         setLoading(false)
       }
-    } else {
-      if (email === 'owner@visionaryfinancial.com' && password === 'owner123') {
-        onOwnerLogin()
+    } else if (mode === 'admin') {
+      if (normalizedEmail === ADMIN_LOGIN_EMAIL && password === 'admin123') {
+        onAdminLogin()
       } else {
-        setError('Invalid owner credentials. Please try again.')
+        setError('Invalid admin credentials. Please try again.')
         setLoading(false)
       }
     }
@@ -109,10 +119,10 @@ export default function Login({ onLogin, onAgentLogin, onOwnerLogin }) {
           </button>
           <button
             type="button"
-            onClick={() => handleModeSwitch('owner')}
-            style={{ ...styles.toggleBtn, ...(mode === 'owner' ? styles.toggleBtnActive : {}) }}
+            onClick={() => handleModeSwitch('admin')}
+            style={{ ...styles.toggleBtn, ...(mode === 'admin' ? styles.toggleBtnActive : {}) }}
           >
-            Owner
+            Admin
           </button>
         </div>
 
@@ -181,6 +191,15 @@ export default function Login({ onLogin, onAgentLogin, onOwnerLogin }) {
           >
             {loading ? 'Signing in…' : 'Sign In'}
           </button>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginTop: '14px' }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9B9A93" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <span style={{ fontFamily: "'DM Sans',sans-serif", fontSize: '12px', color: '#9B9A93' }}>
+              256-bit encrypted · SOC 2 compliant infrastructure
+            </span>
+          </div>
         </form>
 
         <div style={styles.footer}>
@@ -274,7 +293,7 @@ const styles = {
     borderRadius: '7px',
     backgroundColor: 'transparent',
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px',
+    fontSize: '12px',
     fontWeight: '500',
     color: '#6B6A63',
     cursor: 'pointer',

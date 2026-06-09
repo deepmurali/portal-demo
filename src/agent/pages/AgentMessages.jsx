@@ -1,480 +1,667 @@
-import { useState } from 'react'
-import { IconSend } from '../../components/icons'
-import { MESSAGES } from '../../data/agents'
+/**
+ * AgentMessages.jsx — Internal messaging for Marcus Webb (a-001)
+ *
+ * Two-panel layout: thread list (left) + conversation view (right)
+ *   • Thread list: search, unread dot, active highlight, sender info
+ *   • Conversation: chat bubbles, reply input (Enter to send)
+ *   • Compose modal: To (dropdown), Subject, body — adds new thread to local state
+ *
+ * Uses new mockData field names: senderName, senderInitials, senderAvatarColor
+ */
 
-export default function AgentMessages() {
-  const [threads, setThreads] = useState(MESSAGES)
-  const [activeId, setActiveId] = useState(MESSAGES[0].id)
-  const [reply, setReply] = useState('')
+import { useState, useRef, useEffect } from 'react'
+import { IconSend, IconX } from '../../components/icons'
+import { messagesByRecipient, AGENTS, TRAINER } from '../../data/mockData'
 
-  const activeThread = threads.find(t => t.id === activeId)
+const MY_ID    = 'a-001'
+const MY_NAME  = 'Marcus Webb'
+const MY_INIT  = 'MW'
+const MY_COLOR = '#2D6A4F'
 
-  const selectThread = (id) => {
-    setActiveId(id)
-    setThreads(prev => prev.map(t => t.id === id ? { ...t, unread: false } : t))
+// Seed threads from mockData
+const SEED = messagesByRecipient(MY_ID)
+
+// Recipients available when composing
+const COMPOSE_CONTACTS = [
+  { id: 'u-trainer', name: TRAINER.name,  initials: TRAINER.initials,  color: TRAINER.avatarColor,  role: 'Lead Agent' },
+  ...AGENTS.filter(a => a.id !== MY_ID).map(a => ({
+    id: a.id, name: a.name, initials: a.initials, color: a.avatarColor, role: a.role,
+  })),
+]
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Derive display-friendly preview from thread array
+// ─────────────────────────────────────────────────────────────────────────────
+
+function previewText(thread) {
+  const last = thread[thread.length - 1]
+  if (!last) return ''
+  const t = last.content || ''
+  return t.length > 90 ? t.slice(0, 90) + '…' : t
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ThreadItem — left-panel row
+// ─────────────────────────────────────────────────────────────────────────────
+
+function ThreadItem({ msg, isActive, onClick }) {
+  const preview = previewText(msg.thread)
+  return (
+    <div
+      style={{
+        ...s.threadItem,
+        backgroundColor: isActive ? '#F5F3EF' : 'transparent',
+        borderLeft: `3px solid ${isActive ? '#C47F5A' : 'transparent'}`,
+      }}
+      onClick={onClick}
+      onMouseEnter={e => { if (!isActive) e.currentTarget.style.backgroundColor = '#FDFCFA' }}
+      onMouseLeave={e => { if (!isActive) e.currentTarget.style.backgroundColor = 'transparent' }}
+    >
+      {/* Avatar + unread dot */}
+      <div style={{ position: 'relative', flexShrink: 0 }}>
+        <div style={{ ...s.itemAvatar, backgroundColor: msg.senderAvatarColor }}>
+          {msg.senderInitials}
+        </div>
+        {msg.unread && <div style={s.unreadDot} />}
+      </div>
+
+      {/* Content */}
+      <div style={s.itemBody}>
+        <div style={s.itemTopRow}>
+          <span style={{
+            ...s.itemSender,
+            fontWeight: msg.unread ? '700' : '500',
+            color: isActive ? '#C47F5A' : '#1A1A18',
+          }}>
+            {msg.senderName}
+          </span>
+          <span style={s.itemDate}>{msg.date}</span>
+        </div>
+        <div style={{ ...s.itemSubject, fontWeight: msg.unread ? '600' : '400' }}>
+          {msg.subject}
+        </div>
+        <div style={s.itemPreview}>{preview}</div>
+      </div>
+    </div>
+  )
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ComposeModal
+// ─────────────────────────────────────────────────────────────────────────────
+
+function ComposeModal({ onClose, onSend }) {
+  const [toId,    setToId]    = useState(COMPOSE_CONTACTS[0].id)
+  const [subject, setSubject] = useState('')
+  const [body,    setBody]    = useState('')
+
+  function handleSend() {
+    if (!subject.trim() || !body.trim()) return
+    const contact = COMPOSE_CONTACTS.find(c => c.id === toId)
+    onSend({
+      id: `m-new-${Date.now()}`,
+      senderId:         MY_ID,
+      senderName:       MY_NAME,
+      senderInitials:   MY_INIT,
+      senderAvatarColor: MY_COLOR,
+      recipientId:      toId,
+      subject:          subject.trim(),
+      linkedClientId:   null,
+      unread: false,
+      date:   'Just now',
+      thread: [
+        {
+          from: MY_NAME, initials: MY_INIT,
+          avatarColor: MY_COLOR, content: body.trim(),
+          timestamp: 'Just now', mine: true,
+        },
+      ],
+      // Display hint: who I sent it to
+      _sentTo: contact,
+    })
+    onClose()
   }
 
-  const sendReply = () => {
+  return (
+    <>
+      <div style={s.backdrop} onClick={onClose} />
+      <div style={s.modal}>
+        {/* Header */}
+        <div style={s.modalHeader}>
+          <span style={s.modalTitle}>New Message</span>
+          <button style={s.closeBtn} onClick={onClose}>
+            <IconX size={14} color="#6B6A63" />
+          </button>
+        </div>
+
+        {/* To */}
+        <div style={s.modalField}>
+          <label style={s.modalLabel}>To</label>
+          <select value={toId} onChange={e => setToId(e.target.value)} style={s.select}>
+            {COMPOSE_CONTACTS.map(c => (
+              <option key={c.id} value={c.id}>{c.name} — {c.role}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Subject */}
+        <div style={s.modalField}>
+          <label style={s.modalLabel}>Subject</label>
+          <input
+            value={subject}
+            onChange={e => setSubject(e.target.value)}
+            placeholder="Message subject…"
+            style={s.input}
+          />
+        </div>
+
+        {/* Body */}
+        <div style={{ ...s.modalField, flex: 1 }}>
+          <label style={s.modalLabel}>Message</label>
+          <textarea
+            value={body}
+            onChange={e => setBody(e.target.value)}
+            placeholder="Write your message…"
+            style={{ ...s.input, resize: 'none', height: '120px', paddingTop: '10px' }}
+          />
+        </div>
+
+        {/* Actions */}
+        <div style={s.modalFooter}>
+          <button style={s.cancelBtn} onClick={onClose}>Cancel</button>
+          <button
+            style={{ ...s.sendModalBtn, opacity: subject.trim() && body.trim() ? 1 : 0.45 }}
+            disabled={!subject.trim() || !body.trim()}
+            onClick={handleSend}
+            onMouseEnter={e => { if (subject.trim() && body.trim()) e.currentTarget.style.backgroundColor = '#b8734e' }}
+            onMouseLeave={e => { if (subject.trim() && body.trim()) e.currentTarget.style.backgroundColor = '#C47F5A' }}
+          >
+            <IconSend size={13} color="#FAF9F6" /> Send
+          </button>
+        </div>
+      </div>
+    </>
+  )
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Main component
+// ─────────────────────────────────────────────────────────────────────────────
+
+export default function AgentMessages() {
+  const [threads,  setThreads]  = useState(SEED)
+  const [activeId, setActiveId] = useState(SEED[0]?.id ?? null)
+  const [reply,    setReply]    = useState('')
+  const [search,   setSearch]   = useState('')
+  const [composing, setComposing] = useState(false)
+  const msgEndRef = useRef(null)
+
+  const active = threads.find(t => t.id === activeId)
+
+  // Scroll to bottom when active thread changes or new reply added
+  useEffect(() => {
+    msgEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [activeId, active?.thread?.length])
+
+  function selectThread(id) {
+    setActiveId(id)
+    setThreads(prev => prev.map(t => t.id === id ? { ...t, unread: false } : t))
+    setReply('')
+  }
+
+  function sendReply() {
     const content = reply.trim()
-    if (!content) return
+    if (!content || !activeId) return
     setThreads(prev => prev.map(t => {
       if (t.id !== activeId) return t
       return {
         ...t,
-        thread: [
-          ...t.thread,
-          { from: 'Marcus Webb', initials: 'MW', avatarColor: '#C47F5A', content, timestamp: 'Just now', mine: true },
-        ],
-        preview: content,
+        date: 'Just now',
+        thread: [...t.thread, {
+          from: MY_NAME, initials: MY_INIT,
+          avatarColor: MY_COLOR, content,
+          timestamp: 'Just now', mine: true,
+        }],
       }
     }))
     setReply('')
   }
 
-  const onKeyDown = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      sendReply()
-    }
+  function onKeyDown(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendReply() }
   }
 
-  const totalUnread = threads.filter(t => t.unread).length
+  function handleCompose(newMsg) {
+    setThreads(prev => [newMsg, ...prev])
+    setActiveId(newMsg.id)
+  }
+
+  const filtered = threads.filter(t => {
+    if (!search.trim()) return true
+    const q = search.toLowerCase()
+    return (
+      t.senderName.toLowerCase().includes(q) ||
+      t.subject.toLowerCase().includes(q)
+    )
+  })
+
+  const unreadCount = threads.filter(t => t.unread).length
 
   return (
-    <div className="fade-in">
+    <div style={s.page}>
 
-      <div style={styles.header}>
-        <h1 style={styles.pageTitle}>Messages</h1>
-        <p style={styles.pageSub}>
-          {totalUnread > 0 ? `${totalUnread} unread` : 'All caught up'}
-        </p>
+      {/* ── Header ── */}
+      <div style={s.pageHeader}>
+        <div>
+          <h1 style={s.pageTitle}>Messages</h1>
+          <p style={s.pageSub}>
+            {unreadCount > 0 ? `${unreadCount} unread message${unreadCount > 1 ? 's' : ''}` : 'All caught up'}
+          </p>
+        </div>
+        <button
+          style={s.composeBtn}
+          onClick={() => setComposing(true)}
+          onMouseEnter={e => e.currentTarget.style.backgroundColor = '#b8734e'}
+          onMouseLeave={e => e.currentTarget.style.backgroundColor = '#C47F5A'}
+        >
+          + New Message
+        </button>
       </div>
 
-      <div style={styles.layout}>
+      {/* ── Two-panel layout ── */}
+      <div style={s.layout}>
 
-        {/* ── Thread list ── */}
-        <div style={styles.threadList}>
-          {threads.map(thread => (
-            <ThreadItem
-              key={thread.id}
-              thread={thread}
-              isActive={thread.id === activeId}
-              onClick={() => selectThread(thread.id)}
+        {/* ── LEFT: thread list ── */}
+        <div style={s.threadList}>
+          {/* Search */}
+          <div style={s.searchWrap}>
+            <input
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              placeholder="Search messages…"
+              style={s.searchInput}
             />
-          ))}
+          </div>
+
+          {filtered.length === 0 ? (
+            <div style={s.emptyList}>No messages found</div>
+          ) : (
+            filtered.map(msg => (
+              <ThreadItem
+                key={msg.id}
+                msg={msg}
+                isActive={msg.id === activeId}
+                onClick={() => selectThread(msg.id)}
+              />
+            ))
+          )}
         </div>
 
-        {/* ── Active thread ── */}
-        <div style={styles.threadPanel}>
-          {activeThread && (
+        {/* ── RIGHT: conversation panel ── */}
+        <div style={s.panel}>
+          {active ? (
             <>
-              {/* Thread header */}
-              <div style={styles.threadHeader}>
-                <div style={{ ...styles.threadAvatar, backgroundColor: activeThread.avatarColor }}>
-                  {activeThread.initials}
+              {/* Panel header */}
+              <div style={s.panelHeader}>
+                <div style={{ ...s.panelAvatar, backgroundColor: active.senderAvatarColor }}>
+                  {active.senderInitials}
                 </div>
-                <div>
-                  <div style={styles.threadSenderName}>{activeThread.sender}</div>
-                  <div style={styles.threadSubject}>{activeThread.subject}</div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={s.panelName}>{active.senderName}</div>
+                  <div style={s.panelSubject}>{active.subject}</div>
                 </div>
+                {active.linkedClientId && (
+                  <span style={s.clientTag}>Client linked</span>
+                )}
+                {active._sentTo && (
+                  <span style={s.sentTag}>→ {active._sentTo.name}</span>
+                )}
               </div>
 
               {/* Messages */}
-              <div style={styles.messageList}>
-                {activeThread.thread.map((msg, i) => (
-                  <div key={i} className="bubble-in" style={{
-                    ...styles.msgRow,
+              <div style={s.msgList}>
+                {active.thread.map((msg, i) => (
+                  <div key={i} style={{
+                    ...s.msgRow,
                     flexDirection: msg.mine ? 'row-reverse' : 'row',
                   }}>
                     {!msg.mine && (
-                      <div style={{ ...styles.msgAvatar, backgroundColor: msg.avatarColor }}>
+                      <div style={{ ...s.msgAvatar, backgroundColor: msg.avatarColor }}>
                         {msg.initials}
                       </div>
                     )}
-                    <div style={styles.msgGroup}>
-                      <div style={{
-                        ...styles.bubble,
-                        ...(msg.mine ? styles.myBubble : styles.theirBubble),
-                      }}>
+                    <div style={s.msgGroup}>
+                      <div style={{ ...s.bubble, ...(msg.mine ? s.myBubble : s.theirBubble) }}>
                         {msg.content}
                       </div>
-                      <div style={{
-                        ...styles.timestamp,
-                        textAlign: msg.mine ? 'right' : 'left',
-                      }}>
+                      <div style={{ ...s.ts, textAlign: msg.mine ? 'right' : 'left' }}>
                         {msg.timestamp}
                       </div>
                     </div>
                   </div>
                 ))}
+                <div ref={msgEndRef} />
               </div>
 
-              {/* Reply input */}
-              <div style={styles.replyRow}>
-                <div style={{ ...styles.replyAvatar }}>MW</div>
-                <div style={styles.replyInputWrap}>
+              {/* Reply bar */}
+              <div style={s.replyBar}>
+                <div style={s.replyAvatar}>{MY_INIT}</div>
+                <div style={s.replyWrap}>
                   <textarea
-                    style={styles.replyInput}
+                    style={s.replyInput}
                     value={reply}
                     onChange={e => setReply(e.target.value)}
                     onKeyDown={onKeyDown}
-                    placeholder="Reply…"
+                    placeholder="Reply… (Enter to send)"
                     rows={1}
                   />
                   <button
-                    className="btn-pressable"
-                    style={{
-                      ...styles.sendBtn,
-                      opacity: reply.trim() ? 1 : 0.35,
-                      cursor: reply.trim() ? 'pointer' : 'default',
-                    }}
+                    style={{ ...s.sendBtn, opacity: reply.trim() ? 1 : 0.3 }}
                     onClick={sendReply}
                     disabled={!reply.trim()}
-                    aria-label="Send reply"
                   >
                     <IconSend size={14} color="#FAF9F6" />
                   </button>
                 </div>
               </div>
             </>
+          ) : (
+            <div style={s.emptyPanel}>
+              <div style={s.emptyIcon}>✉</div>
+              <div style={s.emptyTitle}>Select a conversation</div>
+              <div style={s.emptySub}>Choose a message from the list to read and reply.</div>
+            </div>
           )}
         </div>
-
       </div>
+
+      {composing && (
+        <ComposeModal onClose={() => setComposing(false)} onSend={handleCompose} />
+      )}
     </div>
   )
 }
 
-function ThreadItem({ thread, isActive, onClick }) {
-  const [hovered, setHovered] = useState(false)
+// ─────────────────────────────────────────────────────────────────────────────
+// Styles
+// ─────────────────────────────────────────────────────────────────────────────
 
-  return (
-    <div
-      style={{
-        ...styles.threadItem,
-        backgroundColor: isActive ? '#F5F3EF' : hovered ? '#FDFCFA' : 'transparent',
-        borderLeft: isActive ? '3px solid #C47F5A' : '3px solid transparent',
-        transition: 'background-color 150ms ease',
-      }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onClick={onClick}
-    >
-      <div style={{ position: 'relative', flexShrink: 0 }}>
-        <div style={{ ...styles.threadItemAvatar, backgroundColor: thread.avatarColor }}>
-          {thread.initials}
-        </div>
-        {thread.unread && <div style={styles.unreadDot} />}
-      </div>
+const s = {
+  page: { maxWidth: '1060px' },
 
-      <div style={styles.threadItemBody}>
-        <div style={styles.threadItemTopRow}>
-          <span style={{ ...styles.threadItemSender, fontWeight: thread.unread ? '700' : '500', color: isActive ? '#C47F5A' : '#1A1A18' }}>
-            {thread.sender}
-          </span>
-          <span style={styles.threadItemDate}>{thread.date}</span>
-        </div>
-        <div style={{ ...styles.threadItemSubject, fontWeight: thread.unread ? '600' : '400' }}>
-          {thread.subject}
-        </div>
-        <div style={styles.threadItemPreview}>{thread.preview}</div>
-      </div>
-    </div>
-  )
-}
-
-const styles = {
-  header: {
+  pageHeader: {
+    display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between',
     marginBottom: '24px',
   },
-
   pageTitle: {
     fontFamily: "'Playfair Display', Georgia, serif",
-    fontSize: '32px',
-    fontWeight: '600',
-    color: '#1A1A18',
-    letterSpacing: '-0.02em',
-    lineHeight: '1.15',
-    marginBottom: '6px',
+    fontSize: '26px', fontWeight: '600', color: '#1A1A18',
+    letterSpacing: '-0.02em', marginBottom: '6px',
   },
-
   pageSub: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px',
-    color: '#6B6A63',
+    fontSize: '14px', color: '#6B6A63',
+  },
+  composeBtn: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px', fontWeight: '600',
+    color: '#FAF9F6', backgroundColor: '#C47F5A',
+    border: 'none', borderRadius: '9px', padding: '9px 16px',
+    cursor: 'pointer', transition: 'background-color 150ms ease',
+    whiteSpace: 'nowrap',
   },
 
   layout: {
-    display: 'grid',
-    gridTemplateColumns: '300px 1fr',
-    gap: '0',
-    height: 'calc(100vh - 260px)',
-    minHeight: '480px',
-    backgroundColor: '#FFFFFF',
-    borderRadius: '14px',
+    display: 'grid', gridTemplateColumns: '290px 1fr',
+    height: 'calc(100vh - 220px)', minHeight: '520px',
+    backgroundColor: '#FFFFFF', borderRadius: '14px',
     border: '1px solid #E8E6DF',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
+    boxShadow: '0 1px 4px rgba(0,0,0,0.05)',
     overflow: 'hidden',
   },
 
+  // Left panel
   threadList: {
     borderRight: '1px solid #F0EDE6',
-    overflowY: 'auto',
+    overflowY: 'auto', display: 'flex', flexDirection: 'column',
   },
-
+  searchWrap: {
+    padding: '12px 14px', borderBottom: '1px solid #F0EDE6',
+    position: 'sticky', top: 0, backgroundColor: '#FFFFFF', zIndex: 1,
+  },
+  searchInput: {
+    width: '100%', boxSizing: 'border-box',
+    fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#1A1A18',
+    backgroundColor: '#F5F3EF', border: '1px solid #E8E6DF',
+    borderRadius: '8px', padding: '7px 10px', outline: 'none',
+  },
   threadItem: {
-    display: 'flex',
-    gap: '12px',
-    padding: '16px 18px',
+    display: 'flex', gap: '11px', padding: '14px 16px',
     borderBottom: '1px solid #F5F4F0',
-    cursor: 'pointer',
-    alignItems: 'flex-start',
+    cursor: 'pointer', alignItems: 'flex-start',
+    transition: 'background-color 100ms ease',
   },
-
-  threadItemAvatar: {
-    width: '38px',
-    height: '38px',
-    borderRadius: '50%',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
+  itemAvatar: {
+    width: '38px', height: '38px', borderRadius: '50%',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px',
-    fontWeight: '600',
-    color: '#FAF9F6',
-    letterSpacing: '0.02em',
+    fontSize: '12px', fontWeight: '600', color: '#FAF9F6',
   },
-
   unreadDot: {
-    position: 'absolute',
-    top: '-1px',
-    right: '-1px',
-    width: '10px',
-    height: '10px',
-    backgroundColor: '#D0342C',
-    borderRadius: '50%',
+    position: 'absolute', top: '-1px', right: '-1px',
+    width: '10px', height: '10px',
+    backgroundColor: '#D0342C', borderRadius: '50%',
     border: '2px solid #FFFFFF',
   },
-
-  threadItemBody: {
-    flex: 1,
-    minWidth: 0,
+  itemBody: { flex: 1, minWidth: 0 },
+  itemTopRow: {
+    display: 'flex', justifyContent: 'space-between',
+    alignItems: 'center', marginBottom: '2px',
   },
-
-  threadItemTopRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '2px',
-  },
-
-  threadItemSender: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px',
+  itemSender: {
+    fontFamily: "'DM Sans', sans-serif", fontSize: '13px',
     transition: 'color 150ms ease',
   },
-
-  threadItemDate: {
-    fontFamily: "'DM Mono', monospace",
-    fontSize: '10px',
-    color: '#9B9A93',
-    flexShrink: 0,
-    marginLeft: '8px',
+  itemDate: {
+    fontFamily: "'DM Mono', monospace", fontSize: '10px',
+    color: '#9B9A93', flexShrink: 0, marginLeft: '6px',
+  },
+  itemSubject: {
+    fontFamily: "'DM Sans', sans-serif", fontSize: '12px',
+    color: '#1A1A18', marginBottom: '3px', lineHeight: '1.3',
+  },
+  itemPreview: {
+    fontFamily: "'DM Sans', sans-serif", fontSize: '11px',
+    color: '#9B9A93', lineHeight: '1.4',
+    display: '-webkit-box', WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical', overflow: 'hidden',
+  },
+  emptyList: {
+    padding: '24px', textAlign: 'center',
+    fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#9B9A93',
   },
 
-  threadItemSubject: {
+  // Right panel
+  panel: {
+    display: 'flex', flexDirection: 'column', overflow: 'hidden',
+  },
+  panelHeader: {
+    display: 'flex', alignItems: 'center', gap: '12px',
+    padding: '16px 22px', borderBottom: '1px solid #F0EDE6', flexShrink: 0,
+  },
+  panelAvatar: {
+    width: '40px', height: '40px', borderRadius: '50%',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px',
-    color: '#1A1A18',
-    marginBottom: '3px',
-    lineHeight: '1.3',
+    fontSize: '13px', fontWeight: '600', color: '#FAF9F6', flexShrink: 0,
   },
-
-  threadItemPreview: {
+  panelName: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px',
-    color: '#9B9A93',
-    lineHeight: '1.4',
-    display: '-webkit-box',
-    WebkitLineClamp: 2,
-    WebkitBoxOrient: 'vertical',
-    overflow: 'hidden',
+    fontSize: '15px', fontWeight: '600', color: '#1A1A18', marginBottom: '2px',
   },
-
-  threadPanel: {
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'hidden',
-  },
-
-  threadHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-    padding: '18px 24px',
-    borderBottom: '1px solid #F0EDE6',
-    flexShrink: 0,
-  },
-
-  threadAvatar: {
-    width: '40px',
-    height: '40px',
-    borderRadius: '50%',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
+  panelSubject: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px',
-    fontWeight: '600',
-    color: '#FAF9F6',
-    flexShrink: 0,
-    letterSpacing: '0.02em',
+    fontSize: '13px', color: '#6B6A63',
   },
-
-  threadSenderName: {
+  clientTag: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '15px',
-    fontWeight: '600',
-    color: '#1A1A18',
-    marginBottom: '2px',
+    fontSize: '11px', fontWeight: '500', color: '#2D6A4F',
+    backgroundColor: 'rgba(45,106,79,0.1)', borderRadius: '20px',
+    padding: '3px 9px', flexShrink: 0,
   },
-
-  threadSubject: {
+  sentTag: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px',
-    color: '#6B6A63',
+    fontSize: '11px', color: '#9B9A93',
+    backgroundColor: '#F5F3EF', borderRadius: '20px',
+    padding: '3px 9px', flexShrink: 0,
   },
-
-  messageList: {
-    flex: 1,
-    overflowY: 'auto',
-    padding: '24px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '16px',
+  msgList: {
+    flex: 1, overflowY: 'auto',
+    padding: '24px 22px', display: 'flex',
+    flexDirection: 'column', gap: '14px',
   },
-
   msgRow: {
-    display: 'flex',
-    alignItems: 'flex-end',
-    gap: '10px',
+    display: 'flex', alignItems: 'flex-end', gap: '10px',
   },
-
   msgAvatar: {
-    width: '30px',
-    height: '30px',
-    borderRadius: '50%',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: '28px', height: '28px', borderRadius: '50%',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '10px',
-    fontWeight: '600',
-    color: '#FAF9F6',
-    flexShrink: 0,
-    letterSpacing: '0.02em',
+    fontSize: '10px', fontWeight: '600', color: '#FAF9F6', flexShrink: 0,
   },
-
   msgGroup: {
-    maxWidth: '70%',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px',
+    maxWidth: '72%', display: 'flex', flexDirection: 'column', gap: '4px',
   },
-
   bubble: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px',
-    lineHeight: '1.6',
-    padding: '11px 15px',
-    borderRadius: '14px',
+    fontSize: '14px', lineHeight: '1.6',
+    padding: '10px 14px', borderRadius: '14px',
   },
-
   myBubble: {
-    backgroundColor: '#1A1A18',
-    color: '#FAF9F6',
+    backgroundColor: '#1A1A18', color: '#FAF9F6',
     borderBottomRightRadius: '4px',
   },
-
   theirBubble: {
-    backgroundColor: '#F5F3EF',
-    color: '#1A1A18',
-    border: '1px solid #E8E6DF',
-    borderBottomLeftRadius: '4px',
+    backgroundColor: '#F5F3EF', color: '#1A1A18',
+    border: '1px solid #E8E6DF', borderBottomLeftRadius: '4px',
   },
-
-  timestamp: {
-    fontFamily: "'DM Mono', monospace",
-    fontSize: '10px',
-    color: '#9B9A93',
-    padding: '0 4px',
+  ts: {
+    fontFamily: "'DM Mono', monospace", fontSize: '10px',
+    color: '#9B9A93', padding: '0 3px',
   },
-
-  replyRow: {
-    display: 'flex',
-    alignItems: 'flex-end',
-    gap: '10px',
-    padding: '14px 20px',
-    borderTop: '1px solid #F0EDE6',
-    backgroundColor: '#FDFCFA',
-    flexShrink: 0,
+  replyBar: {
+    display: 'flex', alignItems: 'flex-end', gap: '10px',
+    padding: '12px 18px', borderTop: '1px solid #F0EDE6',
+    backgroundColor: '#FDFCFA', flexShrink: 0,
   },
-
   replyAvatar: {
-    width: '30px',
-    height: '30px',
-    borderRadius: '50%',
-    backgroundColor: '#C47F5A',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: '28px', height: '28px', borderRadius: '50%',
+    backgroundColor: MY_COLOR,
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '10px',
-    fontWeight: '700',
-    color: '#FAF9F6',
-    flexShrink: 0,
-    letterSpacing: '0.02em',
-    marginBottom: '2px',
+    fontSize: '10px', fontWeight: '700', color: '#FAF9F6', flexShrink: 0,
   },
-
-  replyInputWrap: {
-    flex: 1,
-    display: 'flex',
-    alignItems: 'flex-end',
-    gap: '8px',
-    backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
-    borderRadius: '12px',
-    padding: '8px 8px 8px 14px',
-    transition: 'border-color 150ms ease',
+  replyWrap: {
+    flex: 1, display: 'flex', alignItems: 'flex-end', gap: '8px',
+    backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF',
+    borderRadius: '12px', padding: '8px 8px 8px 13px',
   },
-
   replyInput: {
-    flex: 1,
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px',
-    color: '#1A1A18',
-    backgroundColor: 'transparent',
-    border: 'none',
-    outline: 'none',
-    resize: 'none',
-    lineHeight: '1.5',
-    minHeight: '22px',
-    maxHeight: '100px',
-    overflowY: 'auto',
+    flex: 1, fontFamily: "'DM Sans', sans-serif",
+    fontSize: '14px', color: '#1A1A18',
+    backgroundColor: 'transparent', border: 'none', outline: 'none',
+    resize: 'none', lineHeight: '1.5',
+    minHeight: '22px', maxHeight: '100px', overflowY: 'auto',
+  },
+  sendBtn: {
+    width: '34px', height: '34px', borderRadius: '9px',
+    border: 'none', backgroundColor: '#C47F5A',
+    cursor: 'pointer', display: 'flex',
+    alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+    transition: 'opacity 150ms ease',
   },
 
-  sendBtn: {
-    width: '34px',
-    height: '34px',
-    borderRadius: '9px',
-    border: 'none',
-    backgroundColor: '#C47F5A',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-    transition: 'opacity 150ms ease, transform 100ms ease-out',
+  // Empty state
+  emptyPanel: {
+    flex: 1, display: 'flex', flexDirection: 'column',
+    alignItems: 'center', justifyContent: 'center', gap: '10px',
+  },
+  emptyIcon: { fontSize: '32px', opacity: 0.2 },
+  emptyTitle: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '15px', fontWeight: '500', color: '#6B6A63',
+  },
+  emptySub: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px', color: '#9B9A93',
+  },
+
+  // Compose modal
+  backdrop: {
+    position: 'fixed', inset: 0, zIndex: 299,
+    backgroundColor: 'rgba(26,26,24,0.4)',
+    backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)',
+  },
+  modal: {
+    position: 'fixed', top: '50%', left: '50%',
+    transform: 'translate(-50%, -50%)',
+    zIndex: 300, width: '500px',
+    backgroundColor: '#FFFFFF', borderRadius: '16px',
+    boxShadow: '0 20px 60px rgba(0,0,0,0.18)',
+    display: 'flex', flexDirection: 'column',
+    overflow: 'hidden',
+  },
+  modalHeader: {
+    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+    padding: '18px 22px', borderBottom: '1px solid #E8E6DF',
+  },
+  modalTitle: {
+    fontFamily: "'Playfair Display', Georgia, serif",
+    fontSize: '17px', fontWeight: '600', color: '#1A1A18',
+  },
+  closeBtn: {
+    width: '28px', height: '28px', borderRadius: '50%',
+    border: '1px solid #E8E6DF', backgroundColor: '#FFFFFF',
+    cursor: 'pointer', display: 'flex',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  modalField: {
+    padding: '14px 22px 0',
+  },
+  modalLabel: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', fontWeight: '600', color: '#6B6A63',
+    letterSpacing: '0.04em', textTransform: 'uppercase',
+    display: 'block', marginBottom: '6px',
+  },
+  select: {
+    width: '100%', boxSizing: 'border-box',
+    fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#1A1A18',
+    backgroundColor: '#FAF9F6', border: '1px solid #E8E6DF',
+    borderRadius: '8px', padding: '9px 11px', outline: 'none', cursor: 'pointer',
+  },
+  input: {
+    width: '100%', boxSizing: 'border-box',
+    fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#1A1A18',
+    backgroundColor: '#FAF9F6', border: '1px solid #E8E6DF',
+    borderRadius: '8px', padding: '9px 11px', outline: 'none',
+  },
+  modalFooter: {
+    display: 'flex', justifyContent: 'flex-end', gap: '10px',
+    padding: '16px 22px',
+  },
+  cancelBtn: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px', color: '#6B6A63',
+    border: '1px solid #E8E6DF', backgroundColor: '#FFFFFF',
+    borderRadius: '8px', padding: '8px 16px', cursor: 'pointer',
+  },
+  sendModalBtn: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px', fontWeight: '600',
+    color: '#FAF9F6', backgroundColor: '#C47F5A',
+    border: 'none', borderRadius: '8px', padding: '8px 16px',
+    cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px',
+    transition: 'background-color 150ms ease',
   },
 }

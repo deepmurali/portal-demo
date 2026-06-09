@@ -7,6 +7,7 @@
  */
 
 import { useState, useMemo } from 'react'
+import { IconX } from '../../components/icons'
 import {
   CLIENTS, AGENTS, AGENT_MAP,
   policiesByClient, tasksByClient, documentsByClient,
@@ -70,7 +71,7 @@ function ClientDrawer({ client, onClose }) {
             onClick={onClose}
             onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F0EDE6'}
             onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F5F3EF'}
-          >✕</button>
+          ><IconX size={12} color="#6B6A63" /></button>
         </div>
 
         <div style={dr.body}>

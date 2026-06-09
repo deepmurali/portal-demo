@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { IconCheck, IconCircle, IconMinusCircle, IconX } from '../../components/icons'
 import { ADMIN, AGENTS, TRAINER, TRAINING, clientsByAgent, leadsByAgent, policiesByClient, tasksByAgent } from '../../data/mockData'
 
 function trainerName(trainerId) {
@@ -42,7 +43,7 @@ function AgentDrawer({ agent, onClose }) {
               <div style={drawerStyles.role}>{agent.role}</div>
             </div>
           </div>
-          <button type="button" style={drawerStyles.closeButton} onClick={onClose}>✕</button>
+          <button type="button" style={drawerStyles.closeButton} onClick={onClose}><IconX size={12} color="#6B6A63" /></button>
         </div>
 
         <div style={drawerStyles.body}>
@@ -101,8 +102,8 @@ function AgentDrawer({ agent, onClose }) {
                         borderBottom: index === TRAINING.milestones.length - 1 ? 'none' : '1px solid #F0EDE6',
                       }}
                     >
-                      <span style={{ ...drawerStyles.milestoneDot, color: progress?.completed ? '#2D6A4F' : '#C5C3BB' }}>
-                        {progress?.completed ? '✓' : progress?.traineeCompleted ? '◐' : '○'}
+                      <span style={{ ...drawerStyles.milestoneDot, color: progress?.completed ? '#2D6A4F' : progress?.traineeCompleted ? '#C47F5A' : '#C5C3BB' }}>
+                        {progress?.completed ? <IconCheck size={12} color="#2D6A4F" /> : progress?.traineeCompleted ? <IconMinusCircle size={12} color="#C47F5A" /> : <IconCircle size={12} color="#C5C3BB" />}
                       </span>
                       <div style={{ flex: 1 }}>
                         <div style={drawerStyles.milestoneTitle}>{milestone.title}</div>

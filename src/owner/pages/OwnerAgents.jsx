@@ -6,6 +6,7 @@
  */
 
 import { useState } from 'react'
+import { IconCheck, IconCircle, IconX } from '../../components/icons'
 import {
   ADMIN, AGENTS, OWNER, TRAINING,
   clientsByAgent, policiesByClient, tasksByAgent, leadsByAgent,
@@ -107,7 +108,7 @@ function AgentDetailDrawer({ agent, onClose }) {
             onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F0EDE6'}
             onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F5F3EF'}
           >
-            ✕
+            <IconX size={12} color="#6B6A63" />
           </button>
         </div>
 
@@ -168,7 +169,7 @@ function AgentDetailDrawer({ agent, onClose }) {
                   return (
                     <div key={ms.id} style={{ ...d.msRow }}>
                       <span style={{ ...d.msCheck, color: done ? '#2D6A4F' : '#C5C3BB' }}>
-                        {done ? '✓' : '○'}
+                        {done ? <IconCheck size={12} color="#2D6A4F" /> : <IconCircle size={12} color="#C5C3BB" />}
                       </span>
                       <span style={{ ...d.msTitle, color: done ? '#1A1A18' : '#9B9A93' }}>
                         {ms.title}

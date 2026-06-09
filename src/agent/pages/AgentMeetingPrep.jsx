@@ -8,7 +8,7 @@
  */
 
 import { useState } from 'react'
-import { IconCalendar, IconSparkle, IconCopy, IconRefresh } from '../../components/icons'
+import { IconAlertTriangle, IconCalendar, IconClipboard, IconCopy, IconMessageCircle, IconPencil, IconRefresh, IconSparkle, IconUser } from '../../components/icons'
 import { clientsByAgent, policiesByClient, tasksByClient } from '../../data/mockData'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -362,7 +362,7 @@ function BriefOutput({ brief, loading, onRegenerate }) {
   if (!brief) return (
     <div style={s.outputCard}>
       <div style={s.emptyState}>
-        <div style={{ fontSize: '44px', opacity: 0.12, marginBottom: '16px' }}>📋</div>
+        <div style={{ opacity: 0.12, marginBottom: '16px', display: 'flex', justifyContent: 'center' }}><IconClipboard size={44} color="#9B9A93" /></div>
         <div style={s.emptyTitle}>Your meeting brief will appear here</div>
         <div style={s.emptySub}>
           Select a client and meeting type, then click Generate Brief for a personalized pre-meeting preparation guide.
@@ -405,7 +405,7 @@ function BriefOutput({ brief, loading, onRegenerate }) {
       <div style={s.briefBody}>
 
         {/* Snapshot */}
-        <BriefSection title="Client Snapshot" icon="👤">
+        <BriefSection title="Client Snapshot" icon={IconUser}>
           <div style={s.snapshotGrid}>
             <SnapItem label="Status">
               <span style={{
@@ -445,7 +445,7 @@ function BriefOutput({ brief, loading, onRegenerate }) {
         </BriefSection>
 
         {/* Talking Points */}
-        <BriefSection title="Talking Points" icon="💬">
+        <BriefSection title="Talking Points" icon={IconMessageCircle}>
           <ol style={{ margin: 0, padding: '0 0 0 18px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {talkingPoints.map((pt, i) => (
               <li key={i} style={s.listItem}>{pt}</li>
@@ -455,7 +455,7 @@ function BriefOutput({ brief, loading, onRegenerate }) {
 
         {/* Open Action Items */}
         {tasks.length > 0 && (
-          <BriefSection title="Open Action Items" icon="⚡" accent="#D0342C">
+          <BriefSection title="Open Action Items" icon={IconAlertTriangle} accent="#D0342C">
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {tasks.map(t => (
                 <div key={t.id} style={s.taskItem}>
@@ -478,7 +478,7 @@ function BriefOutput({ brief, loading, onRegenerate }) {
         )}
 
         {/* Questions to Ask */}
-        <BriefSection title="Questions to Ask" icon="❓">
+        <BriefSection title="Questions to Ask" icon={IconMessageCircle}>
           <ul style={{ margin: 0, padding: '0 0 0 18px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {questions.map((q, i) => (
               <li key={i} style={s.listItem}>{q}</li>
@@ -487,7 +487,7 @@ function BriefOutput({ brief, loading, onRegenerate }) {
         </BriefSection>
 
         {/* Opportunities */}
-        <BriefSection title="Opportunities to Explore" icon="✨">
+        <BriefSection title="Opportunities to Explore" icon={IconSparkle}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {opportunities.map((o, i) => (
               <div key={i} style={s.oppItem}>
@@ -500,7 +500,7 @@ function BriefOutput({ brief, loading, onRegenerate }) {
 
         {/* Agent Notes */}
         {agentNotes?.trim() && (
-          <BriefSection title="My Notes / Agenda" icon="📝">
+          <BriefSection title="My Notes / Agenda" icon={IconPencil}>
             <p style={{ ...s.listItem, margin: 0 }}>{agentNotes.trim()}</p>
           </BriefSection>
         )}
@@ -510,11 +510,11 @@ function BriefOutput({ brief, loading, onRegenerate }) {
   )
 }
 
-function BriefSection({ title, icon, accent, children }) {
+function BriefSection({ title, icon: Icon, accent, children }) {
   return (
     <div style={s.section}>
       <div style={{ ...s.sectionHeader, borderLeftColor: accent || '#C47F5A' }}>
-        <span>{icon}</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center' }}><Icon size={15} color={accent || '#C47F5A'} /></span>
         <span style={s.sectionTitle}>{title}</span>
       </div>
       {children}
@@ -613,7 +613,7 @@ export default function AgentMeetingPrep() {
             </select>
             {client && (
               <div style={s.clientHint}>
-                {client.status === 'Active' ? '● Active' : client.status === 'Review Due' ? '◐ Review Due' : '○ At Risk'}
+                {client.status}
                 {' · '}{client.policyCount} polic{client.policyCount !== 1 ? 'ies' : 'y'}
                 {' · '}{client.totalCoverage}
               </div>

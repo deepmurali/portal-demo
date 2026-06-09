@@ -10,7 +10,7 @@
  */
 
 import { useState, useRef, useEffect } from 'react'
-import { IconSend, IconX } from '../../components/icons'
+import { IconMail, IconSend, IconX } from '../../components/icons'
 import { messagesByRecipient, AGENTS, TRAINER } from '../../data/mockData'
 
 const MY_ID    = 'a-001'
@@ -367,7 +367,7 @@ export default function AgentMessages() {
             </>
           ) : (
             <div style={s.emptyPanel}>
-              <div style={s.emptyIcon}>✉</div>
+              <div style={s.emptyIcon}><IconMail size={34} color="#9B9A93" /></div>
               <div style={s.emptyTitle}>Select a conversation</div>
               <div style={s.emptySub}>Choose a message from the list to read and reply.</div>
             </div>

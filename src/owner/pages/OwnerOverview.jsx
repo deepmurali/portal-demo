@@ -8,6 +8,14 @@ import {
   AGENTS, CLIENTS, POLICIES, TASKS, LEADS, MESSAGES, ACTIVITY_LOG, TRAINING,
   FIRM_STATS, clientsByAgent, policiesByClient, tasksByAgent, leadsByAgent,
 } from '../../data/mockData'
+import {
+  IconBriefcase,
+  IconCheck,
+  IconInbox,
+  IconMail,
+  IconSparkle,
+  IconUser,
+} from '../../components/icons'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Computed agent performance stats (called once, not in render loop)
@@ -57,12 +65,12 @@ const AGENT_PERF = AGENTS.map(agent => {
 
 // Alerts derived from data
 const ALERTS = [
-  { id: 'al-1', level: 'urgent',  icon: '⚠️', label: 'Policy at risk',     text: 'James Hartley — TL-2023-0288 grace period ends Jun 18',        action: 'View client',  clientId: 'c-004' },
-  { id: 'al-2', level: 'urgent',  icon: '📋', label: 'Review overdue',      text: 'Priya Nair — annual review should have been Jun 1',            action: 'View task',    clientId: 'c-003' },
-  { id: 'al-3', level: 'urgent',  icon: '📋', label: 'Review overdue',      text: 'Ling Zhao — last review April 2025, overdue',                  action: 'View task',    clientId: 'c-007' },
-  { id: 'al-4', level: 'warning', icon: '🚶', label: 'Lead stale (13 days)',  text: 'Omar Khalil — no contact since May 25',                        action: 'View lead',    leadId: 'l-003'   },
-  { id: 'al-5', level: 'warning', icon: '🚶', label: 'Lead stale (8 days)',   text: 'Cynthia Torres — no contact since May 30',                     action: 'View lead',    leadId: 'l-004'   },
-  { id: 'al-6', level: 'info',    icon: '🎓', label: 'Training behind',      text: 'Terrence Obi — compliance exam overdue',                       action: 'View training',agentId: 'a-003'  },
+  { id: 'al-1', level: 'urgent', label: 'Policy at risk', text: 'James Hartley — TL-2023-0288 grace period ends Jun 18', action: 'View client', clientId: 'c-004' },
+  { id: 'al-2', level: 'urgent', label: 'Review overdue', text: 'Priya Nair — annual review should have been Jun 1', action: 'View task', clientId: 'c-003' },
+  { id: 'al-3', level: 'urgent', label: 'Review overdue', text: 'Ling Zhao — last review April 2025, overdue', action: 'View task', clientId: 'c-007' },
+  { id: 'al-4', level: 'warning', label: 'Lead stale (13 days)', text: 'Omar Khalil — no contact since May 25', action: 'View lead', leadId: 'l-003' },
+  { id: 'al-5', level: 'warning', label: 'Lead stale (8 days)', text: 'Cynthia Torres — no contact since May 30', action: 'View lead', leadId: 'l-004' },
+  { id: 'al-6', level: 'info', label: 'Training behind', text: 'Terrence Obi — compliance exam overdue', action: 'View training', agentId: 'a-003' },
 ]
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -218,7 +226,7 @@ function ActivityRow({ entry, isLast }) {
 // Quick action button
 // ─────────────────────────────────────────────────────────────────────────────
 
-function QuickAction({ icon, label, sub, onClick, accent }) {
+function QuickAction({ icon: Icon, label, sub, onClick, accent }) {
   const [hovered, setHovered] = useState(false)
   return (
     <button
@@ -232,7 +240,7 @@ function QuickAction({ icon, label, sub, onClick, accent }) {
       }}
     >
       <div style={{ ...s.qaIcon, backgroundColor: accent + '18' }}>
-        <span style={{ fontSize: '18px' }}>{icon}</span>
+        <Icon size={18} color={accent} />
       </div>
       <div style={s.qaText}>
         <div style={s.qaLabel}>{label}</div>
@@ -291,7 +299,10 @@ export default function OwnerOverview({ onImportClick }) {
       {/* ── Page header ──────────────────────────────────── */}
       <div style={s.pageHeader}>
         <div>
-          <h1 style={s.pageTitle}>Good morning, Elli 👋</h1>
+          <h1 style={{ ...s.pageTitle, display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <span>Good morning, Elli</span>
+            <IconSparkle size={20} color="#C47F5A" />
+          </h1>
           <p style={s.pageSub}>Here's what's happening across your firm today, June 8, 2026.</p>
         </div>
       </div>
@@ -322,7 +333,7 @@ export default function OwnerOverview({ onImportClick }) {
             <div style={s.numCell}>Clients</div>
             <div style={s.numCell}>Policies</div>
             <div style={s.numCell}>Pipeline</div>
-            <div style={s.numCell}>Tasks ✓</div>
+            <div style={s.numCell}>Tasks Done</div>
             <div style={s.q2Cell}>Q2 Target</div>
             <div style={s.trainingCell}>Training</div>
           </div>
@@ -367,31 +378,31 @@ export default function OwnerOverview({ onImportClick }) {
           </div>
           <div style={s.qaList}>
             <QuickAction
-              icon="📥" label="Import Data"
+              icon={IconInbox} label="Import Data"
               sub="Upload a spreadsheet and preview mapped records"
               accent="#2D6A4F"
               onClick={() => onImportClick ? onImportClick() : showToast('Import flow is unavailable right now')}
             />
             <QuickAction
-              icon="👤" label="Add Client"
+              icon={IconUser} label="Add Client"
               sub="Create a new client profile"
               accent="#1A1A18"
               onClick={() => showToast('Add Client — coming in the next build step')}
             />
             <QuickAction
-              icon="✅" label="Assign Task"
+              icon={IconCheck} label="Assign Task"
               sub="Create and assign to an agent"
               accent="#C47F5A"
               onClick={() => showToast('Assign Task — coming in the next build step')}
             />
             <QuickAction
-              icon="💼" label="Create Lead"
+              icon={IconBriefcase} label="Create Lead"
               sub="Add a new prospect to the pipeline"
               accent="#2D6A4F"
               onClick={() => showToast('Create Lead — coming in the next build step')}
             />
             <QuickAction
-              icon="✉️" label="Send Message"
+              icon={IconMail} label="Send Message"
               sub="Message an agent or the team"
               accent="#6B6A63"
               onClick={() => showToast('Send Message — coming in the next build step')}

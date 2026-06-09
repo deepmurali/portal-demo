@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { IconX } from '../../components/icons'
 import { AGENTS, CLIENTS, CLIENT_MAP, TASKS } from '../../data/mockData'
 
 const ACTIVE_AGENTS = AGENTS.filter(agent => !agent.reserved)
@@ -47,7 +48,7 @@ function TaskModal({ onClose, onSave }) {
       <div style={modalStyles.modal} onClick={event => event.stopPropagation()}>
         <div style={modalStyles.header}>
           <div style={modalStyles.title}>Assign Task</div>
-          <button type="button" style={modalStyles.closeButton} onClick={onClose}>✕</button>
+          <button type="button" style={modalStyles.closeButton} onClick={onClose}><IconX size={12} color="#6B6A63" /></button>
         </div>
         <div style={modalStyles.body}>
           <div style={modalStyles.field}>

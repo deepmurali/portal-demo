@@ -8,6 +8,15 @@ import {
   clientsByAgent, tasksByAgent, leadsByAgent, policiesByClient,
   notificationsForAgent, CLIENTS,
 } from '../../data/mockData'
+import {
+  IconBriefcase,
+  IconCheck,
+  IconClipboard,
+  IconGraduationCap,
+  IconMail,
+  IconShield,
+  IconSparkle,
+} from '../../components/icons'
 
 const AGENT_ID = 'a-001'
 
@@ -102,16 +111,17 @@ function FollowupItem({ lead, isLast }) {
 // ── Notification item ─────────────────────────────────────────────────────────
 
 const TYPE_META = {
-  task:     { emoji: '✅', bg: 'rgba(208,52,44,0.08)',  color: '#D0342C' },
-  review:   { emoji: '📋', bg: 'rgba(196,127,90,0.08)', color: '#C47F5A' },
-  lead:     { emoji: '💼', bg: 'rgba(45,106,79,0.08)',  color: '#2D6A4F' },
-  message:  { emoji: '✉️', bg: 'rgba(26,26,24,0.06)',   color: '#1A1A18' },
-  training: { emoji: '🎓', bg: 'rgba(107,106,99,0.08)', color: '#6B6A63' },
-  policy:   { emoji: '🛡', bg: 'rgba(196,127,90,0.08)', color: '#C47F5A' },
+  task:     { icon: IconCheck, bg: 'rgba(208,52,44,0.08)',  color: '#D0342C' },
+  review:   { icon: IconClipboard, bg: 'rgba(196,127,90,0.08)', color: '#C47F5A' },
+  lead:     { icon: IconBriefcase, bg: 'rgba(45,106,79,0.08)',  color: '#2D6A4F' },
+  message:  { icon: IconMail, bg: 'rgba(26,26,24,0.06)',   color: '#1A1A18' },
+  training: { icon: IconGraduationCap, bg: 'rgba(107,106,99,0.08)', color: '#6B6A63' },
+  policy:   { icon: IconShield, bg: 'rgba(196,127,90,0.08)', color: '#C47F5A' },
 }
 
 function NotifItem({ notif, onMarkRead, isLast }) {
   const meta = TYPE_META[notif.type] || TYPE_META.policy
+  const Icon = meta.icon
   return (
     <div
       onClick={() => !notif.read && onMarkRead(notif.id)}
@@ -123,7 +133,7 @@ function NotifItem({ notif, onMarkRead, isLast }) {
       }}
     >
       <div style={{ ...s.notifIcon, backgroundColor: meta.bg }}>
-        <span style={{ fontSize: '14px' }}>{meta.emoji}</span>
+        <Icon size={15} color={meta.color} />
       </div>
       <div style={s.notifBody}>
         <div style={s.notifText}>{notif.message}</div>
@@ -155,7 +165,10 @@ export default function AgentHome({ onNavigate }) {
       {/* ── Header ──────────────────────────────── */}
       <div style={s.header}>
         <div>
-          <h1 style={s.title}>Good morning, Marcus 👋</h1>
+          <h1 style={{ ...s.title, display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <span>Good morning, Marcus</span>
+            <IconSparkle size={20} color="#C47F5A" />
+          </h1>
           <p style={s.sub}>Here's your day — June 8, 2026.</p>
         </div>
       </div>

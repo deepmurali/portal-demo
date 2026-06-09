@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { IconCheck, IconX } from '../../components/icons'
 import { ADMIN, AGENTS, TRAINER, TRAINING } from '../../data/mockData'
 
 const TODAY = new Date('2026-06-08')
@@ -59,7 +60,7 @@ function DetailDrawer({ trainee, milestones, trainers, onClose, onToggleTrainee,
               <div style={drawerStyles.sub}>{trainee.email}</div>
             </div>
           </div>
-          <button type="button" style={drawerStyles.closeButton} onClick={onClose}>✕</button>
+          <button type="button" style={drawerStyles.closeButton} onClick={onClose}><IconX size={12} color="#6B6A63" /></button>
         </div>
 
         <div style={drawerStyles.body}>
@@ -115,14 +116,14 @@ function DetailDrawer({ trainee, milestones, trainers, onClose, onToggleTrainee,
                       style={{ ...drawerStyles.toggle, ...(progress?.traineeCompleted ? drawerStyles.toggleOn : {}) }}
                       onClick={() => onToggleTrainee(milestone.id)}
                     >
-                      {progress?.traineeCompleted ? '✓ Done' : 'Mark Done'}
+                      {progress?.traineeCompleted ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconCheck size={12} color="#FAF9F6" /> Done</span> : 'Mark Done'}
                     </button>
                     <button
                       type="button"
                       style={{ ...drawerStyles.toggle, ...(progress?.completed ? drawerStyles.toggleOn : drawerStyles.toggleSecondary) }}
                       onClick={() => onToggleTrainer(milestone.id)}
                     >
-                      {progress?.completed ? '✓ Confirmed' : 'Confirm'}
+                      {progress?.completed ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconCheck size={12} color="#FAF9F6" /> Confirmed</span> : 'Confirm'}
                     </button>
                   </div>
                 )

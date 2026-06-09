@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { IconCheck } from '../../components/icons'
 import { AGENTS } from '../../data/mockData'
 
 const CHECKLIST_ITEMS = [
@@ -101,7 +102,7 @@ export default function AdminOnboarding() {
                         onClick={() => toggle(agent.id, item)}
                       >
                         <span style={{ ...styles.checkIcon, ...(checked ? styles.checkIconActive : {}) }}>
-                          {checked ? '✓' : ''}
+                          {checked ? <IconCheck size={12} color="#FAF9F6" /> : null}
                         </span>
                         <span style={{ ...styles.checkLabel, color: checked ? '#1A1A18' : '#6B6A63' }}>{item}</span>
                       </button>

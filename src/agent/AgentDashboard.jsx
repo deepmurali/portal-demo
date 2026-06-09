@@ -12,32 +12,31 @@ import AgentClients       from './pages/AgentClients'
 import AgentTasks         from './pages/AgentTasks'
 import AgentLeads         from './pages/AgentLeads'
 import AgentTraining      from './pages/AgentTraining'
-import AgentMessages      from './pages/AgentMessages'
 import AgentEmailDraft    from './pages/AgentEmailDraft'
 import AgentMeetingPrep   from './pages/AgentMeetingPrep'
 import AgentNotifications from './pages/AgentNotifications'
 import AgentClientProfile from './pages/AgentClientProfile'
+import TraineeOverview    from './pages/TraineeOverview'
 
-// Pages that appear in the sidebar nav
-const SIDEBAR_PAGES = ['home', 'clients', 'tasks', 'leads', 'training', 'messages', 'aiEmail', 'meetingPrep', 'notifications']
+const SIDEBAR_PAGES = ['home', 'clients', 'tasks', 'leads', 'training', 'aiEmail', 'meetingPrep', 'notifications', 'traineeOverview']
 
 const PAGE_MAP = {
-  home:          AgentHome,
-  clients:       AgentClients,
-  tasks:         AgentTasks,
-  leads:         AgentLeads,
-  training:      AgentTraining,
-  messages:      AgentMessages,
-  aiEmail:       AgentEmailDraft,
-  meetingPrep:   AgentMeetingPrep,
-  notifications: AgentNotifications,
-  clientProfile: AgentClientProfile,
+  home:            AgentHome,
+  clients:         AgentClients,
+  tasks:           AgentTasks,
+  leads:           AgentLeads,
+  training:        AgentTraining,
+  aiEmail:         AgentEmailDraft,
+  meetingPrep:     AgentMeetingPrep,
+  notifications:   AgentNotifications,
+  clientProfile:   AgentClientProfile,
+  traineeOverview: TraineeOverview,
 }
 
-export default function AgentDashboard({ onLogout }) {
-  const [activePage,  setActivePage]  = useState('home')
-  const [pageParams,  setPageParams]  = useState({})
-  const [visible,     setVisible]     = useState(true)
+export default function AgentDashboard({ onLogout, role = 'agent' }) {
+  const [activePage, setActivePage] = useState('home')
+  const [pageParams, setPageParams] = useState({})
+  const [visible,    setVisible]    = useState(true)
 
   function handleNavigate(pageId, params = {}) {
     if (pageId === activePage && JSON.stringify(params) === JSON.stringify(pageParams)) return
@@ -59,11 +58,12 @@ export default function AgentDashboard({ onLogout }) {
         activePage={SIDEBAR_PAGES.includes(activePage) ? activePage : 'clients'}
         onNavigate={handleNavigate}
         onLogout={onLogout}
+        role={role}
       />
 
       <div style={styles.mainColumn}>
 
-        <AgentTopbar activePage={activePage} />
+        <AgentTopbar activePage={activePage} role={role} />
 
         <main id="agent-main-content" style={styles.main}>
           <div

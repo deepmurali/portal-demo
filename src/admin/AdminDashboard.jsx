@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { IconLogOut } from '../components/icons'
 import CsvImportModal from '../components/CsvImportModal'
-import { ADMIN, messagesByRecipient, notificationsForAdmin } from '../data/mockData'
+import { ADMIN, notificationsForAdmin } from '../data/mockData'
 import AdminOverview from './pages/AdminOverview'
 import AdminAgents from './pages/AdminAgents'
 import AdminClients from './pages/AdminClients'
@@ -9,7 +9,6 @@ import AdminTasks from './pages/AdminTasks'
 import AdminTraining from './pages/AdminTraining'
 import AdminLeads from './pages/AdminLeads'
 import AdminOnboarding from './pages/AdminOnboarding'
-import AdminMessages from './pages/AdminMessages'
 import AdminAlerts from './pages/AdminAlerts'
 
 const NAV_ITEMS = [
@@ -20,12 +19,10 @@ const NAV_ITEMS = [
   { id: 'training', label: 'Training' },
   { id: 'leads', label: 'Leads' },
   { id: 'onboarding', label: 'Onboarding' },
-  { id: 'messages', label: 'Messages' },
   { id: 'alerts', label: 'Alerts' },
 ]
 
 function AdminTopbar({ activePage }) {
-  const unreadMessages = messagesByRecipient('u-admin').filter(message => message.unread).length
   const unreadAlerts = notificationsForAdmin().filter(notification => !notification.read).length
   const pageTitle = NAV_ITEMS.find(item => item.id === activePage)?.label ?? 'Overview'
 
@@ -33,10 +30,10 @@ function AdminTopbar({ activePage }) {
     <header style={topbarStyles.root}>
       <div style={topbarStyles.pageTitle}>{pageTitle}</div>
       <div style={topbarStyles.right}>
-        {(unreadAlerts > 0 || unreadMessages > 0) && (
+        {unreadAlerts > 0 && (
           <div style={topbarStyles.alertChip}>
             <span style={topbarStyles.alertDot} />
-            {unreadAlerts} alert{unreadAlerts === 1 ? '' : 's'} · {unreadMessages} unread
+            {unreadAlerts} alert{unreadAlerts === 1 ? '' : 's'}
           </div>
         )}
         <div style={topbarStyles.divider} />
@@ -156,8 +153,6 @@ export default function AdminDashboard({ onLogout }) {
         return <AdminLeads />
       case 'onboarding':
         return <AdminOnboarding />
-      case 'messages':
-        return <AdminMessages />
       case 'alerts':
         return <AdminAlerts onNavigate={setActivePage} />
       default:

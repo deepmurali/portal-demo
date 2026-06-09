@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import { ADMIN, AGENTS, OWNER, TRAINING, clientsByAgent, leadsByAgent, policiesByClient, tasksByAgent } from '../../data/mockData'
+import { ADMIN, AGENTS, TRAINER, TRAINING, clientsByAgent, leadsByAgent, policiesByClient, tasksByAgent } from '../../data/mockData'
 
 function trainerName(trainerId) {
-  if (trainerId === OWNER.id) return OWNER.name
+  if (trainerId === TRAINER.id) return TRAINER.name
   if (trainerId === ADMIN.id) return ADMIN.name
   return AGENTS.find(agent => agent.id === trainerId)?.name || '—'
 }

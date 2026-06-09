@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { IconSend, IconX } from '../../components/icons'
-import { ADMIN, AGENTS, MESSAGES, OWNER } from '../../data/mockData'
+import { ADMIN, AGENTS, MESSAGES, TRAINER } from '../../data/mockData'
 
 const MY_ID = ADMIN.id
 const MY_NAME = ADMIN.name
@@ -11,11 +11,11 @@ const ACTIVE_AGENTS = AGENTS.filter(agent => !agent.reserved)
 const SEED_THREADS = MESSAGES.filter(message => message.senderId === MY_ID || message.recipientId === MY_ID)
 const CONTACTS = [
   {
-    id: OWNER.id,
-    name: OWNER.name,
-    initials: OWNER.initials,
-    color: OWNER.avatarColor,
-    role: 'Owner',
+    id: TRAINER.id,
+    name: TRAINER.name,
+    initials: TRAINER.initials,
+    color: TRAINER.avatarColor,
+    role: 'Lead Agent',
   },
   ...ACTIVE_AGENTS.map(agent => ({
     id: agent.id,

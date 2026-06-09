@@ -1,17 +1,21 @@
 const PAGE_TITLES = {
-  home:          'Home',
-  clients:       'Clients',
-  tasks:         'Tasks',
-  leads:         'Pipeline',
-  training:      'Training',
-  messages:      'Messages',
-  aiEmail:       'AI Email Drafts',
-  meetingPrep:   'Meeting Prep',
-  notifications: 'Alerts',
-  clientProfile: 'Client Profile',
+  home:            'Home',
+  clients:         'Clients',
+  tasks:           'Tasks',
+  leads:           'Pipeline',
+  training:        'Training',
+  aiEmail:         'AI Email Drafts',
+  meetingPrep:     'Meeting Prep',
+  notifications:   'Alerts',
+  clientProfile:   'Client Profile',
+  traineeOverview: 'Trainee Overview',
 }
 
-export default function AgentTopbar({ activePage }) {
+export default function AgentTopbar({ activePage, role = 'agent' }) {
+  const isLeadAgent = role === 'lead_agent'
+  const name     = isLeadAgent ? 'Ari Johnson' : 'Marcus Webb'
+  const initials = isLeadAgent ? 'AJ'          : 'MW'
+
   const raw = localStorage.getItem('vf_agent_last_login')
   const lastLoginLabel = raw
     ? new Date(raw).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
@@ -38,8 +42,8 @@ export default function AgentTopbar({ activePage }) {
         )}
 
         <div style={styles.userChip}>
-          <div style={styles.userAvatar}>MW</div>
-          <div style={styles.userName}>Marcus Webb</div>
+          <div style={styles.userAvatar}>{initials}</div>
+          <div style={styles.userName}>{name}</div>
         </div>
       </div>
     </header>

@@ -16,7 +16,7 @@ import { TRAINING, AGENTS } from '../../data/mockData'
 const TODAY      = new Date('2026-06-08')
 const MY_ID      = 'a-001'
 const MY_DATA    = TRAINING.trainees.find(t => t.id === MY_ID)
-const TRAINER    = TRAINING.trainer     // Elli Kim (u-owner)
+const TRAINER    = TRAINING.trainer     
 const MILESTONES = TRAINING.milestones
 
 // Marcus's trainees (trainerId === 'a-001')

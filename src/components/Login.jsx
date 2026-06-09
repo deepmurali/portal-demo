@@ -1,46 +1,43 @@
 /**
  * Login.jsx — Authentication screen for Visionary Financial
- * Client credentials: visionaryclient@gmail.com / password123
- * Agent credentials:  visionary.agent1@gmail.com / agent123
- * Admin credentials:  ari@visionaryfinancial.com / admin123
- * Owner credentials:  owner@visionaryfinancial.com  / owner123
+ * Client:     visionaryclient@gmail.com    / password123
+ * Agent:      visionary.agent1@gmail.com   / agent123
+ * Lead Agent: trainer@visionaryfinancial.com / trainer123
+ * Admin:      admin@visionaryfinancial.com  / admin123
  */
 
 import { useState } from 'react'
 
-const CLIENT_LOGIN_EMAIL = 'visionaryclient@gmail.com'
-const AGENT_LOGIN_EMAIL = 'visionary.agent1@gmail.com'
-const ADMIN_LOGIN_EMAIL = 'ari@visionaryfinancial.com'
+const CLIENT_LOGIN_EMAIL     = 'visionaryclient@gmail.com'
+const AGENT_LOGIN_EMAIL      = 'visionary.agent1@gmail.com'
+const LEAD_AGENT_LOGIN_EMAIL = 'trainer@visionaryfinancial.com'
+const ADMIN_LOGIN_EMAIL      = 'admin@visionaryfinancial.com'
 
 const PORTAL_LABELS = {
   client: 'Client Portal',
   agent:  'Agent Portal',
   admin:  'Admin Portal',
-  owner:  'Owner Portal',
 }
 
 const PLACEHOLDERS = {
   client: CLIENT_LOGIN_EMAIL,
   agent:  AGENT_LOGIN_EMAIL,
   admin:  ADMIN_LOGIN_EMAIL,
-  owner:  'owner@visionaryfinancial.com',
 }
 
 const HEADINGS = {
   client: 'Welcome back',
   agent:  'Agent sign in',
   admin:  'Admin sign in',
-  owner:  'Owner sign in',
 }
 
 const SUBHEADINGS = {
   client: 'Sign in to access your policies and documents.',
   agent:  'Sign in to your agent dashboard and manage your book of business.',
   admin:  'Sign in to manage operations, onboarding, and training across the firm.',
-  owner:  'Sign in to the owner command center and manage your firm.',
 }
 
-export default function Login({ onLogin, onAgentLogin, onAdminLogin, onOwnerLogin }) {
+export default function Login({ onLogin, onAgentLogin, onAdminLogin }) {
   const [mode, setMode] = useState('client')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -74,7 +71,9 @@ export default function Login({ onLogin, onAgentLogin, onAdminLogin, onOwnerLogi
       }
     } else if (mode === 'agent') {
       if (normalizedEmail === AGENT_LOGIN_EMAIL && password === 'agent123') {
-        onAgentLogin()
+        onAgentLogin('agent')
+      } else if (normalizedEmail === LEAD_AGENT_LOGIN_EMAIL && password === 'trainer123') {
+        onAgentLogin('lead_agent')
       } else {
         setError('Invalid agent credentials. Please try again.')
         setLoading(false)
@@ -84,13 +83,6 @@ export default function Login({ onLogin, onAgentLogin, onAdminLogin, onOwnerLogi
         onAdminLogin()
       } else {
         setError('Invalid admin credentials. Please try again.')
-        setLoading(false)
-      }
-    } else {
-      if (normalizedEmail === 'owner@visionaryfinancial.com' && password === 'owner123') {
-        onOwnerLogin()
-      } else {
-        setError('Invalid owner credentials. Please try again.')
         setLoading(false)
       }
     }
@@ -131,13 +123,6 @@ export default function Login({ onLogin, onAgentLogin, onAdminLogin, onOwnerLogi
             style={{ ...styles.toggleBtn, ...(mode === 'admin' ? styles.toggleBtnActive : {}) }}
           >
             Admin
-          </button>
-          <button
-            type="button"
-            onClick={() => handleModeSwitch('owner')}
-            style={{ ...styles.toggleBtn, ...(mode === 'owner' ? styles.toggleBtnActive : {}) }}
-          >
-            Owner
           </button>
         </div>
 
@@ -308,7 +293,7 @@ const styles = {
     borderRadius: '7px',
     backgroundColor: 'transparent',
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px',
+    fontSize: '12px',
     fontWeight: '500',
     color: '#6B6A63',
     cursor: 'pointer',

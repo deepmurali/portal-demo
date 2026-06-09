@@ -119,11 +119,11 @@ function createPolicy({
   }
 }
 
-export const OWNER = {
-  id: 'u-owner',
+export const TRAINER = {
+  id: 'u-trainer',
   name: 'Elli Kim',
   initials: 'EK',
-  email: 'owner@visionaryfinancial.com',
+  email: 'trainer@visionaryfinancial.com',
   displayEmail: 'kim@visionaryfinancial.com',
   role: 'Marketing Director & Sr. Financial Professional',
   phone: '(602) 555-0001',
@@ -134,9 +134,9 @@ export const OWNER = {
 
 export const ADMIN = {
   id: 'u-admin',
-  name: 'Ari Costa',
-  initials: 'AC',
-  email: 'ari@visionaryfinancial.com',
+  name: 'Alex Rivera',
+  initials: 'AR',
+  email: 'admin@visionaryfinancial.com',
   role: 'Operations Coordinator',
   phone: '(602) 555-0013',
   region: 'Phoenix, AZ',
@@ -155,7 +155,7 @@ export const AGENTS = [
     region: 'Phoenix, AZ',
     avatarColor: '#2D6A4F',
     hireDate: 'Sep 15, 2023',
-    trainerId: 'u-owner',
+    trainerId: 'u-trainer',
     licenseState: 'AZ',
     licenseExpiry: 'Jun 30, 2026',
     q2Target: 50000,
@@ -171,7 +171,7 @@ export const AGENTS = [
     region: 'Tempe, AZ',
     avatarColor: '#C47F5A',
     hireDate: 'Mar 1, 2024',
-    trainerId: 'u-owner',
+    trainerId: 'u-trainer',
     licenseState: 'AZ',
     licenseExpiry: 'Dec 31, 2026',
     q2Target: 40000,
@@ -1395,17 +1395,17 @@ export const DOCUMENTS = [
   { id: 'd-019', clientId: 'c-011', filename: 'Policy Agreement — Naomi Bennett.pdf', type: 'Policy', size: '2.2 MB', uploadDate: 'Oct 22, 2024', uploadedBy: 'Jordan Patel', isNew: false },
   { id: 'd-020', clientId: 'c-012', filename: 'IUL Quarterly Snapshot — Carlos Mendoza.pdf', type: 'Review', size: '820 KB', uploadDate: 'May 30, 2026', uploadedBy: 'Jordan Patel', isNew: true },
   { id: 'd-021', clientId: 'c-013', filename: 'Whole Life Policy — Meera Kapoor.pdf', type: 'Policy', size: '2.9 MB', uploadDate: 'Dec 12, 2024', uploadedBy: 'Cassandra Flores', isNew: false },
-  { id: 'd-022', clientId: 'c-014', filename: 'Grace Period Reminder — Owen Brooks.pdf', type: 'Notice', size: '410 KB', uploadDate: 'Jun 2, 2026', uploadedBy: 'Ari Costa', isNew: true },
+  { id: 'd-022', clientId: 'c-014', filename: 'Grace Period Reminder — Owen Brooks.pdf', type: 'Notice', size: '410 KB', uploadDate: 'Jun 2, 2026', uploadedBy: 'Alex Rivera', isNew: true },
   { id: 'd-023', clientId: 'c-015', filename: 'Annuity Allocation Summary — Sofia Martinez.pdf', type: 'Illustration', size: '740 KB', uploadDate: 'Jun 1, 2026', uploadedBy: "Ryan O'Brien", isNew: false },
   { id: 'd-024', clientId: 'c-016', filename: 'Coverage Review Notes — Caleb Nguyen.pdf', type: 'Review', size: '560 KB', uploadDate: 'May 21, 2026', uploadedBy: "Ryan O'Brien", isNew: false },
   { id: 'd-025', clientId: 'c-017', filename: 'Whole Life Welcome Packet — Allison Reed.pdf', type: 'Policy', size: '2.4 MB', uploadDate: 'Mar 25, 2025', uploadedBy: 'Imani Davis', isNew: false },
-  { id: 'd-026', clientId: 'c-018', filename: 'Premium Rescue Options — Marcus Holloway.pdf', type: 'Notice', size: '350 KB', uploadDate: 'Jun 5, 2026', uploadedBy: 'Ari Costa', isNew: true },
+  { id: 'd-026', clientId: 'c-018', filename: 'Premium Rescue Options — Marcus Holloway.pdf', type: 'Notice', size: '350 KB', uploadDate: 'Jun 5, 2026', uploadedBy: 'Alex Rivera', isNew: true },
   { id: 'd-027', clientId: 'c-019', filename: 'Term Policy Summary — Jenna Park.pdf', type: 'Policy', size: '2.0 MB', uploadDate: 'Apr 19, 2025', uploadedBy: 'Lucas Mendenhall', isNew: false },
   { id: 'd-028', clientId: 'c-020', filename: 'Income Rider Review — Harold Bennett.pdf', type: 'Review', size: '700 KB', uploadDate: 'May 29, 2026', uploadedBy: 'Lucas Mendenhall', isNew: false },
   { id: 'd-029', clientId: 'c-021', filename: 'IUL Annual Policy Snapshot — Tiana Ross.pdf', type: 'Review', size: '790 KB', uploadDate: 'Jun 6, 2026', uploadedBy: 'Simone Carter', isNew: true },
   { id: 'd-030', clientId: 'c-022', filename: 'Whole Life Policy — Peter Lowell.pdf', type: 'Policy', size: '2.6 MB', uploadDate: 'Jun 17, 2025', uploadedBy: 'Simone Carter', isNew: false },
   { id: 'd-031', clientId: 'c-023', filename: 'Term Policy Welcome Packet — Evelyn Cho.pdf', type: 'Policy', size: '1.9 MB', uploadDate: 'Aug 26, 2025', uploadedBy: 'Derek Yuen', isNew: false },
-  { id: 'd-032', clientId: 'c-024', filename: 'Payment Recovery Plan — Malik Washington.pdf', type: 'Notice', size: '480 KB', uploadDate: 'Jun 4, 2026', uploadedBy: 'Ari Costa', isNew: true },
+  { id: 'd-032', clientId: 'c-024', filename: 'Payment Recovery Plan — Malik Washington.pdf', type: 'Notice', size: '480 KB', uploadDate: 'Jun 4, 2026', uploadedBy: 'Alex Rivera', isNew: true },
 ]
 
 export const TASKS = [
@@ -1457,14 +1457,14 @@ export const LEADS = [
 ]
 
 const TRAINER_PROFILES = {
-  owner: {
-    id: 'u-owner',
-    name: OWNER.name,
-    initials: OWNER.initials,
-    role: OWNER.role,
-    email: OWNER.displayEmail,
-    phone: OWNER.phone,
-    avatarColor: OWNER.avatarColor,
+  trainer: {
+    id: 'u-trainer',
+    name: TRAINER.name,
+    initials: TRAINER.initials,
+    role: TRAINER.role,
+    email: TRAINER.displayEmail,
+    phone: TRAINER.phone,
+    avatarColor: TRAINER.avatarColor,
   },
   admin: {
     id: 'u-admin',
@@ -1527,13 +1527,13 @@ function buildTrainee({ id, trainerId, startDate, status, progressStates, coachi
 }
 
 export const TRAINING = {
-  trainer: TRAINER_PROFILES.owner,
-  trainers: [TRAINER_PROFILES.owner, TRAINER_PROFILES.admin],
+  trainer: TRAINER_PROFILES.trainer,
+  trainers: [TRAINER_PROFILES.trainer, TRAINER_PROFILES.admin],
   milestones: TRAINING_MILESTONES,
   trainees: [
     buildTrainee({
       id: 'a-001',
-      trainerId: 'u-owner',
+      trainerId: 'u-trainer',
       startDate: 'Sep 15, 2023',
       status: 'Complete',
       progressStates: Object.fromEntries(TRAINING_MILESTONES.map(milestone => [
@@ -1544,7 +1544,7 @@ export const TRAINING = {
     }),
     buildTrainee({
       id: 'a-002',
-      trainerId: 'u-owner',
+      trainerId: 'u-trainer',
       startDate: 'Mar 1, 2024',
       status: 'Complete',
       progressStates: Object.fromEntries(TRAINING_MILESTONES.map(milestone => [
@@ -1689,11 +1689,11 @@ export const NOTIFICATIONS = [
   { id: 'n-007', type: 'lead', message: 'New lead assigned: Aaliyah Johnson (Cold Outreach)', linkedEntity: 'lead', linkedId: 'l-006', read: true, timestamp: 'Jun 6, 2026 · 11:00 AM', targetRole: 'agent', targetAgentId: 'a-001' },
   { id: 'n-008', type: 'message', message: 'New message from Elli Kim: Q2 Production Update', linkedEntity: 'message', linkedId: 'm-001', read: false, timestamp: 'Jun 6, 2026 · 10:24 AM', targetRole: 'agent', targetAgentId: 'a-001' },
   { id: 'n-009', type: 'training', message: 'Milestone due in 3 days: Study module 3 sign-off', linkedEntity: 'training', linkedId: 'ms-5', read: true, timestamp: 'Jun 4, 2026 · 8:00 AM', targetRole: 'agent', targetAgentId: 'a-001' },
-  { id: 'n-010', type: 'task', message: 'Overdue review: Ling Zhao annual review not scheduled', linkedEntity: 'task', linkedId: 't-003', read: false, timestamp: 'Jun 5, 2026 · 9:00 AM', targetRole: 'owner', targetAgentId: null },
-  { id: 'n-011', type: 'policy', message: 'Policy at risk: TL-2023-0288 (James Hartley) — grace period', linkedEntity: 'policy', linkedId: 'TL-2023-0288', read: false, timestamp: 'Jun 4, 2026 · 8:00 AM', targetRole: 'owner', targetAgentId: null },
-  { id: 'n-012', type: 'training', message: 'Training alert: Terrence Obi awaiting sign-off on Study Module 3', linkedEntity: 'training', linkedId: 'ms-5', read: false, timestamp: 'Jun 6, 2026 · 9:00 AM', targetRole: 'owner', targetAgentId: null },
-  { id: 'n-013', type: 'lead', message: 'Lead not contacted in 7+ days: Cynthia Torres', linkedEntity: 'lead', linkedId: 'l-004', read: true, timestamp: 'Jun 6, 2026 · 9:00 AM', targetRole: 'owner', targetAgentId: null },
-  { id: 'n-014', type: 'policy', message: 'Policy renewal in 37 days: TL-2019-0088 (Michael Torres)', linkedEntity: 'policy', linkedId: 'TL-2019-0088', read: false, timestamp: 'Jun 7, 2026 · 8:00 AM', targetRole: 'owner', targetAgentId: null },
+  { id: 'n-010', type: 'task', message: 'Overdue review: Ling Zhao annual review not scheduled', linkedEntity: 'task', linkedId: 't-003', read: false, timestamp: 'Jun 5, 2026 · 9:00 AM', targetRole: 'admin', targetAgentId: null },
+  { id: 'n-011', type: 'policy', message: 'Policy at risk: TL-2023-0288 (James Hartley) — grace period', linkedEntity: 'policy', linkedId: 'TL-2023-0288', read: false, timestamp: 'Jun 4, 2026 · 8:00 AM', targetRole: 'admin', targetAgentId: null },
+  { id: 'n-012', type: 'training', message: 'Training alert: Terrence Obi awaiting sign-off on Study Module 3', linkedEntity: 'training', linkedId: 'ms-5', read: false, timestamp: 'Jun 6, 2026 · 9:00 AM', targetRole: 'admin', targetAgentId: null },
+  { id: 'n-013', type: 'lead', message: 'Lead not contacted in 7+ days: Cynthia Torres', linkedEntity: 'lead', linkedId: 'l-004', read: true, timestamp: 'Jun 6, 2026 · 9:00 AM', targetRole: 'admin', targetAgentId: null },
+  { id: 'n-014', type: 'policy', message: 'Policy renewal in 37 days: TL-2019-0088 (Michael Torres)', linkedEntity: 'policy', linkedId: 'TL-2019-0088', read: false, timestamp: 'Jun 7, 2026 · 8:00 AM', targetRole: 'admin', targetAgentId: null },
   { id: 'n-015', type: 'lead', message: 'New lead assigned: Brooke Jennings (Referral)', linkedEntity: 'lead', linkedId: 'l-011', read: false, timestamp: 'Jun 7, 2026 · 1:10 PM', targetRole: 'agent', targetAgentId: 'a-005' },
   { id: 'n-016', type: 'task', message: 'Urgent: Owen Brooks premium rescue due tomorrow', linkedEntity: 'task', linkedId: 't-019', read: false, timestamp: 'Jun 8, 2026 · 8:05 AM', targetRole: 'agent', targetAgentId: 'a-006' },
   { id: 'n-017', type: 'training', message: 'Trainer sign-off pending on Study Module 3', linkedEntity: 'training', linkedId: 'ms-5', read: false, timestamp: 'Jun 8, 2026 · 7:40 AM', targetRole: 'agent', targetAgentId: 'a-007' },
@@ -1710,7 +1710,7 @@ export const NOTIFICATIONS = [
 export const MESSAGES = [
   {
     id: 'm-001',
-    senderId: 'u-owner',
+    senderId: 'u-trainer',
     senderName: 'Elli Kim',
     senderInitials: 'EK',
     senderAvatarColor: '#C47F5A',
@@ -1775,7 +1775,7 @@ export const MESSAGES = [
     senderName: 'Diana Reyes',
     senderInitials: 'DR',
     senderAvatarColor: '#C47F5A',
-    recipientId: 'u-owner',
+    recipientId: 'u-trainer',
     subject: 'Proposal help — Patrick Marsh',
     linkedClientId: null,
     unread: true,
@@ -1786,7 +1786,7 @@ export const MESSAGES = [
   },
   {
     id: 'm-006',
-    senderId: 'u-owner',
+    senderId: 'u-trainer',
     senderName: 'Elli Kim',
     senderInitials: 'EK',
     senderAvatarColor: '#C47F5A',
@@ -1833,7 +1833,7 @@ export const MESSAGES = [
 ]
 
 export const ACTIVITY_LOG = [
-  { id: 'act-001', action: 'Document uploaded: Annual Review Summary 2025', actorId: 'u-owner', actorName: 'Elli Kim', linkedEntity: 'document', linkedId: 'd-001', timestamp: 'Jun 1, 2026 · 9:00 AM' },
+  { id: 'act-001', action: 'Document uploaded: Annual Review Summary 2025', actorId: 'u-trainer', actorName: 'Elli Kim', linkedEntity: 'document', linkedId: 'd-001', timestamp: 'Jun 1, 2026 · 9:00 AM' },
   { id: 'act-002', action: 'Lead created: Ramon Delgado (Referral)', actorId: 'a-001', actorName: 'Marcus Webb', linkedEntity: 'lead', linkedId: 'l-001', timestamp: 'Jun 5, 2026 · 3:14 PM' },
   { id: 'act-003', action: 'Lead created: Aaliyah Johnson (Cold Outreach)', actorId: 'a-001', actorName: 'Marcus Webb', linkedEntity: 'lead', linkedId: 'l-006', timestamp: 'Jun 6, 2026 · 11:00 AM' },
   { id: 'act-004', action: 'Task completed: Send annuity illustration to Priya Nair', actorId: 'a-001', actorName: 'Marcus Webb', linkedEntity: 'task', linkedId: 't-014', timestamp: 'May 10, 2026 · 2:30 PM' },
@@ -1845,16 +1845,16 @@ export const ACTIVITY_LOG = [
   { id: 'act-010', action: 'Message sent: Diana Reyes → Elli Kim (proposal review)', actorId: 'a-002', actorName: 'Diana Reyes', linkedEntity: 'message', linkedId: 'm-005', timestamp: 'Jun 5, 2026 · 4:30 PM' },
   { id: 'act-011', action: 'New client onboarded: Katherine Sullivan', actorId: 'a-004', actorName: 'Nina Kowalski', linkedEntity: 'client', linkedId: 'c-010', timestamp: 'Jun 10, 2018 · 10:00 AM' },
   { id: 'act-012', action: 'Lead created: Helen Chu (Seminar)', actorId: 'a-004', actorName: 'Nina Kowalski', linkedEntity: 'lead', linkedId: 'l-010', timestamp: 'May 28, 2026 · 2:00 PM' },
-  { id: 'act-013', action: 'New lead assigned: Brooke Jennings → Jordan Patel', actorId: 'u-admin', actorName: 'Ari Costa', linkedEntity: 'lead', linkedId: 'l-011', timestamp: 'Jun 7, 2026 · 1:15 PM' },
+  { id: 'act-013', action: 'New lead assigned: Brooke Jennings → Jordan Patel', actorId: 'u-admin', actorName: 'Alex Rivera', linkedEntity: 'lead', linkedId: 'l-011', timestamp: 'Jun 7, 2026 · 1:15 PM' },
   { id: 'act-014', action: 'Document uploaded: IUL Quarterly Snapshot (Carlos Mendoza)', actorId: 'a-005', actorName: 'Jordan Patel', linkedEntity: 'document', linkedId: 'd-020', timestamp: 'May 30, 2026 · 3:05 PM' },
-  { id: 'act-015', action: 'Task created: Resolve missed premium for Owen Brooks', actorId: 'u-admin', actorName: 'Ari Costa', linkedEntity: 'task', linkedId: 't-019', timestamp: 'Jun 8, 2026 · 8:07 AM' },
+  { id: 'act-015', action: 'Task created: Resolve missed premium for Owen Brooks', actorId: 'u-admin', actorName: 'Alex Rivera', linkedEntity: 'task', linkedId: 't-019', timestamp: 'Jun 8, 2026 · 8:07 AM' },
   { id: 'act-016', action: 'Lead created: Leah Franklin (LinkedIn)', actorId: 'a-007', actorName: "Ryan O'Brien", linkedEntity: 'lead', linkedId: 'l-013', timestamp: 'May 25, 2026 · 4:22 PM' },
-  { id: 'act-017', action: 'Training follow-up logged for Imani Davis', actorId: 'u-admin', actorName: 'Ari Costa', linkedEntity: 'training', linkedId: 'ms-5', timestamp: 'Jun 8, 2026 · 8:24 AM' },
+  { id: 'act-017', action: 'Training follow-up logged for Imani Davis', actorId: 'u-admin', actorName: 'Alex Rivera', linkedEntity: 'training', linkedId: 'ms-5', timestamp: 'Jun 8, 2026 · 8:24 AM' },
   { id: 'act-018', action: 'Lead updated: Renee Bishop → Negotiating', actorId: 'a-009', actorName: 'Lucas Mendenhall', linkedEntity: 'lead', linkedId: 'l-015', timestamp: 'Jun 5, 2026 · 5:50 PM' },
   { id: 'act-019', action: 'Client review completed: Tiana Ross', actorId: 'a-010', actorName: 'Simone Carter', linkedEntity: 'client', linkedId: 'c-021', timestamp: 'Jun 6, 2026 · 11:45 AM' },
-  { id: 'act-020', action: 'Onboarding note added: Derek Yuen awaiting first client assignment', actorId: 'u-admin', actorName: 'Ari Costa', linkedEntity: 'training', linkedId: 'a-011', timestamp: 'Jun 7, 2026 · 4:12 PM' },
+  { id: 'act-020', action: 'Onboarding note added: Derek Yuen awaiting first client assignment', actorId: 'u-admin', actorName: 'Alex Rivera', linkedEntity: 'training', linkedId: 'a-011', timestamp: 'Jun 7, 2026 · 4:12 PM' },
   { id: 'act-021', action: 'Lead created: Shay Wallace (Referral)', actorId: 'a-011', actorName: 'Derek Yuen', linkedEntity: 'lead', linkedId: 'l-017', timestamp: 'Jun 7, 2026 · 4:46 PM' },
-  { id: 'act-022', action: 'Security checklist reviewed with operations', actorId: 'u-admin', actorName: 'Ari Costa', linkedEntity: 'admin', linkedId: null, timestamp: 'Jun 8, 2026 · 8:50 AM' },
+  { id: 'act-022', action: 'Security checklist reviewed with operations', actorId: 'u-admin', actorName: 'Alex Rivera', linkedEntity: 'admin', linkedId: null, timestamp: 'Jun 8, 2026 · 8:50 AM' },
 ]
 
 export const AGENT_MAP = Object.fromEntries(AGENTS.map(agent => [agent.id, agent]))
@@ -1877,7 +1877,7 @@ export const notificationsForAgent = agentId =>
   NOTIFICATIONS.filter(notification => notification.targetRole === 'agent' && notification.targetAgentId === agentId)
 
 export const notificationsForOwner = () =>
-  NOTIFICATIONS.filter(notification => notification.targetRole === 'owner')
+  NOTIFICATIONS.filter(notification => notification.targetRole === 'admin')
 
 export const notificationsForAdmin = () =>
   NOTIFICATIONS.filter(notification => notification.targetRole === 'admin')

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ADMIN, AGENTS, OWNER, TRAINING } from '../../data/mockData'
+import { ADMIN, AGENTS, TRAINER, TRAINING } from '../../data/mockData'
 
 const TODAY = new Date('2026-06-08')
 const ACTIVE_AGENTS = AGENTS.filter(agent => !agent.reserved)
@@ -13,7 +13,7 @@ function cloneTrainees() {
 
 function trainerProfiles() {
   return {
-    [OWNER.id]: { id: OWNER.id, name: OWNER.name, initials: OWNER.initials, avatarColor: OWNER.avatarColor },
+    [TRAINER.id]: { id: TRAINER.id, name: TRAINER.name, initials: TRAINER.initials, avatarColor: TRAINER.avatarColor },
     [ADMIN.id]: { id: ADMIN.id, name: ADMIN.name, initials: ADMIN.initials, avatarColor: ADMIN.avatarColor },
     ...Object.fromEntries(ACTIVE_AGENTS.map(agent => [agent.id, { id: agent.id, name: agent.name, initials: agent.initials, avatarColor: agent.avatarColor }])),
   }

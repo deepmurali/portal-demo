@@ -11,7 +11,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { IconSend, IconX } from '../../components/icons'
-import { messagesByRecipient, AGENTS, OWNER } from '../../data/mockData'
+import { messagesByRecipient, AGENTS, TRAINER } from '../../data/mockData'
 
 const MY_ID    = 'a-001'
 const MY_NAME  = 'Marcus Webb'
@@ -23,7 +23,7 @@ const SEED = messagesByRecipient(MY_ID)
 
 // Recipients available when composing
 const COMPOSE_CONTACTS = [
-  { id: 'u-owner', name: OWNER.name,  initials: OWNER.initials,  color: OWNER.avatarColor,  role: 'Owner' },
+  { id: 'u-trainer', name: TRAINER.name,  initials: TRAINER.initials,  color: TRAINER.avatarColor,  role: 'Lead Agent' },
   ...AGENTS.filter(a => a.id !== MY_ID).map(a => ({
     id: a.id, name: a.name, initials: a.initials, color: a.avatarColor, role: a.role,
   })),

@@ -5,6 +5,7 @@
  */
 
 import { useState, useRef } from 'react'
+import { IconAlertTriangle, IconCheck, IconClipboard, IconCopy, IconDownload, IconFile, IconFolder, IconMail, IconPencil, IconRefresh, IconScale, IconSparkle, IconTrendingUp, IconUpload, IconX } from '../../components/icons'
 import {
   CLIENT_MAP, AGENT_MAP, ACTIVITY_LOG,
   policiesByClient, documentsByClient, tasksByClient,
@@ -19,7 +20,7 @@ const TABS = [
   { id: 'tasks',     label: 'Tasks'      },
   { id: 'notes',     label: 'Notes'      },
   { id: 'timeline',  label: 'Timeline'   },
-  { id: 'aiprep',    label: 'AI Prep ✦'  },
+  { id: 'aiprep',    label: 'AI Prep'  },
 ]
 
 const STATUS_COLORS = {
@@ -252,8 +253,9 @@ function PoliciesTab({ policies }) {
                       </div>
                     ))}
                     {p.cashValue != null && (
-                      <div style={s.cashBadge}>
-                        💰 Cash value: ${p.cashValue.toLocaleString()} — growing tax-deferred
+                      <div style={{ ...s.cashBadge, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                        <IconTrendingUp size={14} color="#2D6A4F" />
+                        <span>Cash value: ${p.cashValue.toLocaleString()} — growing tax-deferred</span>
                       </div>
                     )}
                   </div>
@@ -270,8 +272,8 @@ function PoliciesTab({ policies }) {
 // ── Documents Tab ─────────────────────────────────────────────────────────────
 
 const DOC_TYPE_ICONS = {
-  Policy: '📄', Review: '📊', Form: '📝', Illustration: '📈',
-  Notice: '⚠️', Legal: '⚖️', default: '📁',
+  Policy: IconFile, Review: IconClipboard, Form: IconPencil, Illustration: IconTrendingUp,
+  Notice: IconAlertTriangle, Legal: IconScale, default: IconFolder,
 }
 
 function DocumentsTab({ docs, onUpload }) {
@@ -308,7 +310,7 @@ function DocumentsTab({ docs, onUpload }) {
           onMouseEnter={e => e.currentTarget.style.backgroundColor = '#333330'}
           onMouseLeave={e => e.currentTarget.style.backgroundColor = '#1A1A18'}
         >
-          + Upload Document
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconUpload size={14} color="#FAF9F6" /> Upload Document</span>
         </button>
         <input ref={fileRef} type="file" style={{ display: 'none' }} onChange={handleFile} />
       </div>
@@ -317,14 +319,16 @@ function DocumentsTab({ docs, onUpload }) {
         {docs.length === 0 ? (
           <div style={s.empty}>No documents yet — use Upload to add the first one.</div>
         ) : (
-          docs.map((doc, i) => (
+          docs.map((doc, i) => {
+            const DocIcon = DOC_TYPE_ICONS[doc.type] || DOC_TYPE_ICONS.default
+            return (
             <div key={doc.id} style={{
               ...s.docRow,
               borderBottom: i === docs.length - 1 ? 'none' : '1px solid #F5F3EF',
               backgroundColor: doc.isNew ? 'rgba(196,127,90,0.03)' : 'transparent',
             }}>
               <div style={s.docIcon}>
-                {DOC_TYPE_ICONS[doc.type] || DOC_TYPE_ICONS.default}
+                <DocIcon size={16} color="#6B6A63" />
               </div>
               <div style={s.docBody}>
                 <div style={s.docName}>
@@ -345,10 +349,13 @@ function DocumentsTab({ docs, onUpload }) {
                 onMouseEnter={e => { if (downloading !== doc.id) e.currentTarget.style.backgroundColor = '#E8E6DF' }}
                 onMouseLeave={e => { if (downloading !== doc.id) e.currentTarget.style.backgroundColor = '#F5F3EF' }}
               >
-                {downloading === doc.id ? '✓ Saved' : '↓ Download'}
+                {downloading === doc.id
+                  ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconCheck size={12} color="#FAF9F6" /> Saved</span>
+                  : <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconDownload size={12} color="#1A1A18" /> Download</span>}
               </button>
             </div>
-          ))
+            )
+          })
         )}
       </div>
     </div>
@@ -382,7 +389,7 @@ function TasksTab({ tasks, onComplete, onAdd }) {
           <div style={s.sectionLabel}>Open Tasks ({open.length})</div>
         </div>
         {open.length === 0 ? (
-          <div style={s.empty}>No open tasks for this client. 🎉</div>
+          <div style={s.empty}>No open tasks for this client.</div>
         ) : (
           open.map((t, i) => {
             const pm = PRIORITY_META[t.priority] || PRIORITY_META.Normal
@@ -452,7 +459,7 @@ function TasksTab({ tasks, onComplete, onAdd }) {
               ...s.taskRow,
               borderBottom: i === completed.length - 1 ? 'none' : '1px solid #F5F3EF',
             }}>
-              <div style={s.checkboxDone}>✓</div>
+              <div style={s.checkboxDone}><IconCheck size={12} color="#FAF9F6" /></div>
               <div style={{ ...s.taskDesc, textDecoration: 'line-through', color: '#9B9A93', marginLeft: '10px' }}>
                 {t.description}
               </div>
@@ -512,7 +519,7 @@ function NotesTab({ notes, onAdd, onDelete }) {
                 onMouseEnter={e => e.currentTarget.style.color = '#D0342C'}
                 onMouseLeave={e => e.currentTarget.style.color = '#9B9A93'}
               >
-                ✕
+                <IconX size={12} color="currentColor" />
               </button>
             </div>
             <p style={s.noteContent}>{note.content}</p>
@@ -763,7 +770,7 @@ Write a follow-up email. Use the advisor's real name, title, email, and phone in
             onMouseEnter={e => { if (!loading) e.currentTarget.style.backgroundColor = '#333330' }}
             onMouseLeave={e => { if (!loading) e.currentTarget.style.backgroundColor = '#1A1A18' }}
           >
-            {loading ? 'Generating…' : briefing ? '↻ Regenerate' : '✦ Generate Briefing'}
+            {loading ? 'Generating…' : <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>{briefing ? <IconRefresh size={12} color="#FAF9F6" /> : <IconSparkle size={12} color="#FAF9F6" />}{briefing ? 'Regenerate' : 'Generate Briefing'}</span>}
           </button>
         </div>
 
@@ -787,7 +794,9 @@ Write a follow-up email. Use the advisor's real name, title, email, and phone in
                 onMouseEnter={e => { if (!copied) e.currentTarget.style.backgroundColor = '#E8E6DF' }}
                 onMouseLeave={e => { if (!copied) e.currentTarget.style.backgroundColor = '#F0EDE6' }}
               >
-                {copied ? '✓ Copied' : '⎘ Copy to Clipboard'}
+                {copied
+                  ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconCheck size={12} color="#FAF9F6" /> Copied</span>
+                  : <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconCopy size={12} color="#1A1A18" /> Copy to Clipboard</span>}
               </button>
             </div>
             <pre style={s.briefingText}>{briefing}</pre>
@@ -796,7 +805,7 @@ Write a follow-up email. Use the advisor's real name, title, email, and phone in
 
         {!briefing && !loading && (
           <div style={s.aiprepPrompt}>
-            <div style={s.aiprepEmoji}>✦</div>
+            <div style={s.aiprepEmoji}><IconSparkle size={20} color="#C47F5A" /></div>
             <p style={s.aiprepPromptText}>
               Click Generate to build a personalized pre-call briefing for {client.name}.
             </p>
@@ -831,7 +840,7 @@ Write a follow-up email. Use the advisor's real name, title, email, and phone in
             onMouseEnter={e => { if (!emailLoading && emailPrompt.trim()) e.currentTarget.style.backgroundColor = '#333330' }}
             onMouseLeave={e => { if (!emailLoading && emailPrompt.trim()) e.currentTarget.style.backgroundColor = '#1A1A18' }}
           >
-            {emailLoading ? 'Generating…' : '✦ Generate Draft'}
+            {emailLoading ? 'Generating…' : <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconSparkle size={12} color="#FAF9F6" /> Generate Draft</span>}
           </button>
 
           {emailLoading && (
@@ -863,7 +872,9 @@ Write a follow-up email. Use the advisor's real name, title, email, and phone in
                   onMouseEnter={e => { if (!emailCopied) e.currentTarget.style.backgroundColor = '#E8E6DF' }}
                   onMouseLeave={e => { if (!emailCopied) e.currentTarget.style.backgroundColor = '#F0EDE6' }}
                 >
-                  {emailCopied ? '✓ Copied' : '⎘ Copy'}
+                  {emailCopied
+                    ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconCheck size={12} color="#FAF9F6" /> Copied</span>
+                    : <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconCopy size={12} color="#1A1A18" /> Copy</span>}
                 </button>
                 <button
                   onClick={saveToGmail}
@@ -876,7 +887,11 @@ Write a follow-up email. Use the advisor's real name, title, email, and phone in
                   onMouseEnter={e => { if (!gmailLoading && !gmailSuccess) e.currentTarget.style.backgroundColor = '#B36D48' }}
                   onMouseLeave={e => { if (!gmailLoading && !gmailSuccess) e.currentTarget.style.backgroundColor = '#C47F5A' }}
                 >
-                  {gmailLoading ? 'Saving…' : gmailSuccess ? '✓ Saved to Gmail' : '✉ Save to Gmail Drafts'}
+                  {gmailLoading
+                    ? 'Saving…'
+                    : gmailSuccess
+                    ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconCheck size={12} color="#FAF9F6" /> Saved to Gmail</span>
+                    : <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconMail size={12} color="#FAF9F6" /> Save to Gmail Drafts</span>}
                 </button>
               </div>
               {gmailSuccess && (

@@ -9,18 +9,19 @@
 
 import { useState } from 'react'
 import { notificationsForAgent } from '../../data/mockData'
+import { IconBell, IconBookOpen, IconBriefcase, IconCalendar, IconClipboard, IconFile, IconMail, IconShield } from '../../components/icons'
 
 const SEED = notificationsForAgent('a-001')
 
 // Type display metadata + where to navigate on click
 const TYPE_META = {
-  task:     { emoji: '📋', color: '#C47F5A', bg: 'rgba(196,127,90,0.12)', label: 'Task',     navId: 'tasks'    },
-  lead:     { emoji: '🎯', color: '#2D6A4F', bg: 'rgba(45,106,79,0.12)',  label: 'Lead',     navId: 'leads'    },
-  message:  { emoji: '✉️',  color: '#1A1A18', bg: 'rgba(26,26,24,0.08)',  label: 'Message',  navId: 'messages' },
-  training: { emoji: '📚', color: '#2D6A4F', bg: 'rgba(45,106,79,0.12)',  label: 'Training', navId: 'training' },
-  policy:   { emoji: '🛡️',  color: '#C47F5A', bg: 'rgba(196,127,90,0.12)', label: 'Policy',   navId: 'clients'  },
-  document: { emoji: '📄', color: '#6B6A63', bg: 'rgba(107,106,99,0.1)', label: 'Document', navId: 'clients'  },
-  review:   { emoji: '📅', color: '#C47F5A', bg: 'rgba(196,127,90,0.12)', label: 'Review',   navId: 'clients'  },
+  task:     { icon: IconClipboard, color: '#C47F5A', bg: 'rgba(196,127,90,0.12)', label: 'Task',     navId: 'tasks'    },
+  lead:     { icon: IconBriefcase, color: '#2D6A4F', bg: 'rgba(45,106,79,0.12)',  label: 'Lead',     navId: 'leads'    },
+  message:  { icon: IconMail, color: '#1A1A18', bg: 'rgba(26,26,24,0.08)',  label: 'Message',  navId: 'messages' },
+  training: { icon: IconBookOpen, color: '#2D6A4F', bg: 'rgba(45,106,79,0.12)',  label: 'Training', navId: 'training' },
+  policy:   { icon: IconShield, color: '#C47F5A', bg: 'rgba(196,127,90,0.12)', label: 'Policy',   navId: 'clients'  },
+  document: { icon: IconFile, color: '#6B6A63', bg: 'rgba(107,106,99,0.1)', label: 'Document', navId: 'clients'  },
+  review:   { icon: IconCalendar, color: '#C47F5A', bg: 'rgba(196,127,90,0.12)', label: 'Review',   navId: 'clients'  },
 }
 
 const FILTER_TYPES = ['task', 'lead', 'message', 'training', 'policy']
@@ -118,7 +119,9 @@ export default function AgentNotifications({ onNavigate }) {
       <div style={s.list}>
         {filtered.length === 0 ? (
           <div style={s.empty}>
-            <div style={{ fontSize: '32px', opacity: 0.15, marginBottom: '12px' }}>🔔</div>
+            <div style={{ opacity: 0.18, marginBottom: '12px' }}>
+              <IconBell size={32} color="#9B9A93" />
+            </div>
             <div style={s.emptyTitle}>No notifications here</div>
             <div style={s.emptySub}>
               {activeFilter === 'unread' ? 'You\'re all caught up!' : 'Nothing in this category yet.'}
@@ -127,6 +130,7 @@ export default function AgentNotifications({ onNavigate }) {
         ) : (
           filtered.map((notif, i) => {
             const meta = TYPE_META[notif.type] ?? TYPE_META.task
+            const Icon = meta.icon
             return (
               <div
                 key={notif.id}
@@ -146,7 +150,7 @@ export default function AgentNotifications({ onNavigate }) {
 
                 {/* Type icon */}
                 <div style={{ ...s.typeIcon, backgroundColor: meta.bg }}>
-                  <span style={{ fontSize: '14px' }}>{meta.emoji}</span>
+                  <Icon size={15} color={meta.color} />
                 </div>
 
                 {/* Content */}

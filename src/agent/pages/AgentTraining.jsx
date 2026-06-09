@@ -7,10 +7,11 @@
  *
  * Two-step milestone completion:
  *   Trainee clicks "Request Completion" → milestone enters Awaiting state
- *   Trainer clicks "Confirm ✓"          → milestone marked complete
+ *   Trainer clicks "Confirm"            → milestone marked complete
  */
 
 import { useState } from 'react'
+import { IconCheck, IconChevronDown } from '../../components/icons'
 import { TRAINING, AGENTS } from '../../data/mockData'
 
 const TODAY      = new Date('2026-06-08')
@@ -183,14 +184,14 @@ function MilestoneRow({ ms, progressItem, isPending, isConfirmed, viewerRole, on
               onMouseEnter={e => e.currentTarget.style.backgroundColor = '#256040'}
               onMouseLeave={e => e.currentTarget.style.backgroundColor = '#2D6A4F'}
             >
-              Confirm ✓
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconCheck size={12} color="#FAF9F6" /> Confirm</span>
             </button>
           )}
           <div style={{
             color: '#C5C3BB', fontSize: '12px', userSelect: 'none',
             transform: expanded ? 'rotate(180deg)' : 'none',
             transition: 'transform 200ms ease',
-          }}>▾</div>
+          }}><IconChevronDown size={12} color="#C5C3BB" /></div>
         </div>
       </div>
 
@@ -263,7 +264,7 @@ function TraineeCard({ trainee }) {
             color: '#C5C3BB', fontSize: '13px', userSelect: 'none',
             transform: open ? 'rotate(180deg)' : 'none',
             transition: 'transform 200ms ease',
-          }}>▾</div>
+          }}><IconChevronDown size={12} color="#C5C3BB" /></div>
         </div>
       </div>
 

@@ -4,6 +4,7 @@
  */
 
 import { useState, useMemo } from 'react'
+import { IconAlertTriangle, IconX } from '../../components/icons'
 import { leadsByAgent, AGENT_MAP, tasksByClient } from '../../data/mockData'
 
 const AGENT_ID  = 'a-001'
@@ -73,7 +74,7 @@ function LeadDetailDrawer({ lead, onClose, onUpdateStatus, onUpdateNotes }) {
           <button onClick={onClose} style={d.closeBtn}
             onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F0EDE6'}
             onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F5F3EF'}
-          >✕</button>
+          ><IconX size={12} color="#6B6A63" /></button>
         </div>
 
         {/* Stage + meta */}
@@ -100,7 +101,7 @@ function LeadDetailDrawer({ lead, onClose, onUpdateStatus, onUpdateNotes }) {
             <span style={d.fieldLabel}>Last contact</span>
             <span style={{ ...d.fieldValue, color: stale ? '#D0342C' : '#1A1A18' }}>
               {lead.lastContact || 'Never'}
-              {stale && ' ⚠'}
+              {stale && <span style={{ marginLeft: '6px', verticalAlign: 'middle' }}><IconAlertTriangle size={12} color="#D0342C" /></span>}
             </span>
           </div>
           <div style={d.row}>
@@ -350,7 +351,7 @@ function ListView({ leads, onSelect, onUpdateStatus }) {
             {/* Last contact */}
             <div style={{ ...lv.cell, ...lv.mono, color: stale ? '#D0342C' : '#6B6A63' }}>
               {lead.lastContact || '—'}
-              {stale && !lead.lastContact && <span style={lv.stalePip}> ⚠</span>}
+              {stale && !lead.lastContact && <span style={lv.stalePip}><IconAlertTriangle size={12} color="#D0342C" /></span>}
             </div>
 
             {/* Days in pipeline */}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { IconLogOut } from '../components/icons'
+import { IconLock, IconLogOut } from '../components/icons'
 import CsvImportModal from '../components/CsvImportModal'
 import { ADMIN, notificationsForAdmin } from '../data/mockData'
 import AdminOverview from './pages/AdminOverview'
@@ -235,7 +235,7 @@ export default function AdminDashboard({ onLogout }) {
         <AdminTopbar activePage={activePage} />
         <main style={styles.content}>
           <div style={styles.banner}>
-            <span style={styles.bannerIcon}>🔒</span>
+            <span style={styles.bannerIcon}><IconLock size={14} color="#2D6A4F" /></span>
             <span style={styles.bannerText}>All client data is encrypted in transit and at rest.</span>
           </div>
           {renderPage()}

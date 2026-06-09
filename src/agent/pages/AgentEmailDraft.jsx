@@ -8,7 +8,7 @@
  */
 
 import { useState } from 'react'
-import { IconSparkle, IconCopy, IconRefresh } from '../../components/icons'
+import { IconAlertTriangle, IconCopy, IconMail, IconRefresh, IconSparkle } from '../../components/icons'
 import { clientsByAgent, policiesByClient } from '../../data/mockData'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -151,7 +151,7 @@ function buildMockDraft(client, emailType, tone, context, policies) {
         : `${greeting}I wanted to reach out with a friendly reminder about a recent premium payment for your ${policyStr}. It looks like we may have missed a payment, and I want to make sure we address this promptly.\n\nGrace periods do apply, so there's no need to worry — but we should connect soon to get this resolved and ensure your coverage remains intact.${ctxNote}\n\n${closing}`,
     },
     'Birthday & Milestone Outreach': {
-      subject: `Happy Birthday, ${first}! 🎉`,
+      subject: `Happy Birthday, ${first}!`,
       body: `${isWarm ? `Hi ${first},\n\nWishing you a wonderful birthday! ` : `Dear ${first},\n\nI wanted to take a moment to wish you a very happy birthday! `}It's a pleasure to be your financial professional at Visionary Financial, and milestones like this are a great reminder of why the protection and planning we have in place matters so much.\n\nYour ${policyStr} ${policies.length > 1 ? 'continue' : 'continues'} to work hard for you and your loved ones. If you've had any life changes recently — a new goal, a big purchase, or a family milestone — I'd love to hear about it and make sure your coverage still fits your needs.${ctxNote}\n\n${isWarm ? `Have an amazing day!\n\nWarmly,\nMarcus Webb\nVisionary Financial — (602) 555-0147` : closing}`,
     },
     'New Product Introduction': {
@@ -219,7 +219,7 @@ function DraftOutput({ draft, loading, error, onRegenerate, onSaveToDrafts }) {
   if (error) return (
     <div style={s.outputCard}>
       <div style={{ padding: '32px', textAlign: 'center' }}>
-        <div style={{ fontSize: '24px', marginBottom: '12px' }}>⚠️</div>
+        <div style={{ marginBottom: '12px', display: 'flex', justifyContent: 'center' }}><IconAlertTriangle size={24} color="#D0342C" /></div>
         <div style={s.errorTitle}>Generation failed</div>
         <div style={s.errorMsg}>{error}</div>
         <button style={{ ...s.primaryBtn, marginTop: '16px' }} onClick={onRegenerate}>
@@ -232,7 +232,7 @@ function DraftOutput({ draft, loading, error, onRegenerate, onSaveToDrafts }) {
   if (!draft) return (
     <div style={s.outputCard}>
       <div style={s.emptyOutput}>
-        <div style={{ fontSize: '40px', opacity: 0.15, marginBottom: '16px' }}>✉</div>
+        <div style={{ opacity: 0.15, marginBottom: '16px', display: 'flex', justifyContent: 'center' }}><IconMail size={40} color="#9B9A93" /></div>
         <div style={s.emptyTitle}>Your draft will appear here</div>
         <div style={s.emptySub}>
           Configure your email and click Generate Draft to create a personalized email using Claude AI.
@@ -383,7 +383,7 @@ export default function AgentEmailDraft() {
             </select>
             {client && (
               <div style={s.clientHint}>
-                {client.status === 'Active' ? '● Active' : client.status === 'Review Due' ? '◐ Review Due' : '○ At Risk'}
+                {client.status}
                 {' · '}{policies.length} polic{policies.length !== 1 ? 'ies' : 'y'}
                 {' · '}{client.totalCoverage} coverage
               </div>

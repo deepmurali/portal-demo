@@ -4,6 +4,7 @@
  */
 
 import { useState, useMemo } from 'react'
+import { IconAlertTriangle, IconCheck, IconClock, IconRefresh, IconX } from '../../components/icons'
 import { tasksByAgent, clientsByAgent, CLIENT_MAP } from '../../data/mockData'
 
 const AGENT_ID   = 'a-001'
@@ -86,7 +87,7 @@ function TaskDrawer({ task, onClose, onComplete, onUpdate }) {
                 </span>
               )}
               {task.recurring && task.recurring !== 'None' && (
-                <span style={dr.recurBadge}>↻ {task.recurring}</span>
+                <span style={{ ...dr.recurBadge, display: 'inline-flex', alignItems: 'center', gap: '5px' }}><IconRefresh size={10} color="#2D6A4F" /> {task.recurring}</span>
               )}
             </div>
             <div style={dr.taskTitle}>{task.description}</div>
@@ -94,13 +95,19 @@ function TaskDrawer({ task, onClose, onComplete, onUpdate }) {
           <button onClick={onClose} style={dr.closeBtn}
             onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F0EDE6'}
             onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F5F3EF'}
-          >✕</button>
+          ><IconX size={12} color="#6B6A63" /></button>
         </div>
 
         {/* Meta */}
         <div style={dr.section}>
           {[
-            ['Status',    task.completed ? '✓ Completed' : overdue ? '⚠ Overdue' : soon ? '⏰ Due soon' : 'Open'],
+            ['Status', task.completed
+              ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconCheck size={12} color="#2D6A4F" /> Completed</span>
+              : overdue
+              ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconAlertTriangle size={12} color="#D0342C" /> Overdue</span>
+              : soon
+              ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconClock size={12} color="#C47F5A" /> Due soon</span>
+              : 'Open'],
             ['Due date',  task.dueDate],
             ['Client',    client ? client.name : 'No client linked'],
             ['Recurring', task.recurring || 'None'],
@@ -149,7 +156,7 @@ function TaskDrawer({ task, onClose, onComplete, onUpdate }) {
               onMouseEnter={e => e.currentTarget.style.backgroundColor = '#266040'}
               onMouseLeave={e => e.currentTarget.style.backgroundColor = '#2D6A4F'}
             >
-              ✓ Mark Complete
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconCheck size={12} color="#FAF9F6" /> Mark Complete</span>
             </button>
           </div>
         )}
@@ -243,7 +250,7 @@ function CreateTaskModal({ onClose, onSave, clients }) {
       <div style={m.modal} onClick={e => e.stopPropagation()}>
         <div style={m.head}>
           <div style={m.title}>Create Task</div>
-          <button onClick={onClose} style={m.closeBtn}>✕</button>
+          <button onClick={onClose} style={m.closeBtn}><IconX size={12} color="#6B6A63" /></button>
         </div>
 
         <div style={m.body}>
@@ -370,7 +377,7 @@ function TaskRow({ task, onSelect, onComplete, isLast }) {
         onMouseEnter={e => { if (!task.completed) e.currentTarget.style.borderColor = '#2D6A4F' }}
         onMouseLeave={e => { if (!task.completed) e.currentTarget.style.borderColor = '#D4D0C8' }}
       >
-        {task.completed && <span style={{ color: '#FAF9F6', fontSize: '10px', fontWeight: '800' }}>✓</span>}
+        {task.completed && <IconCheck size={12} color="#FAF9F6" />}
       </button>
 
       {/* Main body — clickable */}
@@ -385,7 +392,7 @@ function TaskRow({ task, onSelect, onComplete, isLast }) {
             </span>
           )}
           {task.recurring && task.recurring !== 'None' && (
-            <span style={s.recurBadge}>↻ {task.recurring}</span>
+            <span style={{ ...s.recurBadge, display: 'inline-flex', alignItems: 'center', gap: '5px' }}><IconRefresh size={10} color="#2D6A4F" /> {task.recurring}</span>
           )}
         </div>
         <div style={{
@@ -404,7 +411,7 @@ function TaskRow({ task, onSelect, onComplete, isLast }) {
         color: overdue ? '#D0342C' : soon ? '#C47F5A' : '#9B9A93',
         fontWeight: overdue || soon ? '600' : '400',
       }}>
-        {overdue && '⚠ '}{task.dueDate}
+        {overdue && <span style={{ display: 'inline-flex', verticalAlign: 'middle', marginRight: '4px' }}><IconAlertTriangle size={12} color="#D0342C" /></span>}{task.dueDate}
       </div>
     </div>
   )
@@ -490,7 +497,7 @@ export default function AgentTasks({ onNavigate }) {
               borderColor:     filterStatus === f ? '#1A1A18' : '#E8E6DF',
             }}>
               {f === 'Overdue' && overdueCount > 0
-                ? <><span style={{ color: filterStatus === f ? '#FAF9F6' : '#D0342C', marginRight: '4px' }}>⚠</span>{f} ({overdueCount})</>
+                ? <><span style={{ display: 'inline-flex', verticalAlign: 'middle', marginRight: '4px' }}><IconAlertTriangle size={12} color={filterStatus === f ? '#FAF9F6' : '#D0342C'} /></span>{f} ({overdueCount})</>
                 : f}
             </button>
           ))}
@@ -516,7 +523,7 @@ export default function AgentTasks({ onNavigate }) {
       <div style={s.tableCard}>
         {filtered.length === 0 ? (
           <div style={s.empty}>
-            {filterStatus === 'Overdue' ? 'No overdue tasks 🎉' : 'No tasks match your filters.'}
+            {filterStatus === 'Overdue' ? 'No overdue tasks' : 'No tasks match your filters.'}
           </div>
         ) : (
           filtered.map((task, i) => (

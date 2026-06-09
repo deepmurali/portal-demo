@@ -14,6 +14,7 @@
  */
 
 import { useState } from 'react'
+import { IconCheck, IconChevronDown, IconX } from '../../components/icons'
 import { ADMIN, TRAINING, AGENTS, OWNER } from '../../data/mockData'
 
 const MILESTONES = TRAINING.milestones
@@ -227,7 +228,7 @@ function DetailDrawer({ trainee, onClose }) {
               <div style={s.drawerEmail}>{trainee.email}</div>
             </div>
           </div>
-          <button style={s.closeBtn} onClick={onClose}>✕</button>
+          <button style={s.closeBtn} onClick={onClose}><IconX size={12} color="#6B6A63" /></button>
         </div>
 
         <div style={s.drawerBody}>
@@ -370,7 +371,7 @@ function MilestoneTemplateSection() {
             color: '#C5C3BB', fontSize: '14px', userSelect: 'none',
             transform: open ? 'rotate(180deg)' : 'none',
             transition: 'transform 200ms ease',
-          }}>▾</div>
+          }}><IconChevronDown size={12} color="#C5C3BB" /></div>
         </div>
       </div>
 
@@ -555,7 +556,7 @@ export default function OwnerTraining() {
                         </div>
                       ) : (
                         <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#2D6A4F', fontWeight: '500' }}>
-                          All complete ✓
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconCheck size={12} color="#2D6A4F" /> All complete</span>
                         </span>
                       )}
                     </div>

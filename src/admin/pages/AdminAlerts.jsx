@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { notificationsForAdmin } from '../../data/mockData'
+import { IconBookOpen, IconBriefcase, IconClipboard, IconMail } from '../../components/icons'
 
 const SEED = notificationsForAdmin()
 
 const TYPE_META = {
-  task:     { emoji: '📋', color: '#C47F5A', bg: 'rgba(196,127,90,0.12)', label: 'Task', navId: 'tasks' },
-  lead:     { emoji: '🎯', color: '#2D6A4F', bg: 'rgba(45,106,79,0.12)', label: 'Lead', navId: 'leads' },
-  training: { emoji: '📚', color: '#2D6A4F', bg: 'rgba(45,106,79,0.12)', label: 'Training', navId: 'training' },
-  message:  { emoji: '✉️', color: '#1A1A18', bg: 'rgba(26,26,24,0.08)', label: 'Message', navId: 'messages' },
+  task:     { icon: IconClipboard, color: '#C47F5A', bg: 'rgba(196,127,90,0.12)', label: 'Task', navId: 'tasks' },
+  lead:     { icon: IconBriefcase, color: '#2D6A4F', bg: 'rgba(45,106,79,0.12)', label: 'Lead', navId: 'leads' },
+  training: { icon: IconBookOpen, color: '#2D6A4F', bg: 'rgba(45,106,79,0.12)', label: 'Training', navId: 'training' },
+  message:  { icon: IconMail, color: '#1A1A18', bg: 'rgba(26,26,24,0.08)', label: 'Message', navId: 'messages' },
 }
 
 export default function AdminAlerts({ onNavigate }) {
@@ -73,6 +74,7 @@ export default function AdminAlerts({ onNavigate }) {
       <div style={styles.list}>
         {filtered.map((alert, index) => {
           const meta = TYPE_META[alert.type] || TYPE_META.task
+          const Icon = meta.icon
           return (
             <div
               key={alert.id}
@@ -89,7 +91,7 @@ export default function AdminAlerts({ onNavigate }) {
                 {!alert.read && <div style={styles.readDot} />}
               </div>
               <div style={{ ...styles.iconWrap, backgroundColor: meta.bg }}>
-                <span>{meta.emoji}</span>
+                <Icon size={16} color={meta.color} />
               </div>
               <div style={styles.body}>
                 <div style={styles.message}>{alert.message}</div>

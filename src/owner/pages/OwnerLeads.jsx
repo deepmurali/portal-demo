@@ -4,6 +4,7 @@
  */
 
 import { useState, useMemo } from 'react'
+import { IconAlertTriangle, IconX } from '../../components/icons'
 import { LEADS, AGENTS, AGENT_MAP } from '../../data/mockData'
 
 const TODAY = new Date('2026-06-07')
@@ -69,7 +70,7 @@ function LeadDetailDrawer({ lead, onClose, onUpdateStatus, onReassign }) {
           <button onClick={onClose} style={dr.closeBtn}
             onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F0EDE6'}
             onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F5F3EF'}
-          >✕</button>
+          ><IconX size={12} color="#6B6A63" /></button>
         </div>
 
         <div style={dr.section}>
@@ -88,7 +89,7 @@ function LeadDetailDrawer({ lead, onClose, onUpdateStatus, onReassign }) {
             )],
             ['Source',       <span style={{ ...dr.srcBadge, color: SOURCE_META[lead.source]?.color, backgroundColor: SOURCE_META[lead.source]?.bg }}>{lead.source}</span>],
             ['Created',      lead.createdDate],
-            ['Last contact', <span style={{ color: stale ? '#D0342C' : '#1A1A18' }}>{lead.lastContact || 'Never'}{stale && ' ⚠'}</span>],
+            ['Last contact', <span style={{ color: stale ? '#D0342C' : '#1A1A18' }}>{lead.lastContact || 'Never'}{stale && <span style={{ marginLeft: '6px', verticalAlign: 'middle' }}><IconAlertTriangle size={12} color="#D0342C" /></span>}</span>],
             ['Days in pipeline', daysSince(lead.createdDate) + ' days'],
           ].map(([label, val]) => (
             <div key={label} style={dr.row}>
@@ -352,7 +353,7 @@ export default function OwnerLeads() {
                 <div><span style={{ ...p.badge, color: srcm.color, backgroundColor: srcm.bg }}>{lead.source}</span></div>
                 <div><span style={{ ...p.badge, color: sm.color, backgroundColor: sm.bg }}>{lead.status}</span></div>
                 <div style={{ fontFamily: "'DM Mono', monospace", fontSize: '12px', color: stale ? '#D0342C' : '#6B6A63' }}>
-                  {lead.lastContact || '—'}{stale && ' ⚠'}
+                  {lead.lastContact || '—'}{stale && <span style={{ marginLeft: '6px', verticalAlign: 'middle' }}><IconAlertTriangle size={12} color="#D0342C" /></span>}
                 </div>
                 <div style={{ fontFamily: "'DM Mono', monospace", fontSize: '12px', color: '#1A1A18' }}>{days}d</div>
                 <div style={p.notesCell} title={lead.notes}>{lead.notes}</div>

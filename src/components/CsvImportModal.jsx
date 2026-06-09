@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { IconCheck, IconUpload, IconX } from './icons'
 import { FIELD_LABELS, parseCsv } from './csvImportUtils'
 
 function EmptyPreview() {
@@ -35,7 +36,7 @@ export default function CsvImportModal({ isOpen, onClose }) {
   const hasPreview = mappedHeaders.length > 0 && previewRows.length > 0
 
   const buttonLabel = useMemo(() => {
-    if (success) return '✓ 24 records imported successfully'
+    if (success) return '24 records imported successfully'
     if (importing) return 'Importing records…'
     return 'Confirm Import'
   }, [importing, success])
@@ -88,7 +89,7 @@ export default function CsvImportModal({ isOpen, onClose }) {
             onMouseEnter={event => { event.currentTarget.style.backgroundColor = '#F0EDE6' }}
             onMouseLeave={event => { event.currentTarget.style.backgroundColor = '#FAF9F6' }}
           >
-            ✕
+            <IconX size={14} color="#6B6A63" />
           </button>
         </div>
 
@@ -106,7 +107,7 @@ export default function CsvImportModal({ isOpen, onClose }) {
               style={{ display: 'none' }}
               onChange={handleFileChange}
             />
-            <div style={styles.uploadIcon}>⇪</div>
+            <div style={styles.uploadIcon}><IconUpload size={20} color="#C47F5A" /></div>
             <div style={styles.uploadTitle}>{fileName || 'Choose a CSV file'}</div>
             <div style={styles.uploadText}>Accepts comma-separated spreadsheet exports only</div>
           </label>
@@ -169,6 +170,7 @@ export default function CsvImportModal({ isOpen, onClose }) {
             disabled={!hasPreview || importing || success}
             onClick={handleConfirm}
           >
+            {success && <IconCheck size={14} color="#FAF9F6" />}
             {buttonLabel}
           </button>
           <button

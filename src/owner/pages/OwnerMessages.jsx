@@ -13,7 +13,7 @@
  */
 
 import { useState, useRef, useEffect } from 'react'
-import { IconSend, IconX } from '../../components/icons'
+import { IconMail, IconSend, IconX } from '../../components/icons'
 import { MESSAGES, AGENTS, OWNER } from '../../data/mockData'
 
 const MY_ID    = 'u-owner'
@@ -408,7 +408,7 @@ export default function OwnerMessages() {
             </>
           ) : (
             <div style={s.emptyPanel}>
-              <div style={s.emptyIcon}>✉</div>
+              <div style={s.emptyIcon}><IconMail size={34} color="#9B9A93" /></div>
               <div style={s.emptyTitle}>Select a conversation</div>
               <div style={s.emptySub}>Choose a thread to view and reply.</div>
             </div>

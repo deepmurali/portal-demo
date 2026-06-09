@@ -178,7 +178,7 @@ function buildMockDraft(client, emailType, tone, context, policies) {
 // Draft output panel
 // ─────────────────────────────────────────────────────────────────────────────
 
-function DraftOutput({ draft, loading, error, onRegenerate, onSaveToDrafts }) {
+function DraftOutput({ draft, loading, error, onRegenerate, onSaveToGmail, gmailStatus, gmailConnectUrl }) {
   const [copied,   setCopied]   = useState(false)
   const [editing,  setEditing]  = useState(false)
   const [subject,  setSubject]  = useState(draft?.subject ?? '')
@@ -268,8 +268,40 @@ function DraftOutput({ draft, loading, error, onRegenerate, onSaveToDrafts }) {
             <IconCopy size={13} color={copied ? '#2D6A4F' : '#6B6A63'} />
             {copied ? 'Copied!' : 'Copy'}
           </button>
+          <button
+            style={{
+              ...s.actionBtn,
+              ...(gmailStatus === 'saved'
+                ? { backgroundColor: 'rgba(45,106,79,0.08)', borderColor: 'rgba(45,106,79,0.2)', color: '#2D6A4F' }
+                : { backgroundColor: '#1A1A18', borderColor: '#1A1A18', color: '#FAF9F6' }),
+            }}
+            disabled={gmailStatus === 'saving' || gmailStatus === 'saved'}
+            onClick={() => onSaveToGmail && onSaveToGmail(subject, body)}
+            onMouseEnter={e => { if (gmailStatus === 'idle') e.currentTarget.style.backgroundColor = '#333330' }}
+            onMouseLeave={e => { if (gmailStatus === 'idle') e.currentTarget.style.backgroundColor = '#1A1A18' }}
+          >
+            <IconMail size={13} color={gmailStatus === 'saved' ? '#2D6A4F' : '#FAF9F6'} />
+            {gmailStatus === 'saving' ? 'Saving…' : gmailStatus === 'saved' ? 'Saved to Gmail' : 'Save to Gmail'}
+          </button>
         </div>
       </div>
+
+      {/* Gmail status */}
+      {gmailStatus === 'error' && (
+        <div style={{ margin: '0 20px 12px', padding: '10px 14px', backgroundColor: '#FEF2F0', border: '1px solid #FCCFC9', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+          <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#C0392B' }}>
+            Gmail not connected.
+          </span>
+          {gmailConnectUrl && (
+            <button
+              style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '12px', fontWeight: '600', color: '#FAF9F6', backgroundColor: '#1A1A18', border: 'none', borderRadius: '6px', padding: '5px 10px', cursor: 'pointer', whiteSpace: 'nowrap' }}
+              onClick={() => window.open(gmailConnectUrl, '_blank', 'noopener,noreferrer')}
+            >
+              Connect Gmail →
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Subject */}
       <div style={s.subjectRow}>
@@ -313,6 +345,9 @@ export default function AgentEmailDraft() {
   const [draft,       setDraft]       = useState(null)
   const [loading,     setLoading]     = useState(false)
   const [error,       setError]       = useState(null)
+  // Gmail draft state
+  const [gmailStatus,     setGmailStatus]     = useState('idle') // idle | saving | saved | error
+  const [gmailConnectUrl, setGmailConnectUrl] = useState('')
   // Recent drafts (up to 3)
   const [history,     setHistory]     = useState([])
 
@@ -338,6 +373,8 @@ export default function AgentEmailDraft() {
         result = buildMockDraft(client, emailType, tone, context, policies)
       }
       setDraft(result)
+      setGmailStatus('idle')
+      setGmailConnectUrl('')
       setHistory(prev => [
         { ...result, client: client.name, type: emailType, ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
         ...prev.slice(0, 2),
@@ -346,6 +383,27 @@ export default function AgentEmailDraft() {
       setError(err.message)
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function saveToGmail(subject, body) {
+    if (!client || gmailStatus === 'saving' || gmailStatus === 'saved') return
+    setGmailStatus('saving')
+    setGmailConnectUrl('')
+    try {
+      const res = await fetch('http://localhost:3001/api/gmail/drafts', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ to: client.email, subject, body }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        if (data.authUrl) setGmailConnectUrl(data.authUrl)
+        throw new Error(data.error ?? `HTTP ${res.status}`)
+      }
+      setGmailStatus('saved')
+    } catch {
+      setGmailStatus('error')
     }
   }
 
@@ -467,6 +525,9 @@ export default function AgentEmailDraft() {
           loading={loading}
           error={error}
           onRegenerate={generate}
+          onSaveToGmail={saveToGmail}
+          gmailStatus={gmailStatus}
+          gmailConnectUrl={gmailConnectUrl}
         />
       </div>
 

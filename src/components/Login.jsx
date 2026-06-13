@@ -1,416 +1,274 @@
-/**
- * Login.jsx — Authentication screen for Visionary Financial
- * Client:     visionaryclient@gmail.com    / password123
- * Agent:      visionary.agent1@gmail.com   / agent123
- * Lead Agent: trainer@visionaryfinancial.com / trainer123
- * Admin:      admin@visionaryfinancial.com  / admin123
- */
-
-import { useState } from 'react'
-
-const CLIENT_LOGIN_EMAIL     = 'visionaryclient@gmail.com'
-const AGENT_LOGIN_EMAIL      = 'visionary.agent1@gmail.com'
-const LEAD_AGENT_LOGIN_EMAIL = 'trainer@visionaryfinancial.com'
-const ADMIN_LOGIN_EMAIL      = 'admin@visionaryfinancial.com'
-
-const PORTAL_LABELS = {
-  client: 'Client Portal',
-  agent:  'Agent Portal',
-  admin:  'Admin Portal',
-}
-
-const PLACEHOLDERS = {
-  client: CLIENT_LOGIN_EMAIL,
-  agent:  AGENT_LOGIN_EMAIL,
-  admin:  ADMIN_LOGIN_EMAIL,
-}
-
-const HEADINGS = {
-  client: 'Welcome back',
-  agent:  'Agent sign in',
-  admin:  'Admin sign in',
-}
-
-const SUBHEADINGS = {
-  client: 'Sign in to access your policies and documents.',
-  agent:  'Sign in to your agent dashboard and manage your book of business.',
-  admin:  'Sign in to manage operations, onboarding, and training across the firm.',
-}
-
 export default function Login({ onLogin, onAgentLogin, onAdminLogin }) {
-  const [mode, setMode] = useState('client')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [focusedField, setFocusedField] = useState(null)
-
-  const handleModeSwitch = (newMode) => {
-    if (newMode === mode) return
-    setMode(newMode)
-    setEmail('')
-    setPassword('')
-    setError('')
-  }
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    setError('')
-    setLoading(true)
-
-    await new Promise(resolve => setTimeout(resolve, 600))
-
-    const normalizedEmail = email.trim().toLowerCase()
-
-    if (mode === 'client') {
-      if (normalizedEmail === CLIENT_LOGIN_EMAIL && password === 'password123') {
-        onLogin()
-      } else {
-        setError('Invalid email or password. Please try again.')
-        setLoading(false)
-      }
-    } else if (mode === 'agent') {
-      if (normalizedEmail === AGENT_LOGIN_EMAIL && password === 'agent123') {
-        onAgentLogin('agent')
-      } else if (normalizedEmail === LEAD_AGENT_LOGIN_EMAIL && password === 'trainer123') {
-        onAgentLogin('lead_agent')
-      } else {
-        setError('Invalid agent credentials. Please try again.')
-        setLoading(false)
-      }
-    } else if (mode === 'admin') {
-      if (normalizedEmail === ADMIN_LOGIN_EMAIL && password === 'admin123') {
-        onAdminLogin()
-      } else {
-        setError('Invalid admin credentials. Please try again.')
-        setLoading(false)
-      }
-    }
-  }
+  const CARDS = [
+    {
+      icon: (
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      ),
+      label: 'Client Portal',
+      description: 'Experience the policyholder view — browse policies, documents, and advisor access.',
+      btnLabel: 'Enter as Client',
+      accent: '#6366F1',
+      accentBg: 'rgba(99,102,241,0.08)',
+      onEnter: () => onLogin(),
+    },
+    {
+      icon: (
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"/>
+          <path d="M8 21h8M12 17v4"/>
+        </svg>
+      ),
+      label: 'Agent Portal',
+      description: 'Explore agent workflows — AI email drafts, meeting prep, client management, and leads.',
+      btnLabel: 'Enter as Agent',
+      accent: '#6366F1',
+      accentBg: 'rgba(99,102,241,0.08)',
+      onEnter: () => onAgentLogin('agent'),
+    },
+    {
+      icon: (
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      ),
+      label: 'Admin Portal',
+      description: 'View system administration — oversight of agents, onboarding, training, and alerts.',
+      btnLabel: 'Enter as Admin',
+      accent: '#6366F1',
+      accentBg: 'rgba(99,102,241,0.08)',
+      onEnter: () => onAdminLogin(),
+    },
+  ]
 
   return (
     <div style={styles.page}>
-      <div style={styles.card}>
 
-        {/* ── Logo ── */}
-        <div style={styles.logoArea}>
-          <div style={styles.logoMark}>
-            <span style={styles.logoMonogram}>VF</span>
-          </div>
-          <div style={styles.logoText}>Visionary Financial</div>
-          <div style={styles.logoSub}>{PORTAL_LABELS[mode]}</div>
+      {/* ── Hero ── */}
+      <div style={styles.hero}>
+        <div style={styles.logoMark}>
+          <span style={styles.logoMonogram}>FP</span>
         </div>
-
-        {/* ── Mode toggle ── */}
-        <div style={styles.toggleRow}>
-          <button
-            type="button"
-            onClick={() => handleModeSwitch('client')}
-            style={{ ...styles.toggleBtn, ...(mode === 'client' ? styles.toggleBtnActive : {}) }}
-          >
-            Client
-          </button>
-          <button
-            type="button"
-            onClick={() => handleModeSwitch('agent')}
-            style={{ ...styles.toggleBtn, ...(mode === 'agent' ? styles.toggleBtnActive : {}) }}
-          >
-            Agent
-          </button>
-          <button
-            type="button"
-            onClick={() => handleModeSwitch('admin')}
-            style={{ ...styles.toggleBtn, ...(mode === 'admin' ? styles.toggleBtnActive : {}) }}
-          >
-            Admin
-          </button>
+        <h1 style={styles.productName}>FinPortal Pro</h1>
+        <p style={styles.tagline}>AI-enabled financial services portal — interactive demo</p>
+        <div style={styles.demoBadge}>
+          <span style={styles.demoDot} />
+          Demo Mode — no credentials required
         </div>
+      </div>
 
-        <div style={styles.divider} />
+      {/* ── Cards ── */}
+      <div style={styles.cards}>
+        {CARDS.map(card => (
+          <DemoCard key={card.label} {...card} />
+        ))}
+      </div>
 
-        <h1 style={styles.heading}>{HEADINGS[mode]}</h1>
-        <p style={styles.subheading}>{SUBHEADINGS[mode]}</p>
-
-        {/* ── Error message ── */}
-        {error && (
-          <div style={styles.error}>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <circle cx="8" cy="8" r="7" stroke="#C0392B" strokeWidth="1.5"/>
-              <path d="M8 4.5V8.5" stroke="#C0392B" strokeWidth="1.5" strokeLinecap="round"/>
-              <circle cx="8" cy="11" r="0.75" fill="#C0392B"/>
-            </svg>
-            {error}
-          </div>
-        )}
-
-        {/* ── Form ── */}
-        <form onSubmit={handleSubmit} noValidate>
-          <div style={styles.field}>
-            <div style={styles.labelRow}>
-              <label htmlFor="email" style={styles.label}>Email address</label>
-            </div>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              placeholder={PLACEHOLDERS[mode]}
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              onFocus={() => setFocusedField('email')}
-              onBlur={() => setFocusedField(null)}
-              style={{ ...styles.input, ...(focusedField === 'email' ? styles.inputFocus : {}) }}
-              disabled={loading}
-            />
-          </div>
-
-          <div style={styles.field}>
-            <div style={styles.labelRow}>
-              <label htmlFor="password" style={styles.label}>Password</label>
-            </div>
-            <input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              placeholder="••••••••"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              onFocus={() => setFocusedField('password')}
-              onBlur={() => setFocusedField(null)}
-              style={{ ...styles.input, ...(focusedField === 'password' ? styles.inputFocus : {}) }}
-              disabled={loading}
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="btn-pressable"
-            disabled={loading}
-            style={{ ...styles.button, ...(loading ? styles.buttonLoading : {}) }}
-            onMouseEnter={e => { if (!loading) e.target.style.backgroundColor = '#333330' }}
-            onMouseLeave={e => { if (!loading) e.target.style.backgroundColor = '#1A1A18' }}
-          >
-            {loading ? 'Signing in…' : 'Sign In'}
-          </button>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginTop: '14px' }}>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9B9A93" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-            </svg>
-            <span style={{ fontFamily: "'DM Sans',sans-serif", fontSize: '12px', color: '#9B9A93' }}>
-              256-bit encrypted · SOC 2 compliant infrastructure
-            </span>
-          </div>
-        </form>
-
-        <div style={styles.footer}>
-          Secure 256-bit SSL connection · Visionary Financial LLC<br />
-          Need help? Contact <span style={{ color: '#C47F5A' }}>support@visionaryfinancial.com</span>
-        </div>
+      {/* ── Footer ── */}
+      <div style={styles.footer}>
+        FinPortal Pro · Demo Environment · Not for production use
       </div>
     </div>
   )
 }
 
+function DemoCard({ icon, label, description, btnLabel, accent, accentBg, onEnter }) {
+  return (
+    <div style={styles.card}>
+      <div style={{ ...styles.cardIcon, backgroundColor: accentBg, color: accent }}>
+        {icon}
+      </div>
+      <div style={styles.cardLabel}>{label}</div>
+      <p style={styles.cardDesc}>{description}</p>
+      <EnterButton label={btnLabel} accent={accent} onEnter={onEnter} />
+    </div>
+  )
+}
+
+function EnterButton({ label, accent, onEnter }) {
+  const [hovered, setHovered] = React.useState(false)
+  return (
+    <button
+      className="btn-pressable"
+      onClick={onEnter}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        ...styles.enterBtn,
+        backgroundColor: hovered ? '#4F46E5' : accent,
+      }}
+    >
+      {label}
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M5 12h14M12 5l7 7-7 7"/>
+      </svg>
+    </button>
+  )
+}
+
+// Need React for useState in EnterButton
+import React from 'react'
+
 const styles = {
   page: {
     minHeight: '100vh',
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#F8F9FA',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: '24px',
+    padding: '48px 24px',
+    gap: '40px',
   },
 
-  card: {
-    width: '100%',
-    maxWidth: '420px',
-    backgroundColor: '#FFFFFF',
-    borderRadius: '16px',
-    border: '1px solid #E8E6DF',
-    boxShadow: '0 4px 24px rgba(0,0,0,0.06), 0 1px 4px rgba(0,0,0,0.04)',
-    padding: '48px 40px',
-  },
-
-  logoArea: {
+  hero: {
     textAlign: 'center',
-    marginBottom: '28px',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: '12px',
   },
 
   logoMark: {
-    width: '48px',
-    height: '48px',
-    backgroundColor: '#C47F5A',
-    borderRadius: '12px',
+    width: '60px',
+    height: '60px',
+    backgroundColor: '#6366F1',
+    borderRadius: '16px',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    margin: '0 auto 16px',
+    marginBottom: '4px',
+    boxShadow: '0 4px 16px rgba(99,102,241,0.30)',
   },
 
   logoMonogram: {
-    fontFamily: "'Playfair Display', Georgia, serif",
-    fontSize: '18px',
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '22px',
     fontWeight: '700',
-    color: '#FAF9F6',
+    color: '#FFFFFF',
     letterSpacing: '0.02em',
     lineHeight: 1,
     userSelect: 'none',
   },
 
-  logoText: {
+  productName: {
     fontFamily: "'Playfair Display', Georgia, serif",
-    fontSize: '20px',
-    fontWeight: '600',
-    color: '#1A1A18',
-    letterSpacing: '-0.01em',
-    marginBottom: '4px',
+    fontSize: '36px',
+    fontWeight: '700',
+    color: '#0F172A',
+    letterSpacing: '-0.03em',
+    margin: 0,
+    lineHeight: 1.15,
   },
 
-  logoSub: {
+  tagline: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px',
-    color: '#6B6A63',
-    letterSpacing: '0.06em',
-    textTransform: 'uppercase',
-    fontWeight: '500',
-    transition: 'color 150ms ease',
-  },
-
-  toggleRow: {
-    display: 'flex',
-    gap: '4px',
-    backgroundColor: '#F5F3EF',
-    borderRadius: '10px',
-    padding: '4px',
-    marginBottom: '24px',
-  },
-
-  toggleBtn: {
-    flex: 1,
-    height: '34px',
-    border: 'none',
-    borderRadius: '7px',
-    backgroundColor: 'transparent',
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px',
-    fontWeight: '500',
-    color: '#6B6A63',
-    cursor: 'pointer',
-    transition: 'background-color 150ms ease, color 150ms ease, box-shadow 150ms ease',
-  },
-
-  toggleBtnActive: {
-    backgroundColor: '#FFFFFF',
-    color: '#1A1A18',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04)',
-  },
-
-  divider: {
-    borderTop: '1px solid #E8E6DF',
-    marginBottom: '28px',
-  },
-
-  heading: {
-    fontFamily: "'Playfair Display', Georgia, serif",
-    fontSize: '24px',
-    fontWeight: '600',
-    color: '#1A1A18',
-    marginBottom: '8px',
-    letterSpacing: '-0.02em',
-  },
-
-  subheading: {
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px',
-    color: '#6B6A63',
-    marginBottom: '28px',
+    fontSize: '16px',
+    color: '#64748B',
+    margin: 0,
     lineHeight: '1.5',
   },
 
-  field: {
-    marginBottom: '20px',
-  },
-
-  labelRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    marginBottom: '8px',
-  },
-
-  label: {
+  demoBadge: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '7px',
+    padding: '6px 14px',
+    backgroundColor: 'rgba(99,102,241,0.08)',
+    border: '1px solid rgba(99,102,241,0.2)',
+    borderRadius: '20px',
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px',
+    fontSize: '12px',
     fontWeight: '500',
-    color: '#1A1A18',
-    letterSpacing: '0.01em',
+    color: '#6366F1',
+    marginTop: '4px',
   },
 
-  input: {
+  demoDot: {
+    display: 'inline-block',
+    width: '6px',
+    height: '6px',
+    borderRadius: '50%',
+    backgroundColor: '#6366F1',
+    flexShrink: 0,
+  },
+
+  cards: {
+    display: 'flex',
+    gap: '20px',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    maxWidth: '960px',
     width: '100%',
-    height: '44px',
-    padding: '0 14px',
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '15px',
-    color: '#1A1A18',
-    backgroundColor: '#FAF9F6',
-    border: '1px solid #E8E6DF',
-    borderRadius: '8px',
-    outline: 'none',
-    transition: 'border-color 150ms ease, box-shadow 150ms ease',
-    boxSizing: 'border-box',
   },
 
-  inputFocus: {
-    borderColor: '#C47F5A',
-    boxShadow: '0 0 0 3px rgba(196, 127, 90, 0.12)',
+  card: {
+    flex: '1 1 260px',
+    maxWidth: '300px',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid #E2E8F0',
+    borderRadius: '18px',
+    padding: '32px 28px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '14px',
+    boxShadow: '0 2px 8px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.04)',
   },
 
-  error: {
+  cardIcon: {
+    width: '54px',
+    height: '54px',
+    borderRadius: '14px',
     display: 'flex',
     alignItems: 'center',
-    gap: '8px',
-    padding: '12px 14px',
-    backgroundColor: '#FEF2F0',
-    border: '1px solid #FCCFC9',
-    borderRadius: '8px',
-    marginBottom: '20px',
-    fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px',
-    color: '#C0392B',
+    justifyContent: 'center',
+    flexShrink: 0,
   },
 
-  button: {
-    width: '100%',
-    height: '46px',
-    backgroundColor: '#1A1A18',
-    color: '#FAF9F6',
-    border: 'none',
-    borderRadius: '8px',
+  cardLabel: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '15px',
-    fontWeight: '500',
+    fontSize: '18px',
+    fontWeight: '700',
+    color: '#0F172A',
+    letterSpacing: '-0.01em',
+    marginTop: '2px',
+  },
+
+  cardDesc: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '14px',
+    color: '#64748B',
+    lineHeight: '1.6',
+    margin: 0,
+    flex: 1,
+  },
+
+  enterBtn: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '8px',
+    width: '100%',
+    height: '44px',
+    backgroundColor: '#6366F1',
+    color: '#FFFFFF',
+    border: 'none',
+    borderRadius: '10px',
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '14px',
+    fontWeight: '600',
     cursor: 'pointer',
     transition: 'background-color 150ms ease, transform 100ms ease-out',
     letterSpacing: '0.01em',
-    position: 'relative',
-    overflow: 'hidden',
-  },
-
-  buttonLoading: {
-    background: 'linear-gradient(90deg, #1A1A18 25%, #333330 50%, #1A1A18 75%)',
-    backgroundSize: '200% 100%',
-    animation: 'shimmer 0.8s ease infinite',
-    cursor: 'not-allowed',
+    marginTop: '6px',
   },
 
   footer: {
-    textAlign: 'center',
-    marginTop: '28px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
-    lineHeight: '1.6',
+    color: '#94A3B8',
+    textAlign: 'center',
   },
 }

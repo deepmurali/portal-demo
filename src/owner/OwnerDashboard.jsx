@@ -1,7 +1,7 @@
 /**
  * OwnerDashboard.jsx — Layout shell for the Owner portal.
  * Fixed 240px sidebar + sticky topbar + scrollable main.
- * Elli Kim's command center.
+ * Sarah Mitchell's command center.
  */
 
 import { useState } from 'react'
@@ -55,11 +55,11 @@ const stub = {
   },
   title: {
     fontFamily: "'Playfair Display', Georgia, serif",
-    fontSize: '26px', fontWeight: '600', color: '#1A1A18',
+    fontSize: '26px', fontWeight: '600', color: '#0F172A',
   },
   sub: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '15px', color: '#6B6A63', lineHeight: '1.6',
+    fontSize: '15px', color: '#64748B', lineHeight: '1.6',
   },
 }
 
@@ -76,6 +76,11 @@ function OwnerTopbar({ activePage }) {
     <header style={ts.topbar}>
       <div style={ts.pageTitle}>{label}</div>
       <div style={ts.right}>
+        <div style={ts.demoBadge}>
+          <span style={ts.demoDot} />
+          Demo Mode
+        </div>
+        <div style={ts.divider} />
         {ownerAlerts > 0 && (
           <div style={ts.alertChip}>
             <span style={ts.alertDot} />
@@ -84,8 +89,8 @@ function OwnerTopbar({ activePage }) {
         )}
         <div style={ts.divider} />
         <div style={ts.userChip}>
-          <div style={ts.avatar}>EK</div>
-          <span style={ts.userName}>Elli Kim</span>
+          <div style={ts.avatar}>SM</div>
+          <span style={ts.userName}>Sarah Mitchell</span>
           <span style={ts.userRole}>Owner</span>
         </div>
       </div>
@@ -98,17 +103,19 @@ const ts = {
     position: 'fixed', top: 0, left: '240px', right: 0, zIndex: 100,
     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
     padding: '0 48px', height: '56px',
-    backgroundColor: 'rgba(250,249,246,0.92)',
+    backgroundColor: 'rgba(248,249,250,0.92)',
     backdropFilter: 'blur(12px)',
     WebkitBackdropFilter: 'blur(12px)',
-    borderBottom: '1px solid #E8E6DF',
+    borderBottom: '1px solid #E2E8F0',
   },
   pageTitle: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px', fontWeight: '600',
-    color: '#6B6A63', letterSpacing: '0.04em', textTransform: 'uppercase',
+    color: '#64748B', letterSpacing: '0.04em', textTransform: 'uppercase',
   },
   right: { display: 'flex', alignItems: 'center', gap: '14px' },
+  demoBadge: { display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '3px 10px', backgroundColor: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)', borderRadius: '20px', fontFamily: "'DM Sans', sans-serif", fontSize: '11px', fontWeight: '600', color: '#6366F1' },
+  demoDot: { display: 'inline-block', width: '5px', height: '5px', borderRadius: '50%', backgroundColor: '#6366F1', flexShrink: 0 },
   alertChip: {
     display: 'flex', alignItems: 'center', gap: '6px',
     fontFamily: "'DM Sans', sans-serif",
@@ -121,23 +128,23 @@ const ts = {
     width: '6px', height: '6px', borderRadius: '50%',
     backgroundColor: '#D0342C',
   },
-  divider: { width: '1px', height: '18px', backgroundColor: '#E8E6DF' },
+  divider: { width: '1px', height: '18px', backgroundColor: '#E2E8F0' },
   userChip: { display: 'flex', alignItems: 'center', gap: '8px' },
   avatar: {
     width: '28px', height: '28px',
-    backgroundColor: '#C47F5A', borderRadius: '50%',
+    backgroundColor: '#6366F1', borderRadius: '50%',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '10px', fontWeight: '600', color: '#FAF9F6',
+    fontSize: '10px', fontWeight: '600', color: '#F8F9FA',
   },
   userName: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', fontWeight: '500', color: '#1A1A18',
+    fontSize: '13px', fontWeight: '500', color: '#0F172A',
   },
   userRole: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', color: '#9B9A93',
-    backgroundColor: '#F0EDE6', borderRadius: '4px', padding: '1px 6px',
+    fontSize: '11px', color: '#94A3B8',
+    backgroundColor: '#F1F5F9', borderRadius: '4px', padding: '1px 6px',
   },
 }
 
@@ -171,9 +178,9 @@ export default function OwnerDashboard({ onLogout }) {
       <aside style={styles.sidebar}>
 
         <div style={styles.logoArea}>
-          <div style={styles.logoMark}><span style={styles.logoMonogram}>VF</span></div>
+          <div style={styles.logoMark}><span style={styles.logoMonogram}>FP</span></div>
           <div>
-            <div style={styles.logoName}>Visionary Financial</div>
+            <div style={styles.logoName}>FinPortal Pro</div>
             <div style={styles.logoTagline}>Owner Portal</div>
           </div>
         </div>
@@ -194,7 +201,7 @@ export default function OwnerDashboard({ onLogout }) {
                 <span style={{ ...styles.activeBorder, opacity: isActive ? 1 : 0 }} />
                 <span style={{
                   ...styles.navLabel,
-                  color: isActive ? '#FAF9F6' : 'rgba(250,249,246,0.6)',
+                  color: isActive ? '#F8F9FA' : 'rgba(248,249,250,0.6)',
                   fontWeight: isActive ? '500' : '400',
                 }}>
                   {label}
@@ -208,9 +215,9 @@ export default function OwnerDashboard({ onLogout }) {
 
         {/* Owner chip */}
         <div style={styles.ownerChip}>
-          <div style={styles.ownerAvatar}>EK</div>
+          <div style={styles.ownerAvatar}>SM</div>
           <div style={styles.ownerInfo}>
-            <div style={styles.ownerName}>Elli Kim</div>
+            <div style={styles.ownerName}>Sarah Mitchell</div>
             <div style={styles.ownerRole}>Owner</div>
           </div>
           <div style={styles.onlineDot} />
@@ -248,12 +255,12 @@ export default function OwnerDashboard({ onLogout }) {
 const styles = {
   root: {
     display: 'flex', minHeight: '100vh',
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#F8F9FA',
   },
 
   sidebar: {
     position: 'fixed', top: 0, left: 0, bottom: 0,
-    width: '240px', backgroundColor: '#1A1A18',
+    width: '240px', backgroundColor: '#0F172A',
     display: 'flex', flexDirection: 'column',
     padding: '24px 0 20px', zIndex: 50,
     borderRight: '1px solid rgba(255,255,255,0.06)',
@@ -265,7 +272,7 @@ const styles = {
   },
 
   logoMark: {
-    width: '36px', height: '36px', backgroundColor: '#C47F5A',
+    width: '36px', height: '36px', backgroundColor: '#6366F1',
     borderRadius: '9px', display: 'flex',
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
@@ -273,18 +280,18 @@ const styles = {
   logoMonogram: {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '14px', fontWeight: '700',
-    color: '#FAF9F6', letterSpacing: '0.02em', lineHeight: 1, userSelect: 'none',
+    color: '#F8F9FA', letterSpacing: '0.02em', lineHeight: 1, userSelect: 'none',
   },
 
   logoName: {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '14px', fontWeight: '600',
-    color: '#FAF9F6', letterSpacing: '-0.01em', lineHeight: '1.2',
+    color: '#F8F9FA', letterSpacing: '-0.01em', lineHeight: '1.2',
   },
 
   logoTagline: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', color: 'rgba(250,249,246,0.4)',
+    fontSize: '11px', color: 'rgba(248,249,250,0.4)',
     letterSpacing: '0.05em', textTransform: 'uppercase',
     fontWeight: '500', marginTop: '1px',
   },
@@ -303,11 +310,11 @@ const styles = {
     position: 'relative', transition: 'background-color 150ms ease', overflow: 'hidden',
   },
 
-  navItemActive: { backgroundColor: 'rgba(196,127,90,0.12)' },
+  navItemActive: { backgroundColor: 'rgba(99,102,241,0.12)' },
 
   activeBorder: {
     position: 'absolute', left: 0, top: '6px', bottom: '6px',
-    width: '3px', backgroundColor: '#C47F5A',
+    width: '3px', backgroundColor: '#6366F1',
     borderRadius: '0 3px 3px 0', transition: 'opacity 150ms ease',
   },
 
@@ -324,24 +331,24 @@ const styles = {
   },
 
   ownerAvatar: {
-    width: '34px', height: '34px', backgroundColor: '#C47F5A',
+    width: '34px', height: '34px', backgroundColor: '#6366F1',
     borderRadius: '50%', display: 'flex',
     alignItems: 'center', justifyContent: 'center',
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', fontWeight: '600', color: '#FAF9F6', flexShrink: 0,
+    fontSize: '12px', fontWeight: '600', color: '#F8F9FA', flexShrink: 0,
   },
 
   ownerInfo: { flex: 1, minWidth: 0 },
 
   ownerName: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', fontWeight: '500', color: '#FAF9F6',
+    fontSize: '12px', fontWeight: '500', color: '#F8F9FA',
     whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
   },
 
   ownerRole: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', color: 'rgba(250,249,246,0.4)', marginTop: '1px',
+    fontSize: '11px', color: 'rgba(248,249,250,0.4)', marginTop: '1px',
   },
 
   onlineDot: {
@@ -360,7 +367,7 @@ const styles = {
 
   logoutLabel: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', color: 'rgba(250,249,246,0.4)',
+    fontSize: '13px', color: 'rgba(248,249,250,0.4)',
   },
 
   main: {

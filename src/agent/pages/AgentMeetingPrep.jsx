@@ -20,7 +20,7 @@ async function callAnthropicForBrief(client, meetingType, agentNotes, policies, 
   const policyDetails = policies.map(p => `  • ${p.type}: ${p.coverage} (${p.status})`).join('\n') || '  • None on file'
   const taskDetails   = tasks.map(t => `  • ${t.description} — due ${t.dueDate}`).join('\n') || '  • None'
 
-  const prompt = `You are Marcus Webb, a Financial Professional at Visionary Financial in Phoenix, AZ.
+  const prompt = `You are Marcus Webb, a Financial Professional at FinPortal Pro in Phoenix, AZ.
 Prepare a pre-meeting brief for a ${meetingType} with ${client.name}.
 
 CLIENT:
@@ -152,7 +152,7 @@ function buildBrief(client, meetingType, meetingDate, agentNotes) {
     ],
 
     'Discovery / Needs Assessment': [
-      `Introduce Visionary Financial's approach: holistic protection planning, not just product sales`,
+      `Introduce FinPortal Pro's approach: holistic protection planning, not just product sales`,
       `Income replacement discovery — ${first}'s occupation (${client.occupation}) suggests ${client.occupation.toLowerCase().includes('owner') || client.occupation.toLowerCase().includes('contractor') ? 'business continuity and key-person considerations' : 'income protection through disability or life coverage'}`,
       `Family protection gap analysis — determine target coverage based on income, dependents, and liabilities`,
       `Timeline and goals: short-term protection needs vs. long-term wealth accumulation`,
@@ -362,7 +362,7 @@ function BriefOutput({ brief, loading, onRegenerate }) {
   if (!brief) return (
     <div style={s.outputCard}>
       <div style={s.emptyState}>
-        <div style={{ opacity: 0.12, marginBottom: '16px', display: 'flex', justifyContent: 'center' }}><IconClipboard size={44} color="#9B9A93" /></div>
+        <div style={{ opacity: 0.12, marginBottom: '16px', display: 'flex', justifyContent: 'center' }}><IconClipboard size={44} color="#94A3B8" /></div>
         <div style={s.emptyTitle}>Your meeting brief will appear here</div>
         <div style={s.emptySub}>
           Select a client and meeting type, then click Generate Brief for a personalized pre-meeting preparation guide.
@@ -378,25 +378,25 @@ function BriefOutput({ brief, loading, onRegenerate }) {
       {/* Header */}
       <div style={s.outputHeader}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={s.aiPill}><IconSparkle size={11} color="#C47F5A" /> AI Brief</span>
+          <span style={s.aiPill}><IconSparkle size={11} color="#6366F1" /> AI Brief</span>
           <div>
             <div style={s.briefTitle}>{client.name} — {meetingType}</div>
             {meetingDate && (
               <div style={s.briefDate}>
-                <IconCalendar size={11} color="#9B9A93" /> {meetingDate}
+                <IconCalendar size={11} color="#94A3B8" /> {meetingDate}
               </div>
             )}
           </div>
         </div>
         <div style={{ display: 'flex', gap: '8px' }}>
           <button style={s.actionBtn} onClick={onRegenerate}>
-            <IconRefresh size={13} color="#6B6A63" /> Regenerate
+            <IconRefresh size={13} color="#64748B" /> Regenerate
           </button>
           <button
             style={{ ...s.actionBtn, ...(copied ? s.actionBtnCopied : {}) }}
             onClick={copyAll}
           >
-            <IconCopy size={13} color={copied ? '#2D6A4F' : '#6B6A63'} />
+            <IconCopy size={13} color={copied ? '#0EA5E9' : '#64748B'} />
             {copied ? 'Copied!' : 'Copy Brief'}
           </button>
         </div>
@@ -410,8 +410,8 @@ function BriefOutput({ brief, loading, onRegenerate }) {
             <SnapItem label="Status">
               <span style={{
                 fontFamily: "'DM Sans', sans-serif", fontSize: '12px', fontWeight: '600',
-                color: client.status === 'Active' ? '#2D6A4F' : client.status === 'At Risk' ? '#D0342C' : '#C47F5A',
-                backgroundColor: client.status === 'Active' ? 'rgba(45,106,79,0.1)' : client.status === 'At Risk' ? 'rgba(208,52,44,0.1)' : 'rgba(196,127,90,0.1)',
+                color: client.status === 'Active' ? '#0EA5E9' : client.status === 'At Risk' ? '#D0342C' : '#6366F1',
+                backgroundColor: client.status === 'Active' ? 'rgba(14,165,233,0.1)' : client.status === 'At Risk' ? 'rgba(208,52,44,0.1)' : 'rgba(99,102,241,0.1)',
                 borderRadius: '20px', padding: '2px 8px',
               }}>{client.status}</span>
             </SnapItem>
@@ -426,11 +426,11 @@ function BriefOutput({ brief, loading, onRegenerate }) {
             <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {brief.policies.map(p => (
                 <div key={p.id} style={s.policyChip}>
-                  <span style={{ ...s.policyBadge, backgroundColor: p.color || '#1A1A18' }}>{p.badge || p.type?.slice(0, 4).toUpperCase()}</span>
+                  <span style={{ ...s.policyBadge, backgroundColor: p.color || '#0F172A' }}>{p.badge || p.type?.slice(0, 4).toUpperCase()}</span>
                   <span style={s.policyName}>{p.name}</span>
                   <span style={s.policyDetail}>{p.coverage}</span>
                   {p.cashValue && <span style={s.policyDetail}>· CV: ${p.cashValue.toLocaleString()}</span>}
-                  <span style={{ ...s.policyStatus, color: p.status === 'Active' ? '#2D6A4F' : '#D0342C' }}>{p.status}</span>
+                  <span style={{ ...s.policyStatus, color: p.status === 'Active' ? '#0EA5E9' : '#D0342C' }}>{p.status}</span>
                 </div>
               ))}
             </div>
@@ -459,7 +459,7 @@ function BriefOutput({ brief, loading, onRegenerate }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {tasks.map(t => (
                 <div key={t.id} style={s.taskItem}>
-                  <div style={{ ...s.priorityDot, backgroundColor: t.priority === 'Urgent' ? '#D0342C' : t.priority === 'High' ? '#C47F5A' : '#9B9A93' }} />
+                  <div style={{ ...s.priorityDot, backgroundColor: t.priority === 'Urgent' ? '#D0342C' : t.priority === 'High' ? '#6366F1' : '#94A3B8' }} />
                   <div style={{ flex: 1 }}>
                     <div style={s.taskDesc}>{t.description}</div>
                     <div style={s.taskDue}>Due {t.dueDate}</div>
@@ -467,8 +467,8 @@ function BriefOutput({ brief, loading, onRegenerate }) {
                   <span style={{
                     fontFamily: "'DM Sans', sans-serif",
                     fontSize: '10px', fontWeight: '700',
-                    color: t.priority === 'Urgent' ? '#D0342C' : '#C47F5A',
-                    backgroundColor: t.priority === 'Urgent' ? 'rgba(208,52,44,0.1)' : 'rgba(196,127,90,0.1)',
+                    color: t.priority === 'Urgent' ? '#D0342C' : '#6366F1',
+                    backgroundColor: t.priority === 'Urgent' ? 'rgba(208,52,44,0.1)' : 'rgba(99,102,241,0.1)',
                     borderRadius: '4px', padding: '2px 6px',
                   }}>{t.priority}</span>
                 </div>
@@ -513,8 +513,8 @@ function BriefOutput({ brief, loading, onRegenerate }) {
 function BriefSection({ title, icon: Icon, accent, children }) {
   return (
     <div style={s.section}>
-      <div style={{ ...s.sectionHeader, borderLeftColor: accent || '#C47F5A' }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center' }}><Icon size={15} color={accent || '#C47F5A'} /></span>
+      <div style={{ ...s.sectionHeader, borderLeftColor: accent || '#6366F1' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center' }}><Icon size={15} color={accent || '#6366F1'} /></span>
         <span style={s.sectionTitle}>{title}</span>
       </div>
       {children}
@@ -589,8 +589,8 @@ export default function AgentMeetingPrep() {
           <p style={s.pageSub}>AI-generated briefing before every client meeting — powered by live data</p>
         </div>
         <div style={s.aiChip}>
-          <div style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: hasApiKey ? '#2D6A4F' : '#9B9A93', flexShrink: 0 }} />
-          <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: hasApiKey ? '#2D6A4F' : '#9B9A93' }}>
+          <div style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: hasApiKey ? '#0EA5E9' : '#94A3B8', flexShrink: 0 }} />
+          <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: hasApiKey ? '#0EA5E9' : '#94A3B8' }}>
             {hasApiKey ? 'Live — Claude AI' : 'Demo mode'}
           </span>
         </div>
@@ -659,9 +659,9 @@ export default function AgentMeetingPrep() {
             disabled={loading || !client}
             onClick={generate}
             onMouseEnter={e => { if (!loading) e.currentTarget.style.backgroundColor = '#b8734e' }}
-            onMouseLeave={e => { if (!loading) e.currentTarget.style.backgroundColor = '#C47F5A' }}
+            onMouseLeave={e => { if (!loading) e.currentTarget.style.backgroundColor = '#6366F1' }}
           >
-            <IconSparkle size={15} color="#FAF9F6" />
+            <IconSparkle size={15} color="#F8F9FA" />
             {loading ? 'Generating…' : 'Generate Brief'}
           </button>
 
@@ -674,7 +674,7 @@ export default function AgentMeetingPrep() {
                   key={i}
                   style={s.historyItem}
                   onClick={() => setBrief(h.result)}
-                  onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F5F3EF'}
+                  onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F8F9FA'}
                   onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
                 >
                   <div style={s.historyClient}>{h.clientName}</div>
@@ -711,17 +711,17 @@ const s = {
   },
   pageTitle: {
     fontFamily: "'Playfair Display', Georgia, serif",
-    fontSize: '26px', fontWeight: '600', color: '#1A1A18',
+    fontSize: '26px', fontWeight: '600', color: '#0F172A',
     letterSpacing: '-0.02em', marginBottom: '6px',
   },
   pageSub: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px', color: '#6B6A63',
+    fontSize: '14px', color: '#64748B',
   },
   aiChip: {
     display: 'flex', alignItems: 'center', gap: '7px',
-    backgroundColor: '#F5F3EF', borderRadius: '20px',
-    padding: '5px 12px', border: '1px solid #E8E6DF',
+    backgroundColor: '#F8F9FA', borderRadius: '20px',
+    padding: '5px 12px', border: '1px solid #E2E8F0',
   },
 
   layout: {
@@ -730,13 +730,13 @@ const s = {
   },
 
   configCard: {
-    backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF',
+    backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0',
     borderRadius: '14px', padding: '22px',
     boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
   },
   configTitle: {
     fontFamily: "'Playfair Display', Georgia, serif",
-    fontSize: '15px', fontWeight: '600', color: '#1A1A18',
+    fontSize: '15px', fontWeight: '600', color: '#0F172A',
     marginBottom: '20px',
   },
 
@@ -744,28 +744,28 @@ const s = {
   label: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px', fontWeight: '700', letterSpacing: '0.07em',
-    textTransform: 'uppercase', color: '#6B6A63',
+    textTransform: 'uppercase', color: '#64748B',
     display: 'block', marginBottom: '6px',
   },
   optional: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px', fontWeight: '400', letterSpacing: '0',
-    textTransform: 'none', color: '#9B9A93',
+    textTransform: 'none', color: '#94A3B8',
   },
   select: {
     width: '100%', boxSizing: 'border-box',
-    fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#1A1A18',
-    backgroundColor: '#FAF9F6', border: '1px solid #E8E6DF',
+    fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#0F172A',
+    backgroundColor: '#F8F9FA', border: '1px solid #E2E8F0',
     borderRadius: '8px', padding: '8px 10px', outline: 'none', cursor: 'pointer',
   },
   clientHint: {
     fontFamily: "'DM Mono', monospace", fontSize: '10px',
-    color: '#9B9A93', marginTop: '5px',
+    color: '#94A3B8', marginTop: '5px',
   },
   textarea: {
     width: '100%', boxSizing: 'border-box',
-    fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#1A1A18',
-    backgroundColor: '#FAF9F6', border: '1px solid #E8E6DF',
+    fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#0F172A',
+    backgroundColor: '#F8F9FA', border: '1px solid #E2E8F0',
     borderRadius: '8px', padding: '9px 11px', outline: 'none',
     resize: 'vertical', lineHeight: '1.5',
   },
@@ -773,14 +773,14 @@ const s = {
     width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center',
     gap: '7px', padding: '11px 0',
     fontFamily: "'DM Sans', sans-serif", fontSize: '14px', fontWeight: '600',
-    color: '#FAF9F6', backgroundColor: '#C47F5A',
+    color: '#F8F9FA', backgroundColor: '#6366F1',
     border: 'none', borderRadius: '9px', cursor: 'pointer',
     transition: 'background-color 150ms ease', marginTop: '4px',
   },
   historyLabel: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px', fontWeight: '700', letterSpacing: '0.07em',
-    textTransform: 'uppercase', color: '#9B9A93', marginBottom: '8px',
+    textTransform: 'uppercase', color: '#94A3B8', marginBottom: '8px',
   },
   historyItem: {
     display: 'flex', alignItems: 'center', gap: '8px',
@@ -789,11 +789,11 @@ const s = {
   },
   historyClient: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', fontWeight: '500', color: '#1A1A18', flex: '0 0 auto',
+    fontSize: '12px', fontWeight: '500', color: '#0F172A', flex: '0 0 auto',
   },
   historyType: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', color: '#9B9A93', flex: 1,
+    fontSize: '11px', color: '#94A3B8', flex: 1,
     overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
   },
   historyTs: {
@@ -803,42 +803,42 @@ const s = {
 
   // Output card
   outputCard: {
-    backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF',
+    backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0',
     borderRadius: '14px', overflow: 'hidden',
     boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
     minHeight: '480px',
   },
   outputHeader: {
     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-    padding: '14px 20px', borderBottom: '1px solid #F0EDE6',
+    padding: '14px 20px', borderBottom: '1px solid #F1F5F9',
     backgroundColor: '#FDFCFA', flexShrink: 0, flexWrap: 'wrap', gap: '10px',
   },
   aiPill: {
     display: 'inline-flex', alignItems: 'center', gap: '4px',
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', fontWeight: '600', color: '#C47F5A',
-    backgroundColor: 'rgba(196,127,90,0.1)', borderRadius: '20px', padding: '3px 8px',
+    fontSize: '11px', fontWeight: '600', color: '#6366F1',
+    backgroundColor: 'rgba(99,102,241,0.1)', borderRadius: '20px', padding: '3px 8px',
   },
   briefTitle: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px', fontWeight: '600', color: '#1A1A18',
+    fontSize: '14px', fontWeight: '600', color: '#0F172A',
   },
   briefDate: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', color: '#9B9A93', display: 'flex', alignItems: 'center', gap: '4px',
+    fontSize: '12px', color: '#94A3B8', display: 'flex', alignItems: 'center', gap: '4px',
     marginTop: '2px',
   },
   actionBtn: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', fontWeight: '500', color: '#6B6A63',
-    border: '1px solid #E8E6DF', backgroundColor: '#FFFFFF',
+    fontSize: '12px', fontWeight: '500', color: '#64748B',
+    border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF',
     borderRadius: '7px', padding: '5px 10px', cursor: 'pointer',
     display: 'flex', alignItems: 'center', gap: '5px',
     transition: 'all 150ms ease',
   },
   actionBtnCopied: {
-    color: '#2D6A4F', borderColor: 'rgba(45,106,79,0.3)',
-    backgroundColor: 'rgba(45,106,79,0.08)',
+    color: '#0EA5E9', borderColor: 'rgba(14,165,233,0.3)',
+    backgroundColor: 'rgba(14,165,233,0.08)',
   },
 
   briefBody: {
@@ -848,17 +848,17 @@ const s = {
 
   section: {
     padding: '18px 22px',
-    borderBottom: '1px solid #F5F3EF',
+    borderBottom: '1px solid #F8F9FA',
   },
   sectionHeader: {
     display: 'flex', alignItems: 'center', gap: '8px',
     marginBottom: '14px', paddingLeft: '10px',
-    borderLeft: '3px solid #C47F5A',
+    borderLeft: '3px solid #6366F1',
   },
   sectionTitle: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px', fontWeight: '700', letterSpacing: '0.06em',
-    textTransform: 'uppercase', color: '#1A1A18',
+    textTransform: 'uppercase', color: '#0F172A',
   },
 
   // Snapshot grid
@@ -867,36 +867,36 @@ const s = {
     gap: '10px', marginBottom: '4px',
   },
   snapItem: {
-    backgroundColor: '#FAF9F6', borderRadius: '8px',
-    padding: '8px 10px', border: '1px solid #F0EDE6',
+    backgroundColor: '#F8F9FA', borderRadius: '8px',
+    padding: '8px 10px', border: '1px solid #F1F5F9',
   },
   snapLabel: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '10px', fontWeight: '600', color: '#9B9A93',
+    fontSize: '10px', fontWeight: '600', color: '#94A3B8',
     letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '3px',
   },
   snapVal: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', fontWeight: '500', color: '#1A1A18',
+    fontSize: '13px', fontWeight: '500', color: '#0F172A',
   },
 
   policyChip: {
     display: 'flex', alignItems: 'center', gap: '8px',
-    backgroundColor: '#FAF9F6', borderRadius: '8px',
-    padding: '8px 12px', border: '1px solid #F0EDE6',
+    backgroundColor: '#F8F9FA', borderRadius: '8px',
+    padding: '8px 12px', border: '1px solid #F1F5F9',
   },
   policyBadge: {
     fontFamily: "'DM Mono', monospace",
-    fontSize: '9px', fontWeight: '700', color: '#FAF9F6',
+    fontSize: '9px', fontWeight: '700', color: '#F8F9FA',
     borderRadius: '4px', padding: '2px 5px', flexShrink: 0,
   },
   policyName: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', fontWeight: '500', color: '#1A1A18', flex: 1,
+    fontSize: '12px', fontWeight: '500', color: '#0F172A', flex: 1,
   },
   policyDetail: {
     fontFamily: "'DM Mono', monospace",
-    fontSize: '11px', color: '#6B6A63',
+    fontSize: '11px', color: '#64748B',
   },
   policyStatus: {
     fontFamily: "'DM Sans', sans-serif",
@@ -905,13 +905,13 @@ const s = {
 
   notesBox: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', color: '#6B6A63', lineHeight: '1.5',
+    fontSize: '12px', color: '#64748B', lineHeight: '1.5',
     backgroundColor: '#FDFCFA', borderRadius: '7px',
-    padding: '10px 12px', border: '1px solid #F0EDE6',
+    padding: '10px 12px', border: '1px solid #F1F5F9',
     marginTop: '10px',
   },
   notesLabel: {
-    fontWeight: '600', color: '#9B9A93',
+    fontWeight: '600', color: '#94A3B8',
   },
 
   listItem: {
@@ -922,8 +922,8 @@ const s = {
   // Task items
   taskItem: {
     display: 'flex', alignItems: 'flex-start', gap: '10px',
-    backgroundColor: '#FAF9F6', borderRadius: '8px',
-    padding: '10px 12px', border: '1px solid #F0EDE6',
+    backgroundColor: '#F8F9FA', borderRadius: '8px',
+    padding: '10px 12px', border: '1px solid #F1F5F9',
   },
   priorityDot: {
     width: '8px', height: '8px', borderRadius: '50%',
@@ -931,21 +931,21 @@ const s = {
   },
   taskDesc: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', fontWeight: '500', color: '#1A1A18', lineHeight: '1.4',
+    fontSize: '13px', fontWeight: '500', color: '#0F172A', lineHeight: '1.4',
   },
   taskDue: {
     fontFamily: "'DM Mono', monospace",
-    fontSize: '11px', color: '#9B9A93', marginTop: '2px',
+    fontSize: '11px', color: '#94A3B8', marginTop: '2px',
   },
 
   // Opportunity items
   oppItem: {
     padding: '10px 12px', borderRadius: '8px',
-    backgroundColor: 'rgba(196,127,90,0.04)', border: '1px solid rgba(196,127,90,0.15)',
+    backgroundColor: 'rgba(99,102,241,0.04)', border: '1px solid rgba(99,102,241,0.15)',
   },
   oppLabel: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', fontWeight: '700', color: '#C47F5A', marginBottom: '4px',
+    fontSize: '12px', fontWeight: '700', color: '#6366F1', marginBottom: '4px',
   },
   oppDetail: {
     fontFamily: "'DM Sans', sans-serif",
@@ -956,12 +956,12 @@ const s = {
   loadingDots: { display: 'flex', gap: '5px', alignItems: 'center' },
   dot: {
     width: '6px', height: '6px', borderRadius: '50%',
-    backgroundColor: '#C47F5A', opacity: 0.6,
+    backgroundColor: '#6366F1', opacity: 0.6,
     animation: 'bounce 1.2s ease-in-out infinite',
   },
   skeleton: {
     height: '12px', borderRadius: '6px',
-    backgroundColor: '#F0EDE6',
+    backgroundColor: '#F1F5F9',
     animation: 'shimmer 1.5s ease-in-out infinite',
   },
 
@@ -973,10 +973,10 @@ const s = {
   },
   emptyTitle: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '15px', fontWeight: '500', color: '#6B6A63', marginBottom: '8px',
+    fontSize: '15px', fontWeight: '500', color: '#64748B', marginBottom: '8px',
   },
   emptySub: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', color: '#9B9A93', lineHeight: '1.6', maxWidth: '360px',
+    fontSize: '13px', color: '#94A3B8', lineHeight: '1.6', maxWidth: '360px',
   },
 }

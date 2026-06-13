@@ -16,10 +16,10 @@ const MILESTONES = [
 ]
 
 const STATUS_META = {
-  'Not Started':  { color: '#9B9A93', bg: 'rgba(155,154,147,0.1)'  },
-  'In Progress':  { color: '#2D6A4F', bg: 'rgba(45,106,79,0.1)'   },
-  'Needs Review': { color: '#C47F5A', bg: 'rgba(196,127,90,0.1)'  },
-  'Completed':    { color: '#2D6A4F', bg: 'rgba(45,106,79,0.1)'   },
+  'Not Started':  { color: '#94A3B8', bg: 'rgba(155,154,147,0.1)'  },
+  'In Progress':  { color: '#0EA5E9', bg: 'rgba(14,165,233,0.1)'   },
+  'Needs Review': { color: '#6366F1', bg: 'rgba(99,102,241,0.1)'  },
+  'Completed':    { color: '#0EA5E9', bg: 'rgba(14,165,233,0.1)'   },
   'Blocked':      { color: '#D0342C', bg: 'rgba(208,52,44,0.1)'   },
 }
 
@@ -28,7 +28,7 @@ const INITIAL_TRAINEES = [
     id: 'tr-001',
     name: 'Jordan Mills',
     initials: 'JM',
-    avatarColor: '#2D6A4F',
+    avatarColor: '#0EA5E9',
     startDate: 'May 19, 2026',
     status: 'In Progress',
     progress: 50,
@@ -47,7 +47,7 @@ const INITIAL_TRAINEES = [
     id: 'tr-002',
     name: 'Marcus Lee',
     initials: 'ML',
-    avatarColor: '#C47F5A',
+    avatarColor: '#6366F1',
     startDate: 'Jun 2, 2026',
     status: 'Needs Review',
     progress: 35,
@@ -115,7 +115,7 @@ function TraineeCard({ trainee }) {
           style={s.expandBtn}
           aria-label={expanded ? 'Collapse' : 'Expand'}
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9B9A93"
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94A3B8"
             strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
             style={{ transform: expanded ? 'rotate(180deg)' : 'none', transition: 'transform 200ms' }}>
             <polyline points="6 9 12 15 18 9"/>
@@ -134,23 +134,23 @@ function TraineeCard({ trainee }) {
                 <div key={i} style={s.milestoneRow}>
                   <div style={{
                     ...s.checkIcon,
-                    backgroundColor: ms.done ? '#2D6A4F' : ms.flagged ? 'rgba(196,127,90,0.15)' : '#F5F3EF',
-                    border: ms.done ? 'none' : ms.flagged ? '2px solid #C47F5A' : '2px solid #D4D0C8',
+                    backgroundColor: ms.done ? '#0EA5E9' : ms.flagged ? 'rgba(99,102,241,0.15)' : '#F8F9FA',
+                    border: ms.done ? 'none' : ms.flagged ? '2px solid #6366F1' : '2px solid #D4D0C8',
                   }}>
                     {ms.done && (
-                      <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#FAF9F6" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+                      <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#F8F9FA" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
                         <polyline points="20 6 9 17 4 12"/>
                       </svg>
                     )}
                     {ms.flagged && !ms.done && (
-                      <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#C47F5A" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                      <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#6366F1" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                         <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
                       </svg>
                     )}
                   </div>
                   <span style={{
                     ...s.milestoneLabel,
-                    color: ms.done ? '#1A1A18' : ms.flagged ? '#C47F5A' : '#6B6A63',
+                    color: ms.done ? '#0F172A' : ms.flagged ? '#6366F1' : '#64748B',
                     textDecoration: ms.done ? 'none' : 'none',
                   }}>
                     {label}
@@ -187,13 +187,13 @@ function TraineeCard({ trainee }) {
                 <div style={s.noteActions}>
                   <button onClick={saveNote} style={s.saveBtn}
                     onMouseEnter={e => e.currentTarget.style.backgroundColor = '#333330'}
-                    onMouseLeave={e => e.currentTarget.style.backgroundColor = '#1A1A18'}
+                    onMouseLeave={e => e.currentTarget.style.backgroundColor = '#0F172A'}
                   >
                     Save Note
                   </button>
                   <button onClick={() => { setNoteOpen(false); setNoteDraft('') }} style={s.cancelBtn}
-                    onMouseEnter={e => e.currentTarget.style.backgroundColor = '#E8E6DF'}
-                    onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F0EDE6'}
+                    onMouseEnter={e => e.currentTarget.style.backgroundColor = '#E2E8F0'}
+                    onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F1F5F9'}
                   >
                     Cancel
                   </button>
@@ -201,8 +201,8 @@ function TraineeCard({ trainee }) {
               </div>
             ) : (
               <button onClick={() => setNoteOpen(true)} style={s.addNoteBtn}
-                onMouseEnter={e => e.currentTarget.style.backgroundColor = '#E8E6DF'}
-                onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F0EDE6'}
+                onMouseEnter={e => e.currentTarget.style.backgroundColor = '#E2E8F0'}
+                onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F1F5F9'}
               >
                 + {savedNote ? 'Edit Note' : 'Add Note'}
               </button>
@@ -241,19 +241,19 @@ const s = {
 
   heading: {
     fontFamily: "'Playfair Display', Georgia, serif",
-    fontSize: '26px', fontWeight: '600', color: '#1A1A18',
+    fontSize: '26px', fontWeight: '600', color: '#0F172A',
     letterSpacing: '-0.02em', marginBottom: '8px',
   },
 
   subheading: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px', color: '#6B6A63', lineHeight: '1.5', margin: 0,
+    fontSize: '14px', color: '#64748B', lineHeight: '1.5', margin: 0,
   },
 
   list: { display: 'flex', flexDirection: 'column', gap: '14px' },
 
   card: {
-    backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF',
+    backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0',
     borderRadius: '14px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
     overflow: 'hidden',
   },
@@ -267,18 +267,18 @@ const s = {
     width: '42px', height: '42px', borderRadius: '50%', flexShrink: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     fontFamily: "'Playfair Display', serif", fontSize: '14px',
-    fontWeight: '600', color: '#FAF9F6',
+    fontWeight: '600', color: '#F8F9FA',
   },
 
   headerInfo: { flex: 1, minWidth: 0 },
 
   traineeName: {
     fontFamily: "'DM Sans', sans-serif", fontSize: '15px',
-    fontWeight: '600', color: '#1A1A18', marginBottom: '3px',
+    fontWeight: '600', color: '#0F172A', marginBottom: '3px',
   },
 
   traineeMeta: {
-    fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#9B9A93',
+    fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#94A3B8',
   },
 
   headerRight: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px', minWidth: '160px' },
@@ -291,18 +291,18 @@ const s = {
   progressRow: { display: 'flex', alignItems: 'center', gap: '8px', width: '100%' },
 
   progressTrack: {
-    flex: 1, height: '6px', backgroundColor: '#F0EDE6',
+    flex: 1, height: '6px', backgroundColor: '#F1F5F9',
     borderRadius: '3px', overflow: 'hidden',
   },
 
   progressFill: {
-    height: '100%', backgroundColor: '#C47F5A',
+    height: '100%', backgroundColor: '#6366F1',
     borderRadius: '3px', transition: 'width 400ms ease',
   },
 
   progressLabel: {
     fontFamily: "'DM Mono', monospace", fontSize: '11px',
-    color: '#9B9A93', flexShrink: 0,
+    color: '#94A3B8', flexShrink: 0,
   },
 
   expandBtn: {
@@ -312,7 +312,7 @@ const s = {
   },
 
   expandedBody: {
-    borderTop: '1px solid #F0EDE6',
+    borderTop: '1px solid #F1F5F9',
     padding: '16px 20px 20px',
   },
 
@@ -335,38 +335,38 @@ const s = {
 
   needsReviewTag: {
     fontFamily: "'DM Sans', sans-serif", fontSize: '10px', fontWeight: '700',
-    color: '#C47F5A', backgroundColor: 'rgba(196,127,90,0.12)',
+    color: '#6366F1', backgroundColor: 'rgba(99,102,241,0.12)',
     borderRadius: '4px', padding: '1px 6px', letterSpacing: '0.04em',
   },
 
   milestoneDate: {
-    fontFamily: "'DM Mono', monospace", fontSize: '11px', color: '#9B9A93', flexShrink: 0,
+    fontFamily: "'DM Mono', monospace", fontSize: '11px', color: '#94A3B8', flexShrink: 0,
   },
 
-  noteSection: { borderTop: '1px solid #F5F3EF', paddingTop: '14px' },
+  noteSection: { borderTop: '1px solid #F8F9FA', paddingTop: '14px' },
 
   savedNote: {
-    backgroundColor: '#FAFAF8', border: '1px solid #F0EDE6',
+    backgroundColor: '#FAFAF8', border: '1px solid #F1F5F9',
     borderRadius: '8px', padding: '10px 12px', marginBottom: '10px',
   },
 
   savedNoteLabel: {
     fontFamily: "'DM Sans', sans-serif", fontSize: '10px', fontWeight: '700',
-    color: '#9B9A93', textTransform: 'uppercase', letterSpacing: '0.06em',
+    color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.06em',
     display: 'block', marginBottom: '4px',
   },
 
   savedNoteText: {
     fontFamily: "'DM Sans', sans-serif", fontSize: '13px',
-    color: '#1A1A18', lineHeight: '1.5', margin: 0,
+    color: '#0F172A', lineHeight: '1.5', margin: 0,
   },
 
   noteComposer: { display: 'flex', flexDirection: 'column', gap: '8px' },
 
   noteTextarea: {
     width: '100%', fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', color: '#1A1A18', lineHeight: '1.6',
-    border: '1px solid #E8E6DF', borderRadius: '8px',
+    fontSize: '13px', color: '#0F172A', lineHeight: '1.6',
+    border: '1px solid #E2E8F0', borderRadius: '8px',
     padding: '10px 12px', outline: 'none', resize: 'vertical',
     boxSizing: 'border-box', backgroundColor: '#FAFAF8', display: 'block',
   },
@@ -376,7 +376,7 @@ const s = {
   saveBtn: {
     height: '34px', padding: '0 16px',
     fontFamily: "'DM Sans', sans-serif", fontSize: '13px', fontWeight: '500',
-    color: '#FAF9F6', backgroundColor: '#1A1A18',
+    color: '#F8F9FA', backgroundColor: '#0F172A',
     border: 'none', borderRadius: '7px', cursor: 'pointer',
     transition: 'background-color 150ms ease',
   },
@@ -384,7 +384,7 @@ const s = {
   cancelBtn: {
     height: '34px', padding: '0 14px',
     fontFamily: "'DM Sans', sans-serif", fontSize: '13px', fontWeight: '500',
-    color: '#6B6A63', backgroundColor: '#F0EDE6',
+    color: '#64748B', backgroundColor: '#F1F5F9',
     border: 'none', borderRadius: '7px', cursor: 'pointer',
     transition: 'background-color 150ms ease',
   },
@@ -392,7 +392,7 @@ const s = {
   addNoteBtn: {
     height: '32px', padding: '0 14px',
     fontFamily: "'DM Sans', sans-serif", fontSize: '12px', fontWeight: '500',
-    color: '#6B6A63', backgroundColor: '#F0EDE6',
+    color: '#64748B', backgroundColor: '#F1F5F9',
     border: 'none', borderRadius: '7px', cursor: 'pointer',
     transition: 'background-color 150ms ease',
   },

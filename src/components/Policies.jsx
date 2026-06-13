@@ -116,11 +116,11 @@ function PolicyCard({ policy, isExpanded, onToggle }) {
           className="btn-pressable"
           style={{
             ...styles.viewBtn,
-            backgroundColor: isExpanded ? '#F5F3EF' : '#FAF9F6',
+            backgroundColor: isExpanded ? '#F8F9FA' : '#F8F9FA',
           }}
           onClick={onToggle}
           onMouseEnter={e => e.currentTarget.style.backgroundColor = '#EEEAE3'}
-          onMouseLeave={e => e.currentTarget.style.backgroundColor = isExpanded ? '#F5F3EF' : '#FAF9F6'}
+          onMouseLeave={e => e.currentTarget.style.backgroundColor = isExpanded ? '#F8F9FA' : '#F8F9FA'}
         >
           {isExpanded ? 'Hide Details' : 'View Details'}
           <span style={{
@@ -129,7 +129,7 @@ function PolicyCard({ policy, isExpanded, onToggle }) {
             transition: 'transform 200ms ease',
             marginLeft: '4px',
           }}>
-            <IconChevronRight size={14} color="#1A1A18" />
+            <IconChevronRight size={14} color="#0F172A" />
           </span>
         </button>
       </div>
@@ -165,7 +165,7 @@ const styles = {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '32px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '-0.03em',
     marginBottom: '8px',
   },
@@ -173,7 +173,7 @@ const styles = {
   pageSub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '15px',
-    color: '#6B6A63',
+    color: '#64748B',
     lineHeight: '1.6',
   },
 
@@ -186,7 +186,7 @@ const styles = {
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: '14px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
     overflow: 'hidden',
     transition: 'transform 180ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 180ms ease',
@@ -213,9 +213,9 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '600',
-    color: '#6B6A63',
-    backgroundColor: '#F5F3EF',
-    border: '1px solid #E8E6DF',
+    color: '#64748B',
+    backgroundColor: '#F8F9FA',
+    border: '1px solid #E2E8F0',
     borderRadius: '20px',
     padding: '3px 10px',
     letterSpacing: '0.05em',
@@ -227,7 +227,7 @@ const styles = {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '22px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '-0.02em',
     marginBottom: '8px',
   },
@@ -235,7 +235,7 @@ const styles = {
   policyDesc: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
-    color: '#6B6A63',
+    color: '#64748B',
     lineHeight: '1.65',
     maxWidth: '560px',
   },
@@ -247,7 +247,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
     fontWeight: '600',
-    color: '#2D6A4F',
+    color: '#0EA5E9',
     backgroundColor: 'rgba(45, 106, 79, 0.1)',
     border: '1px solid rgba(45, 106, 79, 0.2)',
     borderRadius: '20px',
@@ -259,14 +259,14 @@ const styles = {
     width: '6px',
     height: '6px',
     borderRadius: '50%',
-    backgroundColor: '#2D6A4F',
+    backgroundColor: '#0EA5E9',
   },
 
   metricsRow: {
     display: 'flex',
     alignItems: 'stretch',
-    borderTop: '1px solid #F0EDE6',
-    borderBottom: '1px solid #F0EDE6',
+    borderTop: '1px solid #F1F5F9',
+    borderBottom: '1px solid #F1F5F9',
     padding: '0 4px',
   },
 
@@ -277,7 +277,7 @@ const styles = {
 
   metricDivider: {
     width: '1px',
-    backgroundColor: '#F0EDE6',
+    backgroundColor: '#F1F5F9',
     margin: '12px 0',
   },
 
@@ -285,7 +285,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '500',
-    color: '#6B6A63',
+    color: '#64748B',
     textTransform: 'uppercase',
     letterSpacing: '0.07em',
     marginBottom: '4px',
@@ -294,7 +294,7 @@ const styles = {
   metricValue: {
     fontSize: '15px',
     fontWeight: '500',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '-0.01em',
   },
 
@@ -306,12 +306,12 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '600',
-    color: '#6B6A63',
+    color: '#64748B',
     textTransform: 'uppercase',
     letterSpacing: '0.07em',
     marginBottom: '16px',
     paddingTop: '20px',
-    borderTop: '1px solid #F0EDE6',
+    borderTop: '1px solid #F1F5F9',
   },
 
   detailsGrid: {
@@ -325,14 +325,14 @@ const styles = {
   detailLabel: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
     marginBottom: '2px',
   },
 
   detailValue: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '13px',
-    color: '#1A1A18',
+    color: '#0F172A',
     fontWeight: '500',
   },
 
@@ -342,13 +342,13 @@ const styles = {
     justifyContent: 'space-between',
     padding: '14px 28px',
     backgroundColor: '#FDFCFA',
-    borderTop: '1px solid #F0EDE6',
+    borderTop: '1px solid #F1F5F9',
   },
 
   policyId: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
 
   viewBtn: {
@@ -358,9 +358,9 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '500',
-    color: '#1A1A18',
-    backgroundColor: '#FAF9F6',
-    border: '1px solid #E8E6DF',
+    color: '#0F172A',
+    backgroundColor: '#F8F9FA',
+    border: '1px solid #E2E8F0',
     borderRadius: '7px',
     padding: '7px 14px',
     cursor: 'pointer',

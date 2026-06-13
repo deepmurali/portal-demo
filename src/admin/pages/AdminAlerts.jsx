@@ -5,10 +5,10 @@ import { IconBookOpen, IconBriefcase, IconClipboard, IconMail } from '../../comp
 const SEED = notificationsForAdmin()
 
 const TYPE_META = {
-  task:     { icon: IconClipboard, color: '#C47F5A', bg: 'rgba(196,127,90,0.12)', label: 'Task', navId: 'tasks' },
-  lead:     { icon: IconBriefcase, color: '#2D6A4F', bg: 'rgba(45,106,79,0.12)', label: 'Lead', navId: 'leads' },
-  training: { icon: IconBookOpen, color: '#2D6A4F', bg: 'rgba(45,106,79,0.12)', label: 'Training', navId: 'training' },
-  message:  { icon: IconMail, color: '#1A1A18', bg: 'rgba(26,26,24,0.08)', label: 'Message', navId: 'messages' },
+  task:     { icon: IconClipboard, color: '#6366F1', bg: 'rgba(99,102,241,0.12)', label: 'Task', navId: 'tasks' },
+  lead:     { icon: IconBriefcase, color: '#0EA5E9', bg: 'rgba(14,165,233,0.12)', label: 'Lead', navId: 'leads' },
+  training: { icon: IconBookOpen, color: '#0EA5E9', bg: 'rgba(14,165,233,0.12)', label: 'Training', navId: 'training' },
+  message:  { icon: IconMail, color: '#0F172A', bg: 'rgba(15,23,42,0.08)', label: 'Message', navId: 'messages' },
 }
 
 export default function AdminAlerts({ onNavigate }) {
@@ -81,11 +81,11 @@ export default function AdminAlerts({ onNavigate }) {
               style={{
                 ...styles.row,
                 borderBottom: index === filtered.length - 1 ? 'none' : '1px solid #F5F4F0',
-                backgroundColor: alert.read ? '#FFFFFF' : 'rgba(45,106,79,0.03)',
+                backgroundColor: alert.read ? '#FFFFFF' : 'rgba(14,165,233,0.03)',
               }}
               onClick={() => handleClick(alert)}
               onMouseEnter={event => { event.currentTarget.style.backgroundColor = '#F7FBF8' }}
-              onMouseLeave={event => { event.currentTarget.style.backgroundColor = alert.read ? '#FFFFFF' : 'rgba(45,106,79,0.03)' }}
+              onMouseLeave={event => { event.currentTarget.style.backgroundColor = alert.read ? '#FFFFFF' : 'rgba(14,165,233,0.03)' }}
             >
               <div style={styles.readDotWrap}>
                 {!alert.read && <div style={styles.readDot} />}
@@ -118,14 +118,14 @@ const styles = {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '28px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '-0.02em',
     marginBottom: '6px',
   },
   sub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
   filters: {
     display: 'flex',
@@ -134,10 +134,10 @@ const styles = {
     marginBottom: '18px',
   },
   filterButton: {
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '20px',
-    backgroundColor: '#F5F3EF',
-    color: '#6B6A63',
+    backgroundColor: '#F8F9FA',
+    color: '#64748B',
     cursor: 'pointer',
     padding: '6px 12px',
     fontFamily: "'DM Sans', sans-serif",
@@ -145,13 +145,13 @@ const styles = {
     fontWeight: '500',
   },
   filterButtonActive: {
-    backgroundColor: '#2D6A4F',
-    borderColor: '#2D6A4F',
-    color: '#FAF9F6',
+    backgroundColor: '#0EA5E9',
+    borderColor: '#0EA5E9',
+    color: '#F8F9FA',
   },
   list: {
     backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '14px',
     overflow: 'hidden',
     boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
@@ -174,7 +174,7 @@ const styles = {
     width: '8px',
     height: '8px',
     borderRadius: '50%',
-    backgroundColor: '#2D6A4F',
+    backgroundColor: '#0EA5E9',
   },
   iconWrap: {
     width: '36px',
@@ -189,7 +189,7 @@ const styles = {
   message: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
-    color: '#1A1A18',
+    color: '#0F172A',
     lineHeight: '1.45',
     marginBottom: '6px',
   },
@@ -211,7 +211,7 @@ const styles = {
   timestamp: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '11px',
-    color: '#9B9A93',
+    color: '#94A3B8',
   },
   chevron: {
     fontSize: '18px',

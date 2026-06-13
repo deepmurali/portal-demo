@@ -86,10 +86,10 @@ export default function CsvImportModal({ isOpen, onClose }) {
             type="button"
             style={styles.closeButton}
             onClick={onClose}
-            onMouseEnter={event => { event.currentTarget.style.backgroundColor = '#F0EDE6' }}
-            onMouseLeave={event => { event.currentTarget.style.backgroundColor = '#FAF9F6' }}
+            onMouseEnter={event => { event.currentTarget.style.backgroundColor = '#F1F5F9' }}
+            onMouseLeave={event => { event.currentTarget.style.backgroundColor = '#F8F9FA' }}
           >
-            <IconX size={14} color="#6B6A63" />
+            <IconX size={14} color="#64748B" />
           </button>
         </div>
 
@@ -97,8 +97,8 @@ export default function CsvImportModal({ isOpen, onClose }) {
           <label
             htmlFor="csv-upload"
             style={styles.uploadCard}
-            onMouseEnter={event => { event.currentTarget.style.borderColor = '#C47F5A' }}
-            onMouseLeave={event => { event.currentTarget.style.borderColor = '#E8E6DF' }}
+            onMouseEnter={event => { event.currentTarget.style.borderColor = '#6366F1' }}
+            onMouseLeave={event => { event.currentTarget.style.borderColor = '#E2E8F0' }}
           >
             <input
               id="csv-upload"
@@ -107,7 +107,7 @@ export default function CsvImportModal({ isOpen, onClose }) {
               style={{ display: 'none' }}
               onChange={handleFileChange}
             />
-            <div style={styles.uploadIcon}><IconUpload size={20} color="#C47F5A" /></div>
+            <div style={styles.uploadIcon}><IconUpload size={20} color="#6366F1" /></div>
             <div style={styles.uploadTitle}>{fileName || 'Choose a CSV file'}</div>
             <div style={styles.uploadText}>Accepts comma-separated spreadsheet exports only</div>
           </label>
@@ -130,7 +130,7 @@ export default function CsvImportModal({ isOpen, onClose }) {
                           key={header.raw}
                           style={{
                             ...styles.th,
-                            color: header.field ? '#1A1A18' : '#9B9A93',
+                            color: header.field ? '#0F172A' : '#94A3B8',
                           }}
                         >
                           {header.field ? FIELD_LABELS[header.field] : header.raw}
@@ -170,7 +170,7 @@ export default function CsvImportModal({ isOpen, onClose }) {
             disabled={!hasPreview || importing || success}
             onClick={handleConfirm}
           >
-            {success && <IconCheck size={14} color="#FAF9F6" />}
+            {success && <IconCheck size={14} color="#F8F9FA" />}
             {buttonLabel}
           </button>
           <button
@@ -191,7 +191,7 @@ const styles = {
     position: 'fixed',
     inset: 0,
     zIndex: 1000,
-    backgroundColor: 'rgba(26,26,24,0.42)',
+    backgroundColor: 'rgba(15,23,42,0.42)',
     backdropFilter: 'blur(8px)',
     WebkitBackdropFilter: 'blur(8px)',
     display: 'flex',
@@ -203,7 +203,7 @@ const styles = {
     width: '100%',
     maxWidth: '860px',
     backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '18px',
     boxShadow: '0 24px 80px rgba(0,0,0,0.18)',
     overflow: 'hidden',
@@ -214,13 +214,13 @@ const styles = {
     justifyContent: 'space-between',
     gap: '16px',
     padding: '24px 28px 20px',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
   },
   title: {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '26px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '-0.02em',
     marginBottom: '8px',
   },
@@ -228,16 +228,16 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
     lineHeight: '1.6',
-    color: '#6B6A63',
+    color: '#64748B',
     maxWidth: '620px',
   },
   closeButton: {
     width: '34px',
     height: '34px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '8px',
-    backgroundColor: '#FAF9F6',
-    color: '#6B6A63',
+    backgroundColor: '#F8F9FA',
+    color: '#64748B',
     cursor: 'pointer',
     transition: 'background-color 150ms ease',
     flexShrink: 0,
@@ -256,7 +256,7 @@ const styles = {
     justifyContent: 'center',
     gap: '10px',
     minHeight: '220px',
-    border: '1px dashed #E8E6DF',
+    border: '1px dashed #E2E8F0',
     borderRadius: '16px',
     backgroundColor: '#FAFAF8',
     textAlign: 'center',
@@ -268,8 +268,8 @@ const styles = {
     width: '46px',
     height: '46px',
     borderRadius: '14px',
-    backgroundColor: 'rgba(196,127,90,0.12)',
-    color: '#C47F5A',
+    backgroundColor: 'rgba(99,102,241,0.12)',
+    color: '#6366F1',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -280,16 +280,16 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '15px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
   },
   uploadText: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#9B9A93',
+    color: '#94A3B8',
     lineHeight: '1.5',
   },
   previewCard: {
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '16px',
     overflow: 'hidden',
     backgroundColor: '#FFFFFF',
@@ -300,21 +300,21 @@ const styles = {
     justifyContent: 'space-between',
     gap: '12px',
     padding: '16px 18px',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
     backgroundColor: '#FAFAF8',
   },
   previewTitle: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '700',
-    color: '#1A1A18',
+    color: '#0F172A',
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
   },
   previewMeta: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '11px',
-    color: '#9B9A93',
+    color: '#94A3B8',
   },
   tableWrap: {
     overflowX: 'auto',
@@ -331,7 +331,7 @@ const styles = {
     fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
     backgroundColor: '#FFFFFF',
     whiteSpace: 'nowrap',
   },
@@ -339,7 +339,7 @@ const styles = {
     padding: '12px 16px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
-    color: '#1A1A18',
+    color: '#0F172A',
     borderBottom: '1px solid #F5F4F0',
     whiteSpace: 'nowrap',
   },
@@ -352,8 +352,8 @@ const styles = {
     height: '52px',
     borderRadius: '16px',
     margin: '0 auto 14px',
-    backgroundColor: 'rgba(45,106,79,0.1)',
-    color: '#2D6A4F',
+    backgroundColor: 'rgba(14,165,233,0.1)',
+    color: '#0EA5E9',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -365,13 +365,13 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     marginBottom: '6px',
   },
   emptyPreviewText: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
-    color: '#9B9A93',
+    color: '#94A3B8',
     lineHeight: '1.6',
   },
   footer: {
@@ -385,8 +385,8 @@ const styles = {
     height: '46px',
     border: 'none',
     borderRadius: '10px',
-    backgroundColor: '#1A1A18',
-    color: '#FAF9F6',
+    backgroundColor: '#0F172A',
+    color: '#F8F9FA',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
     fontWeight: '600',
@@ -395,19 +395,19 @@ const styles = {
     overflow: 'hidden',
   },
   confirmButtonLoading: {
-    background: 'linear-gradient(90deg, #1A1A18 20%, #333330 50%, #1A1A18 80%)',
+    background: 'linear-gradient(90deg, #0F172A 20%, #333330 50%, #0F172A 80%)',
     backgroundSize: '200% 100%',
     animation: 'shimmer 0.8s ease infinite',
   },
   confirmButtonSuccess: {
-    backgroundColor: '#2D6A4F',
+    backgroundColor: '#0EA5E9',
   },
   cancelLink: {
     border: 'none',
     backgroundColor: 'transparent',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
-    color: '#6B6A63',
+    color: '#64748B',
     textDecoration: 'underline',
     cursor: 'pointer',
     alignSelf: 'center',

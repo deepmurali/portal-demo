@@ -39,12 +39,12 @@ function NavButton({ id, label, Icon, badge, isActive, onNavigate }) {
       aria-current={isActive ? 'page' : undefined}
     >
       <span style={{ ...styles.activeBorder, opacity: isActive ? 1 : 0 }} />
-      <span style={{ ...styles.navIcon, color: isActive ? '#C47F5A' : 'rgba(250,249,246,0.5)' }}>
+      <span style={{ ...styles.navIcon, color: isActive ? '#6366F1' : 'rgba(250,249,246,0.5)' }}>
         <Icon size={18} color="currentColor" />
       </span>
       <span style={{
         ...styles.navLabel,
-        color: isActive ? '#FAF9F6' : 'rgba(250,249,246,0.6)',
+        color: isActive ? '#F8F9FA' : 'rgba(250,249,246,0.6)',
         fontWeight: isActive ? '500' : '400',
       }}>
         {label}
@@ -55,10 +55,10 @@ function NavButton({ id, label, Icon, badge, isActive, onNavigate }) {
 }
 
 export default function AgentSidebar({ activePage, onNavigate, onLogout, role = 'agent' }) {
-  const isLeadAgent = role === 'lead_agent'
-  const chipName     = isLeadAgent ? 'Ari Johnson'          : 'Marcus Webb'
-  const chipInitials = isLeadAgent ? 'AJ'                   : 'MW'
-  const chipRole     = isLeadAgent ? 'Lead Agent'           : 'Financial Professional'
+  const isLeadAgent  = role === 'lead_agent'
+  const chipName     = isLeadAgent ? 'James Carter'        : 'Marcus Webb'
+  const chipInitials = isLeadAgent ? 'JC'                  : 'MW'
+  const chipRole     = isLeadAgent ? 'Lead Agent'          : 'Financial Professional'
   const visibleNavItems = isLeadAgent
     ? NAV_ITEMS.filter(item => item.id !== 'training')
     : NAV_ITEMS
@@ -69,10 +69,10 @@ export default function AgentSidebar({ activePage, onNavigate, onLogout, role = 
       {/* ── Logo ── */}
       <div style={styles.logoArea}>
         <div style={styles.logoMark}>
-          <span style={styles.logoMonogram}>VF</span>
+          <span style={styles.logoMonogram}>FP</span>
         </div>
         <div>
-          <div style={styles.logoName}>Visionary Financial</div>
+          <div style={styles.logoName}>FinPortal Pro</div>
           <div style={styles.logoTagline}>Agent Portal</div>
         </div>
       </div>
@@ -137,21 +137,21 @@ export default function AgentSidebar({ activePage, onNavigate, onLogout, role = 
 const styles = {
   sidebar: {
     position: 'fixed', top: 0, left: 0, bottom: 0, width: '240px',
-    backgroundColor: '#1A1A18', display: 'flex', flexDirection: 'column',
+    backgroundColor: '#0F172A', display: 'flex', flexDirection: 'column',
     padding: '24px 0 20px', zIndex: 50, borderRight: '1px solid rgba(255,255,255,0.06)',
   },
   logoArea: { display: 'flex', alignItems: 'center', gap: '12px', padding: '0 20px', marginBottom: '4px' },
   logoMark: {
-    width: '36px', height: '36px', backgroundColor: '#C47F5A', borderRadius: '9px',
+    width: '36px', height: '36px', backgroundColor: '#6366F1', borderRadius: '9px',
     display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
   logoMonogram: {
-    fontFamily: "'Playfair Display', Georgia, serif", fontSize: '14px', fontWeight: '700',
-    color: '#FAF9F6', letterSpacing: '0.02em', lineHeight: 1, userSelect: 'none',
+    fontFamily: "'DM Sans', sans-serif", fontSize: '14px', fontWeight: '700',
+    color: '#F8F9FA', letterSpacing: '0.02em', lineHeight: 1, userSelect: 'none',
   },
   logoName: {
-    fontFamily: "'Playfair Display', Georgia, serif", fontSize: '14px', fontWeight: '600',
-    color: '#FAF9F6', letterSpacing: '-0.01em', lineHeight: '1.2',
+    fontFamily: "'DM Sans', sans-serif", fontSize: '14px', fontWeight: '700',
+    color: '#F8F9FA', letterSpacing: '-0.01em', lineHeight: '1.2',
   },
   logoTagline: {
     fontFamily: "'DM Sans', sans-serif", fontSize: '11px', color: 'rgba(250,249,246,0.4)',
@@ -171,17 +171,17 @@ const styles = {
     cursor: 'pointer', width: '100%', textAlign: 'left',
     position: 'relative', transition: 'background-color 150ms ease', overflow: 'hidden',
   },
-  navItemActive: { backgroundColor: 'rgba(196, 127, 90, 0.12)' },
+  navItemActive: { backgroundColor: 'rgba(99,102,241,0.15)' },
   activeBorder: {
     position: 'absolute', left: 0, top: '6px', bottom: '6px', width: '3px',
-    backgroundColor: '#C47F5A', borderRadius: '0 3px 3px 0', transition: 'opacity 150ms ease',
+    backgroundColor: '#6366F1', borderRadius: '0 3px 3px 0', transition: 'opacity 150ms ease',
   },
   navIcon: { display: 'flex', alignItems: 'center', flexShrink: 0, transition: 'color 150ms ease' },
   navLabel: { fontFamily: "'DM Sans', sans-serif", fontSize: '14px', flex: 1, transition: 'color 150ms ease' },
   navBadge: {
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
     minWidth: '18px', height: '18px', padding: '0 5px',
-    backgroundColor: '#C47F5A', color: '#FAF9F6', borderRadius: '9px',
+    backgroundColor: '#6366F1', color: '#F8F9FA', borderRadius: '9px',
     fontFamily: "'DM Sans', sans-serif", fontSize: '10px', fontWeight: '700',
     letterSpacing: '0.02em', flexShrink: 0,
   },
@@ -191,14 +191,14 @@ const styles = {
     borderRadius: '10px', border: '1px solid rgba(255,255,255,0.07)', width: 'calc(100% - 24px)',
   },
   agentAvatar: {
-    width: '34px', height: '34px', backgroundColor: '#C47F5A', borderRadius: '50%',
+    width: '34px', height: '34px', backgroundColor: '#6366F1', borderRadius: '50%',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     fontFamily: "'DM Sans', sans-serif", fontSize: '12px', fontWeight: '600',
-    color: '#FAF9F6', flexShrink: 0, letterSpacing: '0.02em',
+    color: '#F8F9FA', flexShrink: 0, letterSpacing: '0.02em',
   },
   agentInfo: { flex: 1, minWidth: 0 },
   agentName: {
-    fontFamily: "'DM Sans', sans-serif", fontSize: '12px', fontWeight: '500', color: '#FAF9F6',
+    fontFamily: "'DM Sans', sans-serif", fontSize: '12px', fontWeight: '500', color: '#F8F9FA',
     whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
   },
   agentRole: { fontFamily: "'DM Sans', sans-serif", fontSize: '11px', color: 'rgba(250,249,246,0.4)', marginTop: '1px' },

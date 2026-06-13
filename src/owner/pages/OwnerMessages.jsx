@@ -1,5 +1,5 @@
 /**
- * OwnerMessages.jsx — Internal messaging for Elli Kim (u-owner)
+ * OwnerMessages.jsx — Internal messaging for Sarah Mitchell (u-owner)
  *
  * Shows all threads where owner is sender OR recipient:
  *   m-001  Elli → Marcus   (sent — Q2 Production Update)
@@ -17,9 +17,9 @@ import { IconMail, IconSend, IconX } from '../../components/icons'
 import { MESSAGES, AGENTS, OWNER } from '../../data/mockData'
 
 const MY_ID    = 'u-owner'
-const MY_NAME  = OWNER.name        // 'Elli Kim'
+const MY_NAME  = OWNER.name        // 'Sarah Mitchell'
 const MY_INIT  = OWNER.initials    // 'EK'
-const MY_COLOR = OWNER.avatarColor // '#C47F5A'
+const MY_COLOR = OWNER.avatarColor // '#6366F1'
 
 // All threads the owner is part of (sent or received)
 const SEED = MESSAGES.filter(m => m.senderId === MY_ID || m.recipientId === MY_ID)
@@ -31,7 +31,7 @@ function otherPerson(msg) {
     const agent = AGENTS.find(a => a.id === msg.recipientId)
     return agent
       ? { name: agent.name, initials: agent.initials, color: agent.avatarColor }
-      : { name: 'Unknown', initials: '?', color: '#9B9A93' }
+      : { name: 'Unknown', initials: '?', color: '#94A3B8' }
   }
   // Received — show sender
   return { name: msg.senderName, initials: msg.senderInitials, color: msg.senderAvatarColor }
@@ -62,8 +62,8 @@ function ThreadItem({ msg, isActive, onClick }) {
     <div
       style={{
         ...s.threadItem,
-        backgroundColor: isActive ? '#F5F3EF' : 'transparent',
-        borderLeft: `3px solid ${isActive ? '#C47F5A' : 'transparent'}`,
+        backgroundColor: isActive ? '#F8F9FA' : 'transparent',
+        borderLeft: `3px solid ${isActive ? '#6366F1' : 'transparent'}`,
       }}
       onClick={onClick}
       onMouseEnter={e => { if (!isActive) e.currentTarget.style.backgroundColor = '#FDFCFA' }}
@@ -80,7 +80,7 @@ function ThreadItem({ msg, isActive, onClick }) {
           <span style={{
             ...s.itemName,
             fontWeight: msg.unread ? '700' : '500',
-            color: isActive ? '#C47F5A' : '#1A1A18',
+            color: isActive ? '#6366F1' : '#0F172A',
           }}>
             {other.name}
           </span>
@@ -142,7 +142,7 @@ function ComposeModal({ onClose, onSend }) {
         <div style={s.modalHeader}>
           <span style={s.modalTitle}>New Message</span>
           <button style={s.closeBtn} onClick={onClose}>
-            <IconX size={14} color="#6B6A63" />
+            <IconX size={14} color="#64748B" />
           </button>
         </div>
 
@@ -182,9 +182,9 @@ function ComposeModal({ onClose, onSend }) {
             disabled={!subject.trim() || !body.trim()}
             onClick={handleSend}
             onMouseEnter={e => { if (subject.trim() && body.trim()) e.currentTarget.style.backgroundColor = '#b8734e' }}
-            onMouseLeave={e => { if (subject.trim() && body.trim()) e.currentTarget.style.backgroundColor = '#C47F5A' }}
+            onMouseLeave={e => { if (subject.trim() && body.trim()) e.currentTarget.style.backgroundColor = '#6366F1' }}
           >
-            <IconSend size={13} color="#FAF9F6" /> Send
+            <IconSend size={13} color="#F8F9FA" /> Send
           </button>
         </div>
       </div>
@@ -278,7 +278,7 @@ export default function OwnerMessages() {
           style={s.composeBtn}
           onClick={() => setComposing(true)}
           onMouseEnter={e => e.currentTarget.style.backgroundColor = '#b8734e'}
-          onMouseLeave={e => e.currentTarget.style.backgroundColor = '#C47F5A'}
+          onMouseLeave={e => e.currentTarget.style.backgroundColor = '#6366F1'}
         >
           + New Message
         </button>
@@ -350,7 +350,7 @@ export default function OwnerMessages() {
                 {active.senderId === MY_ID ? (
                   <span style={s.dirChip}>Sent</span>
                 ) : (
-                  <span style={{ ...s.dirChip, color: '#2D6A4F', backgroundColor: 'rgba(45,106,79,0.1)' }}>
+                  <span style={{ ...s.dirChip, color: '#0EA5E9', backgroundColor: 'rgba(99,102,241,0.1)' }}>
                     Received
                   </span>
                 )}
@@ -401,14 +401,14 @@ export default function OwnerMessages() {
                     onClick={sendReply}
                     disabled={!reply.trim()}
                   >
-                    <IconSend size={14} color="#FAF9F6" />
+                    <IconSend size={14} color="#F8F9FA" />
                   </button>
                 </div>
               </div>
             </>
           ) : (
             <div style={s.emptyPanel}>
-              <div style={s.emptyIcon}><IconMail size={34} color="#9B9A93" /></div>
+              <div style={s.emptyIcon}><IconMail size={34} color="#94A3B8" /></div>
               <div style={s.emptyTitle}>Select a conversation</div>
               <div style={s.emptySub}>Choose a thread to view and reply.</div>
             </div>
@@ -436,17 +436,17 @@ const s = {
   },
   pageTitle: {
     fontFamily: "'Playfair Display', Georgia, serif",
-    fontSize: '26px', fontWeight: '600', color: '#1A1A18',
+    fontSize: '26px', fontWeight: '600', color: '#0F172A',
     letterSpacing: '-0.02em', marginBottom: '6px',
   },
   pageSub: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px', color: '#6B6A63',
+    fontSize: '14px', color: '#64748B',
   },
   composeBtn: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px', fontWeight: '600',
-    color: '#FAF9F6', backgroundColor: '#C47F5A',
+    color: '#F8F9FA', backgroundColor: '#6366F1',
     border: 'none', borderRadius: '9px', padding: '9px 16px',
     cursor: 'pointer', transition: 'background-color 150ms ease', whiteSpace: 'nowrap',
   },
@@ -455,49 +455,49 @@ const s = {
     display: 'grid', gridTemplateColumns: '300px 1fr',
     height: 'calc(100vh - 220px)', minHeight: '520px',
     backgroundColor: '#FFFFFF', borderRadius: '14px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     boxShadow: '0 1px 4px rgba(0,0,0,0.05)',
     overflow: 'hidden',
   },
 
   // Left panel
   threadList: {
-    borderRight: '1px solid #F0EDE6', overflowY: 'auto',
+    borderRight: '1px solid #F1F5F9', overflowY: 'auto',
     display: 'flex', flexDirection: 'column',
   },
   filterRow: {
     display: 'flex', gap: '2px',
     padding: '10px 12px 8px',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
     backgroundColor: '#FFFFFF',
     position: 'sticky', top: 0, zIndex: 1,
   },
   filterBtn: {
     flex: 1, fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', fontWeight: '500', color: '#6B6A63',
+    fontSize: '12px', fontWeight: '500', color: '#64748B',
     border: 'none', borderRadius: '6px', padding: '5px 4px',
     cursor: 'pointer', backgroundColor: 'transparent',
     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px',
     transition: 'background-color 150ms ease',
   },
   filterBtnActive: {
-    backgroundColor: '#F5F3EF', color: '#1A1A18', fontWeight: '600',
+    backgroundColor: '#F8F9FA', color: '#0F172A', fontWeight: '600',
   },
   filterBadge: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '10px', fontWeight: '700',
-    color: '#FAF9F6', backgroundColor: '#D0342C',
+    color: '#F8F9FA', backgroundColor: '#D0342C',
     borderRadius: '20px', padding: '0 5px', minWidth: '16px',
     textAlign: 'center', lineHeight: '16px',
   },
   searchWrap: {
-    padding: '10px 12px', borderBottom: '1px solid #F0EDE6',
+    padding: '10px 12px', borderBottom: '1px solid #F1F5F9',
     backgroundColor: '#FFFFFF',
   },
   searchInput: {
     width: '100%', boxSizing: 'border-box',
-    fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#1A1A18',
-    backgroundColor: '#F5F3EF', border: '1px solid #E8E6DF',
+    fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#0F172A',
+    backgroundColor: '#F8F9FA', border: '1px solid #E2E8F0',
     borderRadius: '8px', padding: '7px 10px', outline: 'none',
   },
   threadItem: {
@@ -510,7 +510,7 @@ const s = {
     width: '38px', height: '38px', borderRadius: '50%',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', fontWeight: '600', color: '#FAF9F6',
+    fontSize: '12px', fontWeight: '600', color: '#F8F9FA',
   },
   unreadDot: {
     position: 'absolute', top: '-1px', right: '-1px',
@@ -529,53 +529,53 @@ const s = {
   },
   itemDate: {
     fontFamily: "'DM Mono', monospace", fontSize: '10px',
-    color: '#9B9A93', flexShrink: 0, marginLeft: '6px',
+    color: '#94A3B8', flexShrink: 0, marginLeft: '6px',
   },
   sentChip: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '10px', fontWeight: '600',
-    color: '#9B9A93', backgroundColor: '#F0EDE6',
+    color: '#94A3B8', backgroundColor: '#F1F5F9',
     borderRadius: '4px', padding: '1px 5px', flexShrink: 0,
   },
   itemSubject: {
     fontFamily: "'DM Sans', sans-serif", fontSize: '12px',
-    color: '#1A1A18', lineHeight: '1.3',
+    color: '#0F172A', lineHeight: '1.3',
   },
   itemPreview: {
     fontFamily: "'DM Sans', sans-serif", fontSize: '11px',
-    color: '#9B9A93', lineHeight: '1.4', marginTop: '3px',
+    color: '#94A3B8', lineHeight: '1.4', marginTop: '3px',
     display: '-webkit-box', WebkitLineClamp: 2,
     WebkitBoxOrient: 'vertical', overflow: 'hidden',
   },
   emptyList: {
     padding: '24px', textAlign: 'center',
-    fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#9B9A93',
+    fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#94A3B8',
   },
 
   // Right panel
   panel: { display: 'flex', flexDirection: 'column', overflow: 'hidden' },
   panelHeader: {
     display: 'flex', alignItems: 'center', gap: '12px',
-    padding: '16px 22px', borderBottom: '1px solid #F0EDE6', flexShrink: 0,
+    padding: '16px 22px', borderBottom: '1px solid #F1F5F9', flexShrink: 0,
   },
   panelAvatar: {
     width: '40px', height: '40px', borderRadius: '50%',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', fontWeight: '600', color: '#FAF9F6', flexShrink: 0,
+    fontSize: '13px', fontWeight: '600', color: '#F8F9FA', flexShrink: 0,
   },
   panelName: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '15px', fontWeight: '600', color: '#1A1A18', marginBottom: '2px',
+    fontSize: '15px', fontWeight: '600', color: '#0F172A', marginBottom: '2px',
   },
   panelSubject: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', color: '#6B6A63',
+    fontSize: '13px', color: '#64748B',
   },
   dirChip: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px', fontWeight: '600',
-    color: '#9B9A93', backgroundColor: '#F0EDE6',
+    color: '#94A3B8', backgroundColor: '#F1F5F9',
     borderRadius: '20px', padding: '3px 10px', flexShrink: 0,
   },
   msgList: {
@@ -589,14 +589,14 @@ const s = {
     width: '28px', height: '28px', borderRadius: '50%',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '10px', fontWeight: '600', color: '#FAF9F6', flexShrink: 0,
+    fontSize: '10px', fontWeight: '600', color: '#F8F9FA', flexShrink: 0,
   },
   msgGroup: {
     maxWidth: '72%', display: 'flex', flexDirection: 'column', gap: '4px',
   },
   msgName: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', color: '#9B9A93', marginBottom: '2px',
+    fontSize: '11px', color: '#94A3B8', marginBottom: '2px',
   },
   bubble: {
     fontFamily: "'DM Sans', sans-serif",
@@ -604,20 +604,20 @@ const s = {
     padding: '10px 14px', borderRadius: '14px',
   },
   myBubble: {
-    backgroundColor: '#1A1A18', color: '#FAF9F6',
+    backgroundColor: '#0F172A', color: '#F8F9FA',
     borderBottomRightRadius: '4px',
   },
   theirBubble: {
-    backgroundColor: '#F5F3EF', color: '#1A1A18',
-    border: '1px solid #E8E6DF', borderBottomLeftRadius: '4px',
+    backgroundColor: '#F8F9FA', color: '#0F172A',
+    border: '1px solid #E2E8F0', borderBottomLeftRadius: '4px',
   },
   ts: {
     fontFamily: "'DM Mono', monospace", fontSize: '10px',
-    color: '#9B9A93', padding: '0 3px',
+    color: '#94A3B8', padding: '0 3px',
   },
   replyBar: {
     display: 'flex', alignItems: 'flex-end', gap: '10px',
-    padding: '12px 18px', borderTop: '1px solid #F0EDE6',
+    padding: '12px 18px', borderTop: '1px solid #F1F5F9',
     backgroundColor: '#FDFCFA', flexShrink: 0,
   },
   replyAvatar: {
@@ -625,23 +625,23 @@ const s = {
     backgroundColor: MY_COLOR,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '10px', fontWeight: '700', color: '#FAF9F6', flexShrink: 0,
+    fontSize: '10px', fontWeight: '700', color: '#F8F9FA', flexShrink: 0,
   },
   replyWrap: {
     flex: 1, display: 'flex', alignItems: 'flex-end', gap: '8px',
-    backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF',
+    backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0',
     borderRadius: '12px', padding: '8px 8px 8px 13px',
   },
   replyInput: {
     flex: 1, fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px', color: '#1A1A18',
+    fontSize: '14px', color: '#0F172A',
     backgroundColor: 'transparent', border: 'none', outline: 'none',
     resize: 'none', lineHeight: '1.5',
     minHeight: '22px', maxHeight: '100px', overflowY: 'auto',
   },
   sendBtn: {
     width: '34px', height: '34px', borderRadius: '9px',
-    border: 'none', backgroundColor: '#C47F5A',
+    border: 'none', backgroundColor: '#6366F1',
     cursor: 'pointer', display: 'flex',
     alignItems: 'center', justifyContent: 'center', flexShrink: 0,
     transition: 'opacity 150ms ease',
@@ -654,17 +654,17 @@ const s = {
   emptyIcon: { fontSize: '32px', opacity: 0.2 },
   emptyTitle: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '15px', fontWeight: '500', color: '#6B6A63',
+    fontSize: '15px', fontWeight: '500', color: '#64748B',
   },
   emptySub: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', color: '#9B9A93',
+    fontSize: '13px', color: '#94A3B8',
   },
 
   // Compose modal
   backdrop: {
     position: 'fixed', inset: 0, zIndex: 299,
-    backgroundColor: 'rgba(26,26,24,0.4)',
+    backgroundColor: 'rgba(15,23,42,0.4)',
     backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)',
   },
   modal: {
@@ -678,35 +678,35 @@ const s = {
   },
   modalHeader: {
     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-    padding: '18px 22px', borderBottom: '1px solid #E8E6DF',
+    padding: '18px 22px', borderBottom: '1px solid #E2E8F0',
   },
   modalTitle: {
     fontFamily: "'Playfair Display', Georgia, serif",
-    fontSize: '17px', fontWeight: '600', color: '#1A1A18',
+    fontSize: '17px', fontWeight: '600', color: '#0F172A',
   },
   closeBtn: {
     width: '28px', height: '28px', borderRadius: '50%',
-    border: '1px solid #E8E6DF', backgroundColor: '#FFFFFF',
+    border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF',
     cursor: 'pointer', display: 'flex',
     alignItems: 'center', justifyContent: 'center',
   },
   modalField: { padding: '14px 22px 0' },
   modalLabel: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', fontWeight: '600', color: '#6B6A63',
+    fontSize: '12px', fontWeight: '600', color: '#64748B',
     letterSpacing: '0.04em', textTransform: 'uppercase',
     display: 'block', marginBottom: '6px',
   },
   select: {
     width: '100%', boxSizing: 'border-box',
-    fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#1A1A18',
-    backgroundColor: '#FAF9F6', border: '1px solid #E8E6DF',
+    fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#0F172A',
+    backgroundColor: '#F8F9FA', border: '1px solid #E2E8F0',
     borderRadius: '8px', padding: '9px 11px', outline: 'none', cursor: 'pointer',
   },
   input: {
     width: '100%', boxSizing: 'border-box',
-    fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#1A1A18',
-    backgroundColor: '#FAF9F6', border: '1px solid #E8E6DF',
+    fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#0F172A',
+    backgroundColor: '#F8F9FA', border: '1px solid #E2E8F0',
     borderRadius: '8px', padding: '9px 11px', outline: 'none',
   },
   modalFooter: {
@@ -715,14 +715,14 @@ const s = {
   },
   cancelBtn: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', color: '#6B6A63',
-    border: '1px solid #E8E6DF', backgroundColor: '#FFFFFF',
+    fontSize: '13px', color: '#64748B',
+    border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF',
     borderRadius: '8px', padding: '8px 16px', cursor: 'pointer',
   },
   sendModalBtn: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px', fontWeight: '600',
-    color: '#FAF9F6', backgroundColor: '#C47F5A',
+    color: '#F8F9FA', backgroundColor: '#6366F1',
     border: 'none', borderRadius: '8px', padding: '8px 16px',
     cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px',
     transition: 'background-color 150ms ease',

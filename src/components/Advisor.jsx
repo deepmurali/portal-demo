@@ -1,6 +1,6 @@
 /**
  * Advisor.jsx — My Advisor view.
- * Profile card for Elli Kim with contact options.
+ * Profile card for Sarah Mitchell with contact options.
  * "Available now" badge is dynamic — reflects real current day/time (MST).
  */
 
@@ -47,18 +47,18 @@ export default function Advisor() {
         <div style={styles.profileLeft}>
           <div style={styles.avatar}>EK</div>
           <div>
-            <h2 style={styles.advisorName}>Elli Kim</h2>
+            <h2 style={styles.advisorName}>Sarah Mitchell</h2>
             <div style={styles.advisorTitle}>Marketing Director & Financial Professional</div>
             {/* Dynamic availability badge */}
             <div style={{
               ...styles.availableBadge,
-              color: isAvailableNow ? '#2D6A4F' : '#6B6A63',
-              backgroundColor: isAvailableNow ? 'rgba(45,106,79,0.1)' : 'rgba(107,106,99,0.08)',
-              border: `1px solid ${isAvailableNow ? 'rgba(45,106,79,0.2)' : 'rgba(107,106,99,0.2)'}`,
+              color: isAvailableNow ? '#0EA5E9' : '#64748B',
+              backgroundColor: isAvailableNow ? 'rgba(14,165,233,0.1)' : 'rgba(107,106,99,0.08)',
+              border: `1px solid ${isAvailableNow ? 'rgba(14,165,233,0.2)' : 'rgba(107,106,99,0.2)'}`,
             }}>
               <span style={{
                 ...styles.availableDot,
-                backgroundColor: isAvailableNow ? '#2D6A4F' : '#6B6A63',
+                backgroundColor: isAvailableNow ? '#0EA5E9' : '#64748B',
               }} />
               {isAvailableNow ? 'Available now' : 'Available Mon–Fri, 9am–5pm MST'}
             </div>
@@ -90,9 +90,9 @@ export default function Advisor() {
               return (
                 <div key={day} style={{
                   ...styles.dayChip,
-                  backgroundColor: isOn ? 'rgba(45,106,79,0.1)' : '#F5F3EF',
-                  color: isOn ? '#2D6A4F' : '#6B6A63',
-                  border: `1px solid ${isOn ? 'rgba(45,106,79,0.2)' : '#E8E6DF'}`,
+                  backgroundColor: isOn ? 'rgba(14,165,233,0.1)' : '#F8F9FA',
+                  color: isOn ? '#0EA5E9' : '#64748B',
+                  border: `1px solid ${isOn ? 'rgba(14,165,233,0.2)' : '#E2E8F0'}`,
                   fontWeight: isOn ? '600' : '400',
                 }}>
                   {day}
@@ -109,30 +109,30 @@ export default function Advisor() {
       <div style={styles.contactGrid}>
 
         <ContactCard
-          icon={<IconMail size={22} color="#C47F5A" />}
+          icon={<IconMail size={22} color="#6366F1" />}
           label="Email"
-          value="kim@visionaryfinancial.com"
+          value="kim@finportalpro.com"
           action="Send Email"
-          onClick={() => window.location.href = 'mailto:kim@visionaryfinancial.com'}
-          accentBg="rgba(196,127,90,0.08)"
+          onClick={() => window.location.href = 'mailto:kim@finportalpro.com'}
+          accentBg="rgba(99,102,241,0.08)"
         />
 
         <ContactCard
-          icon={<IconPhone size={22} color="#2D6A4F" />}
+          icon={<IconPhone size={22} color="#0EA5E9" />}
           label="Phone"
           value="(123) 456-7890"
           action="Call Now"
           onClick={() => window.location.href = 'tel:+11234567890'}
-          accentBg="rgba(45,106,79,0.08)"
+          accentBg="rgba(14,165,233,0.08)"
         />
 
         <ContactCard
-          icon={<IconCalendar size={22} color="#1A1A18" />}
+          icon={<IconCalendar size={22} color="#0F172A" />}
           label="Schedule"
           value="Book a 30-min call"
           action="Schedule a Call"
           onClick={() => window.open('#', '_blank')}
-          accentBg="rgba(26,26,24,0.05)"
+          accentBg="rgba(15,23,42,0.05)"
           primary
         />
 
@@ -143,7 +143,7 @@ export default function Advisor() {
         <div style={styles.firmLeft}>
           <div style={styles.firmLogoMark}>VF</div>
           <div>
-            <div style={styles.firmName}>Visionary Financial LLC</div>
+            <div style={styles.firmName}>FinPortal Pro LLC</div>
             <div style={styles.firmAddress}>Phoenix, AZ · Licensed in AZ, TX, CA, NV</div>
           </div>
         </div>
@@ -180,7 +180,7 @@ function ContactCard({ icon, label, value, action, onClick, accentBg, primary })
         style={{ ...styles.contactBtn, ...(primary ? styles.contactBtnPrimary : {}) }}
         onClick={onClick}
         onMouseEnter={e => { e.currentTarget.style.backgroundColor = primary ? '#333330' : '#EEEAE3' }}
-        onMouseLeave={e => { e.currentTarget.style.backgroundColor = primary ? '#1A1A18' : '#FAF9F6' }}
+        onMouseLeave={e => { e.currentTarget.style.backgroundColor = primary ? '#0F172A' : '#F8F9FA' }}
       >
         {action}
       </button>
@@ -204,7 +204,7 @@ const styles = {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '32px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '-0.03em',
     marginBottom: '8px',
   },
@@ -212,14 +212,14 @@ const styles = {
   pageSub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '15px',
-    color: '#6B6A63',
+    color: '#64748B',
     lineHeight: '1.6',
   },
 
   profileCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: '14px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
     padding: '28px',
     marginBottom: '20px',
@@ -235,7 +235,7 @@ const styles = {
   avatar: {
     width: '72px',
     height: '72px',
-    backgroundColor: '#C47F5A',
+    backgroundColor: '#6366F1',
     borderRadius: '50%',
     display: 'flex',
     alignItems: 'center',
@@ -243,17 +243,17 @@ const styles = {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '22px',
     fontWeight: '600',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
     letterSpacing: '0.02em',
     flexShrink: 0,
-    boxShadow: '0 0 0 4px rgba(196,127,90,0.15)',
+    boxShadow: '0 0 0 4px rgba(99,102,241,0.15)',
   },
 
   advisorName: {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '22px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '-0.02em',
     marginBottom: '4px',
   },
@@ -261,7 +261,7 @@ const styles = {
   advisorTitle: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
-    color: '#6B6A63',
+    color: '#64748B',
     marginBottom: '8px',
   },
 
@@ -284,7 +284,7 @@ const styles = {
   },
 
   cardDivider: {
-    borderTop: '1px solid #F0EDE6',
+    borderTop: '1px solid #F1F5F9',
     margin: '20px 0',
   },
 
@@ -294,7 +294,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
     fontWeight: '600',
-    color: '#6B6A63',
+    color: '#64748B',
     textTransform: 'uppercase',
     letterSpacing: '0.07em',
     marginBottom: '10px',
@@ -303,7 +303,7 @@ const styles = {
   bioText: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '15px',
-    color: '#1A1A18',
+    color: '#0F172A',
     lineHeight: '1.7',
   },
 
@@ -313,7 +313,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
     fontWeight: '600',
-    color: '#6B6A63',
+    color: '#64748B',
     textTransform: 'uppercase',
     letterSpacing: '0.07em',
     marginBottom: '12px',
@@ -336,7 +336,7 @@ const styles = {
   hoursNote: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
     marginLeft: '8px',
   },
 
@@ -350,7 +350,7 @@ const styles = {
   contactCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: '14px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
     padding: '24px',
     transition: 'transform 180ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 180ms ease',
@@ -373,7 +373,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '600',
-    color: '#6B6A63',
+    color: '#64748B',
     textTransform: 'uppercase',
     letterSpacing: '0.07em',
     marginBottom: '4px',
@@ -382,7 +382,7 @@ const styles = {
   contactValue: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
-    color: '#1A1A18',
+    color: '#0F172A',
     fontWeight: '500',
     marginBottom: '20px',
     flex: 1,
@@ -393,9 +393,9 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '500',
-    color: '#1A1A18',
-    backgroundColor: '#FAF9F6',
-    border: '1px solid #E8E6DF',
+    color: '#0F172A',
+    backgroundColor: '#F8F9FA',
+    border: '1px solid #E2E8F0',
     borderRadius: '7px',
     padding: '8px 16px',
     cursor: 'pointer',
@@ -405,9 +405,9 @@ const styles = {
   },
 
   contactBtnPrimary: {
-    backgroundColor: '#1A1A18',
-    color: '#FAF9F6',
-    border: '1px solid #1A1A18',
+    backgroundColor: '#0F172A',
+    color: '#F8F9FA',
+    border: '1px solid #0F172A',
   },
 
   firmCard: {
@@ -415,7 +415,7 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#FDFCFA',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '10px',
     padding: '16px 20px',
     gap: '20px',
@@ -431,7 +431,7 @@ const styles = {
   firmLogoMark: {
     width: '32px',
     height: '32px',
-    backgroundColor: '#1A1A18',
+    backgroundColor: '#0F172A',
     borderRadius: '8px',
     display: 'flex',
     alignItems: 'center',
@@ -439,27 +439,27 @@ const styles = {
     fontFamily: "'Playfair Display', serif",
     fontSize: '12px',
     fontWeight: '700',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
   },
 
   firmName: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
   },
 
   firmAddress: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
     marginTop: '1px',
   },
 
   firmNote: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
-    color: '#6B6A63',
+    color: '#64748B',
     lineHeight: '1.5',
     textAlign: 'right',
   },

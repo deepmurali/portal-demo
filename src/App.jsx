@@ -1,6 +1,6 @@
 /**
- * App.jsx — Root component for Visionary Financial portals.
- * Four roles: client → Dashboard, agent/lead_agent → AgentDashboard,
+ * App.jsx — Root component for FinPortal Pro demo.
+ * Three roles: client → Dashboard, agent/lead_agent → AgentDashboard,
  * admin → AdminDashboard
  */
 
@@ -13,55 +13,55 @@ import AdminDashboard from './admin/AdminDashboard'
 
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(() =>
-    localStorage.getItem('vf_auth') === 'true'
+    localStorage.getItem('fp_auth') === 'true'
   )
   const [isAgentAuthenticated, setIsAgentAuthenticated] = useState(() =>
-    localStorage.getItem('vf_agent_auth') === 'true'
+    localStorage.getItem('fp_agent_auth') === 'true'
   )
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(() =>
-    localStorage.getItem('vf_admin_auth') === 'true'
+    localStorage.getItem('fp_admin_auth') === 'true'
   )
   const [agentRole, setAgentRole] = useState(() =>
-    localStorage.getItem('vf_agent_role') || 'agent'
+    localStorage.getItem('fp_agent_role') || 'agent'
   )
 
   // ── Login handlers ────────────────────────────────────────────────────────
 
   const handleLogin = () => {
-    localStorage.setItem('vf_auth', 'true')
-    localStorage.setItem('vf_last_login', new Date().toISOString())
+    localStorage.setItem('fp_auth', 'true')
+    localStorage.setItem('fp_last_login', new Date().toISOString())
     setIsAuthenticated(true)
   }
 
   const handleAgentLogin = (role = 'agent') => {
-    localStorage.setItem('vf_agent_auth', 'true')
-    localStorage.setItem('vf_agent_role', role)
-    localStorage.setItem('vf_agent_last_login', new Date().toISOString())
+    localStorage.setItem('fp_agent_auth', 'true')
+    localStorage.setItem('fp_agent_role', role)
+    localStorage.setItem('fp_agent_last_login', new Date().toISOString())
     setIsAgentAuthenticated(true)
     setAgentRole(role)
   }
 
   const handleAdminLogin = () => {
-    localStorage.setItem('vf_admin_auth', 'true')
-    localStorage.setItem('vf_admin_last_login', new Date().toISOString())
+    localStorage.setItem('fp_admin_auth', 'true')
+    localStorage.setItem('fp_admin_last_login', new Date().toISOString())
     setIsAdminAuthenticated(true)
   }
 
   // ── Logout handlers ───────────────────────────────────────────────────────
 
   const handleLogout = () => {
-    localStorage.removeItem('vf_auth')
+    localStorage.removeItem('fp_auth')
     setIsAuthenticated(false)
   }
 
   const handleAgentLogout = () => {
-    localStorage.removeItem('vf_agent_auth')
-    localStorage.removeItem('vf_agent_role')
+    localStorage.removeItem('fp_agent_auth')
+    localStorage.removeItem('fp_agent_role')
     setIsAgentAuthenticated(false)
   }
 
   const handleAdminLogout = () => {
-    localStorage.removeItem('vf_admin_auth')
+    localStorage.removeItem('fp_admin_auth')
     setIsAdminAuthenticated(false)
   }
 

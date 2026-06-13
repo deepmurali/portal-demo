@@ -5,20 +5,20 @@ const ACTIVE_AGENTS = AGENTS.filter(agent => !agent.reserved)
 const STATUSES = ['All', 'New', 'Contacted', 'Proposal Sent', 'Negotiating', 'Closed Won', 'Closed Lost']
 
 const STATUS_META = {
-  New: { color: '#6B6A63', bg: 'rgba(107,106,99,0.1)' },
-  Contacted: { color: '#C47F5A', bg: 'rgba(196,127,90,0.1)' },
-  'Proposal Sent': { color: '#1A1A18', bg: 'rgba(26,26,24,0.08)' },
-  Negotiating: { color: '#2D6A4F', bg: 'rgba(45,106,79,0.1)' },
-  'Closed Won': { color: '#2D6A4F', bg: 'rgba(45,106,79,0.15)' },
+  New: { color: '#64748B', bg: 'rgba(107,106,99,0.1)' },
+  Contacted: { color: '#6366F1', bg: 'rgba(99,102,241,0.1)' },
+  'Proposal Sent': { color: '#0F172A', bg: 'rgba(15,23,42,0.08)' },
+  Negotiating: { color: '#0EA5E9', bg: 'rgba(14,165,233,0.1)' },
+  'Closed Won': { color: '#0EA5E9', bg: 'rgba(14,165,233,0.15)' },
   'Closed Lost': { color: '#D0342C', bg: 'rgba(208,52,44,0.1)' },
 }
 
 const SOURCE_META = {
-  Referral: { color: '#2D6A4F', bg: 'rgba(45,106,79,0.1)' },
-  Website: { color: '#C47F5A', bg: 'rgba(196,127,90,0.1)' },
-  LinkedIn: { color: '#1A1A18', bg: 'rgba(26,26,24,0.08)' },
-  Seminar: { color: '#6B6A63', bg: 'rgba(107,106,99,0.1)' },
-  'Cold Outreach': { color: '#9B9A93', bg: 'rgba(155,154,147,0.1)' },
+  Referral: { color: '#0EA5E9', bg: 'rgba(14,165,233,0.1)' },
+  Website: { color: '#6366F1', bg: 'rgba(99,102,241,0.1)' },
+  LinkedIn: { color: '#0F172A', bg: 'rgba(15,23,42,0.08)' },
+  Seminar: { color: '#64748B', bg: 'rgba(107,106,99,0.1)' },
+  'Cold Outreach': { color: '#94A3B8', bg: 'rgba(155,154,147,0.1)' },
 }
 
 export default function AdminLeads() {
@@ -107,7 +107,7 @@ export default function AdminLeads() {
               key={lead.id}
               style={{
                 ...styles.tableRow,
-                borderBottom: index === filteredLeads.length - 1 ? 'none' : '1px solid #F0EDE6',
+                borderBottom: index === filteredLeads.length - 1 ? 'none' : '1px solid #F1F5F9',
               }}
             >
               <div>
@@ -149,14 +149,14 @@ const styles = {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '28px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '-0.02em',
     marginBottom: '6px',
   },
   sub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
   controls: {
     display: 'flex',
@@ -167,23 +167,23 @@ const styles = {
     flex: 1,
     height: '38px',
     borderRadius: '8px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     backgroundColor: '#FFFFFF',
     padding: '0 12px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
-    color: '#1A1A18',
+    color: '#0F172A',
     outline: 'none',
   },
   select: {
     height: '38px',
     borderRadius: '8px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     backgroundColor: '#FFFFFF',
     padding: '0 12px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
-    color: '#1A1A18',
+    color: '#0F172A',
     outline: 'none',
   },
   pills: {
@@ -193,10 +193,10 @@ const styles = {
     marginBottom: '16px',
   },
   pill: {
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '20px',
     backgroundColor: '#FFFFFF',
-    color: '#6B6A63',
+    color: '#64748B',
     padding: '6px 12px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
@@ -204,13 +204,13 @@ const styles = {
     cursor: 'pointer',
   },
   pillActive: {
-    backgroundColor: '#2D6A4F',
-    borderColor: '#2D6A4F',
-    color: '#FAF9F6',
+    backgroundColor: '#0EA5E9',
+    borderColor: '#0EA5E9',
+    color: '#F8F9FA',
   },
   tableCard: {
     backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '14px',
     boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
     overflow: 'hidden',
@@ -221,11 +221,11 @@ const styles = {
     gap: '12px',
     padding: '12px 18px',
     backgroundColor: '#FAFAF8',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '700',
-    color: '#9B9A93',
+    color: '#94A3B8',
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
   },
@@ -240,19 +240,19 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     marginBottom: '3px',
   },
   meta: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
-    color: '#9B9A93',
+    color: '#94A3B8',
     marginBottom: '4px',
   },
   notes: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
     lineHeight: '1.45',
   },
   badge: {
@@ -268,17 +268,17 @@ const styles = {
     width: '100%',
     height: '34px',
     borderRadius: '8px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     backgroundColor: '#FAFAF8',
     padding: '0 10px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#1A1A18',
+    color: '#0F172A',
     outline: 'none',
   },
   tableValue: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
 }

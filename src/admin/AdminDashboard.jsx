@@ -30,6 +30,11 @@ function AdminTopbar({ activePage }) {
     <header style={topbarStyles.root}>
       <div style={topbarStyles.pageTitle}>{pageTitle}</div>
       <div style={topbarStyles.right}>
+        <div style={topbarStyles.demoBadge}>
+          <span style={topbarStyles.demoDot} />
+          Demo Mode
+        </div>
+        <div style={topbarStyles.divider} />
         {unreadAlerts > 0 && (
           <div style={topbarStyles.alertChip}>
             <span style={topbarStyles.alertDot} />
@@ -61,18 +66,39 @@ const topbarStyles = {
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: '0 40px',
-    backgroundColor: 'rgba(250,249,246,0.92)',
+    backgroundColor: 'rgba(248,249,250,0.92)',
     backdropFilter: 'blur(12px)',
     WebkitBackdropFilter: 'blur(12px)',
-    borderBottom: '1px solid #E8E6DF',
+    borderBottom: '1px solid #E2E8F0',
   },
   pageTitle: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '600',
-    color: '#6B6A63',
+    color: '#64748B',
     letterSpacing: '0.04em',
     textTransform: 'uppercase',
+  },
+  demoBadge: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '6px',
+    padding: '3px 10px',
+    backgroundColor: 'rgba(99,102,241,0.08)',
+    border: '1px solid rgba(99,102,241,0.2)',
+    borderRadius: '20px',
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '11px',
+    fontWeight: '600',
+    color: '#6366F1',
+  },
+  demoDot: {
+    display: 'inline-block',
+    width: '5px',
+    height: '5px',
+    borderRadius: '50%',
+    backgroundColor: '#6366F1',
+    flexShrink: 0,
   },
   right: {
     display: 'flex',
@@ -85,8 +111,8 @@ const topbarStyles = {
     gap: '6px',
     padding: '4px 10px',
     borderRadius: '20px',
-    backgroundColor: 'rgba(45,106,79,0.1)',
-    color: '#2D6A4F',
+    backgroundColor: 'rgba(14,165,233,0.1)',
+    color: '#0EA5E9',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
     fontWeight: '600',
@@ -95,12 +121,12 @@ const topbarStyles = {
     width: '6px',
     height: '6px',
     borderRadius: '50%',
-    backgroundColor: '#2D6A4F',
+    backgroundColor: '#0EA5E9',
   },
   divider: {
     width: '1px',
     height: '18px',
-    backgroundColor: '#E8E6DF',
+    backgroundColor: '#E2E8F0',
   },
   userChip: {
     display: 'flex',
@@ -111,25 +137,25 @@ const topbarStyles = {
     width: '30px',
     height: '30px',
     borderRadius: '50%',
-    backgroundColor: '#2D6A4F',
+    backgroundColor: '#0EA5E9',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '10px',
     fontWeight: '700',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
   },
   userName: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
   },
   userRole: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
-    color: '#9B9A93',
+    color: '#94A3B8',
   },
 }
 
@@ -165,10 +191,10 @@ export default function AdminDashboard({ onLogout }) {
       <aside style={styles.sidebar}>
         <div style={styles.logoArea}>
           <div style={styles.logoMark}>
-            <span style={styles.logoMonogram}>VF</span>
+            <span style={styles.logoMonogram}>FP</span>
           </div>
           <div>
-            <div style={styles.logoName}>Visionary Financial</div>
+            <div style={styles.logoName}>FinPortal Pro</div>
             <div style={styles.logoTagline}>Admin Portal</div>
           </div>
         </div>
@@ -195,7 +221,7 @@ export default function AdminDashboard({ onLogout }) {
                 <span
                   style={{
                     ...styles.navLabel,
-                    color: isActive ? '#FAF9F6' : 'rgba(250,249,246,0.62)',
+                    color: isActive ? '#F8F9FA' : 'rgba(250,249,246,0.62)',
                     fontWeight: isActive ? '600' : '400',
                   }}
                 >
@@ -235,7 +261,7 @@ export default function AdminDashboard({ onLogout }) {
         <AdminTopbar activePage={activePage} />
         <main style={styles.content}>
           <div style={styles.banner}>
-            <span style={styles.bannerIcon}><IconLock size={14} color="#2D6A4F" /></span>
+            <span style={styles.bannerIcon}><IconLock size={14} color="#0EA5E9" /></span>
             <span style={styles.bannerText}>All client data is encrypted in transit and at rest.</span>
           </div>
           {renderPage()}
@@ -251,7 +277,7 @@ const styles = {
   root: {
     display: 'flex',
     minHeight: '100vh',
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#F8F9FA',
   },
   sidebar: {
     position: 'fixed',
@@ -259,7 +285,7 @@ const styles = {
     left: 0,
     bottom: 0,
     width: '240px',
-    backgroundColor: '#1A1A18',
+    backgroundColor: '#0F172A',
     display: 'flex',
     flexDirection: 'column',
     padding: '24px 0 20px',
@@ -277,22 +303,22 @@ const styles = {
     width: '38px',
     height: '38px',
     borderRadius: '10px',
-    backgroundColor: '#2D6A4F',
+    backgroundColor: '#0EA5E9',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
   },
   logoMonogram: {
-    fontFamily: "'Playfair Display', Georgia, serif",
+    fontFamily: "''DM Sans', sans-serif",
     fontSize: '15px',
     fontWeight: '700',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
   },
   logoName: {
-    fontFamily: "'Playfair Display', Georgia, serif",
+    fontFamily: "''DM Sans', sans-serif",
     fontSize: '17px',
     fontWeight: '600',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
     letterSpacing: '-0.01em',
   },
   logoTagline: {
@@ -332,7 +358,7 @@ const styles = {
     left: '12px',
     width: '3px',
     borderRadius: '999px',
-    backgroundColor: '#2D6A4F',
+    backgroundColor: '#0EA5E9',
     transition: 'opacity 150ms ease',
   },
   navLabel: {
@@ -350,14 +376,14 @@ const styles = {
     width: '34px',
     height: '34px',
     borderRadius: '50%',
-    backgroundColor: '#2D6A4F',
+    backgroundColor: '#0EA5E9',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '700',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
   },
   userInfo: {
     minWidth: 0,
@@ -366,7 +392,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '600',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
   },
   userRole: {
     fontFamily: "'DM Sans', sans-serif",
@@ -377,8 +403,8 @@ const styles = {
     width: '8px',
     height: '8px',
     borderRadius: '50%',
-    backgroundColor: '#2D6A4F',
-    boxShadow: '0 0 0 4px rgba(45,106,79,0.18)',
+    backgroundColor: '#0EA5E9',
+    boxShadow: '0 0 0 4px rgba(14,165,233,0.18)',
     marginLeft: 'auto',
   },
   logoutButton: {
@@ -410,9 +436,9 @@ const styles = {
     gap: '10px',
     padding: '12px 14px',
     borderRadius: '12px',
-    border: '1px solid rgba(45,106,79,0.16)',
-    backgroundColor: 'rgba(45,106,79,0.08)',
-    color: '#2D6A4F',
+    border: '1px solid rgba(14,165,233,0.16)',
+    backgroundColor: 'rgba(14,165,233,0.08)',
+    color: '#0EA5E9',
     marginBottom: '20px',
   },
   bannerIcon: {

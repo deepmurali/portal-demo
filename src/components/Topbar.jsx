@@ -11,22 +11,22 @@ const PAGE_TITLES = {
 const NOTIFICATIONS = [
   {
     Icon: IconFile,
-    iconBg: 'rgba(196,127,90,0.08)',
-    iconColor: '#C47F5A',
+    iconBg: 'rgba(99,102,241,0.08)',
+    iconColor: '#6366F1',
     text: 'Annual Review Summary 2025 is now available in your Documents',
     time: 'May 14, 2026',
   },
   {
     Icon: IconCalendar,
-    iconBg: '#EEFAF3',
-    iconColor: '#2D6A4F',
+    iconBg: 'rgba(14,165,233,0.08)',
+    iconColor: '#0EA5E9',
     text: 'Your next annual review is scheduled for March 12, 2027',
     time: 'Apr 30, 2026',
   },
   {
     Icon: IconShield,
-    iconBg: '#FFF4EE',
-    iconColor: '#C47F5A',
+    iconBg: 'rgba(99,102,241,0.08)',
+    iconColor: '#6366F1',
     text: 'IUL cash value reached $24,300 — up $1,200 this month',
     time: 'May 1, 2026',
   },
@@ -48,14 +48,8 @@ function NotificationsPanel() {
     return () => document.removeEventListener('mousedown', handleOutside)
   }, [open])
 
-  function toggle() {
-    setOpen(o => !o)
-  }
-
-  function markAllRead() {
-    setUnread(0)
-    setOpen(false)
-  }
+  function toggle() { setOpen(o => !o) }
+  function markAllRead() { setUnread(0); setOpen(false) }
 
   return (
     <div ref={ref} style={styles.wrap}>
@@ -66,7 +60,7 @@ function NotificationsPanel() {
         style={{ ...styles.bellBtn, ...(hoverBtn ? styles.bellBtnHover : {}) }}
         aria-label="Notifications"
       >
-        <IconBell size={16} color={open || hoverBtn ? '#1A1A18' : '#6B6A63'} />
+        <IconBell size={16} color={open || hoverBtn ? '#0F172A' : '#64748B'} />
         {unread > 0 && <span style={styles.badge}>{unread}</span>}
       </button>
 
@@ -105,7 +99,7 @@ function NotificationsPanel() {
 }
 
 export default function Topbar({ activePage }) {
-  const raw = localStorage.getItem('vf_last_login')
+  const raw = localStorage.getItem('fp_last_login')
   const lastLoginLabel = raw
     ? new Date(raw).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
     : null
@@ -117,10 +111,17 @@ export default function Topbar({ activePage }) {
       </div>
 
       <div style={styles.right}>
+        <div style={styles.demoBadge}>
+          <span style={styles.demoDot} />
+          Demo Mode
+        </div>
+
+        <div style={styles.divider} />
+
         {lastLoginLabel && (
           <>
             <div style={styles.lastLogin}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#6B6A63' }}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#64748B' }}>
                 <circle cx="12" cy="12" r="10"/>
                 <polyline points="12 6 12 12 16 14"/>
               </svg>
@@ -155,17 +156,17 @@ const styles = {
     justifyContent: 'space-between',
     padding: '0 60px',
     height: '56px',
-    backgroundColor: 'rgba(250, 249, 246, 0.92)',
+    backgroundColor: 'rgba(248,249,250,0.92)',
     backdropFilter: 'blur(12px)',
     WebkitBackdropFilter: 'blur(12px)',
-    borderBottom: '1px solid #E8E6DF',
+    borderBottom: '1px solid #E2E8F0',
   },
 
   pageTitle: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '600',
-    color: '#6B6A63',
+    color: '#64748B',
     letterSpacing: '0.04em',
     textTransform: 'uppercase',
   },
@@ -176,19 +177,42 @@ const styles = {
     gap: '16px',
   },
 
+  demoBadge: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '6px',
+    padding: '3px 10px',
+    backgroundColor: 'rgba(99,102,241,0.08)',
+    border: '1px solid rgba(99,102,241,0.2)',
+    borderRadius: '20px',
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '11px',
+    fontWeight: '600',
+    color: '#6366F1',
+  },
+
+  demoDot: {
+    display: 'inline-block',
+    width: '5px',
+    height: '5px',
+    borderRadius: '50%',
+    backgroundColor: '#6366F1',
+    flexShrink: 0,
+  },
+
   lastLogin: {
     display: 'flex',
     alignItems: 'center',
     gap: '5px',
     fontFamily: "'DM Mono', monospace",
     fontSize: '11px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
 
   divider: {
     width: '1px',
     height: '18px',
-    backgroundColor: '#E8E6DF',
+    backgroundColor: '#E2E8F0',
   },
 
   userChip: {
@@ -200,7 +224,7 @@ const styles = {
   userAvatar: {
     width: '28px',
     height: '28px',
-    backgroundColor: '#1A1A18',
+    backgroundColor: '#0F172A',
     borderRadius: '50%',
     display: 'flex',
     alignItems: 'center',
@@ -208,7 +232,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '10px',
     fontWeight: '600',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
     letterSpacing: '0.02em',
     flexShrink: 0,
   },
@@ -217,14 +241,10 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '500',
-    color: '#1A1A18',
+    color: '#0F172A',
   },
 
-  // ── NotificationsPanel ──────────────────────────────────────
-
-  wrap: {
-    position: 'relative',
-  },
+  wrap: { position: 'relative' },
 
   bellBtn: {
     position: 'relative',
@@ -233,7 +253,7 @@ const styles = {
     justifyContent: 'center',
     width: '32px',
     height: '32px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '8px',
     backgroundColor: 'transparent',
     cursor: 'pointer',
@@ -242,8 +262,8 @@ const styles = {
   },
 
   bellBtnHover: {
-    backgroundColor: '#F0EEE8',
-    borderColor: '#D4D0C8',
+    backgroundColor: '#F1F5F9',
+    borderColor: '#CBD5E1',
   },
 
   badge: {
@@ -263,7 +283,7 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'center',
     lineHeight: 1,
-    border: '1.5px solid #FAF9F6',
+    border: '1.5px solid #F8F9FA',
     boxSizing: 'border-box',
   },
 
@@ -273,9 +293,9 @@ const styles = {
     right: 0,
     width: '320px',
     backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '12px',
-    boxShadow: '0 8px 24px rgba(26,26,24,0.10), 0 2px 6px rgba(26,26,24,0.06)',
+    boxShadow: '0 8px 24px rgba(15,23,42,0.10), 0 2px 6px rgba(15,23,42,0.06)',
     overflow: 'hidden',
     zIndex: 100,
   },
@@ -285,14 +305,14 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: '14px 16px',
-    borderBottom: '1px solid #F0EEE8',
+    borderBottom: '1px solid #F1F5F9',
   },
 
   panelTitle: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '0.01em',
   },
 
@@ -300,7 +320,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '500',
-    color: '#C47F5A',
+    color: '#6366F1',
     background: 'none',
     border: 'none',
     cursor: 'pointer',
@@ -308,16 +328,14 @@ const styles = {
     transition: 'color 120ms',
   },
 
-  markReadHover: {
-    color: '#A6673F',
-  },
+  markReadHover: { color: '#4F46E5' },
 
   item: {
     display: 'flex',
     alignItems: 'flex-start',
     gap: '12px',
     padding: '12px 16px',
-    borderBottom: '1px solid #F5F4F0',
+    borderBottom: '1px solid #F8FAFC',
     position: 'relative',
   },
 
@@ -332,16 +350,13 @@ const styles = {
     marginTop: '1px',
   },
 
-  itemBody: {
-    flex: 1,
-    minWidth: 0,
-  },
+  itemBody: { flex: 1, minWidth: 0 },
 
   itemText: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12.5px',
     fontWeight: '500',
-    color: '#1A1A18',
+    color: '#0F172A',
     lineHeight: '1.45',
     margin: '0 0 3px 0',
     paddingRight: '12px',
@@ -350,7 +365,7 @@ const styles = {
   itemTime: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '10.5px',
-    color: '#9B9A93',
+    color: '#94A3B8',
   },
 
   unreadDot: {

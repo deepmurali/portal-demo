@@ -52,9 +52,9 @@ const DOCUMENTS = [
 ]
 
 const CATEGORY_COLORS = {
-  Policy: { bg: 'rgba(196, 127, 90, 0.1)',  text: '#C47F5A' },
-  Review: { bg: 'rgba(45, 106, 79, 0.1)',   text: '#2D6A4F' },
-  Form:   { bg: 'rgba(107, 106, 99, 0.1)',  text: '#6B6A63' },
+  Policy: { bg: 'rgba(196, 127, 90, 0.1)',  text: '#6366F1' },
+  Review: { bg: 'rgba(45, 106, 79, 0.1)',   text: '#0EA5E9' },
+  Form:   { bg: 'rgba(107, 106, 99, 0.1)',  text: '#64748B' },
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -97,10 +97,10 @@ export default function Documents() {
         <div style={styles.searchWrap}>
           <div style={{
             ...styles.searchBox,
-            borderColor: searchFocused ? '#C47F5A' : '#E8E6DF',
-            boxShadow: searchFocused ? '0 0 0 3px rgba(196,127,90,0.1)' : 'none',
+            borderColor: searchFocused ? '#6366F1' : '#E2E8F0',
+            boxShadow: searchFocused ? '0 0 0 3px rgba(99,102,241,0.1)' : 'none',
           }}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B6A63" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
               <circle cx="11" cy="11" r="8"/>
               <line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
@@ -169,7 +169,7 @@ export default function Documents() {
         {/* Empty state */}
         {filtered.length === 0 ? (
           <div style={styles.emptyState}>
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#E8E6DF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: '10px' }}>
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#E2E8F0" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: '10px' }}>
               <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
             <div style={styles.emptyText}>No documents match "{searchQuery}"</div>
@@ -186,8 +186,8 @@ export default function Documents() {
                 key={doc.id}
                 style={{
                   ...styles.fileRow,
-                  backgroundColor: isHovered ? '#FDFCFA' : (doc.isNew ? 'rgba(45,106,79,0.02)' : 'transparent'),
-                  borderBottom: isLast ? 'none' : '1px solid #F0EDE6',
+                  backgroundColor: isHovered ? '#FDFCFA' : (doc.isNew ? 'rgba(14,165,233,0.02)' : 'transparent'),
+                  borderBottom: isLast ? 'none' : '1px solid #F1F5F9',
                 }}
                 onMouseEnter={() => setHoveredId(doc.id)}
                 onMouseLeave={() => setHoveredId(null)}
@@ -196,9 +196,9 @@ export default function Documents() {
                 <div style={styles.fileNameCell}>
                   <div style={{
                     ...styles.fileIconWrap,
-                    backgroundColor: doc.isNew ? 'rgba(45,106,79,0.1)' : 'rgba(196, 127, 90, 0.08)',
+                    backgroundColor: doc.isNew ? 'rgba(14,165,233,0.1)' : 'rgba(196, 127, 90, 0.08)',
                   }}>
-                    <IconFile size={18} color={doc.isNew ? '#2D6A4F' : '#C47F5A'} />
+                    <IconFile size={18} color={doc.isNew ? '#0EA5E9' : '#6366F1'} />
                   </div>
                   <div>
                     <div style={styles.fileNameRow}>
@@ -230,7 +230,7 @@ export default function Documents() {
                     style={{ ...styles.downloadBtn, ...(isDownloaded ? styles.downloadBtnDone : {}) }}
                     onClick={() => handleDownload(doc.id)}
                     onMouseEnter={e => { if (!isDownloaded) e.currentTarget.style.backgroundColor = '#EEEAE3' }}
-                    onMouseLeave={e => { e.currentTarget.style.backgroundColor = isDownloaded ? 'rgba(45,106,79,0.08)' : '#FAF9F6' }}
+                    onMouseLeave={e => { e.currentTarget.style.backgroundColor = isDownloaded ? 'rgba(14,165,233,0.08)' : '#F8F9FA' }}
                     aria-label={`Download ${doc.name}`}
                   >
                     {isDownloaded ? (
@@ -283,7 +283,7 @@ const styles = {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '32px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '-0.03em',
     marginBottom: '8px',
   },
@@ -291,7 +291,7 @@ const styles = {
   pageSub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '15px',
-    color: '#6B6A63',
+    color: '#64748B',
     lineHeight: '1.6',
   },
 
@@ -305,7 +305,7 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '9px',
     padding: '0 12px',
     height: '38px',
@@ -317,7 +317,7 @@ const styles = {
     flex: 1,
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
-    color: '#1A1A18',
+    color: '#0F172A',
     border: 'none',
     outline: 'none',
     backgroundColor: 'transparent',
@@ -329,7 +329,7 @@ const styles = {
     alignItems: 'center',
     background: 'none',
     border: 'none',
-    color: '#6B6A63',
+    color: '#64748B',
     cursor: 'pointer',
     padding: '2px',
     flexShrink: 0,
@@ -339,7 +339,7 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '10px',
     padding: '16px 24px',
     marginBottom: '20px',
@@ -356,19 +356,19 @@ const styles = {
     fontFamily: "'DM Mono', monospace",
     fontSize: '16px',
     fontWeight: '500',
-    color: '#1A1A18',
+    color: '#0F172A',
   },
 
   summaryLabel: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
 
   summaryDivider: {
     width: '1px',
     height: '20px',
-    backgroundColor: '#E8E6DF',
+    backgroundColor: '#E2E8F0',
     margin: '0 20px',
   },
 
@@ -378,8 +378,8 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '700',
-    color: '#2D6A4F',
-    backgroundColor: 'rgba(45,106,79,0.12)',
+    color: '#0EA5E9',
+    backgroundColor: 'rgba(14,165,233,0.12)',
     borderRadius: '20px',
     padding: '2px 8px',
     letterSpacing: '0.03em',
@@ -388,7 +388,7 @@ const styles = {
   fileList: {
     backgroundColor: '#FFFFFF',
     borderRadius: '14px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
     overflow: 'hidden',
   },
@@ -398,11 +398,11 @@ const styles = {
     alignItems: 'center',
     padding: '12px 24px',
     backgroundColor: '#FDFCFA',
-    borderBottom: '1px solid #E8E6DF',
+    borderBottom: '1px solid #E2E8F0',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '600',
-    color: '#6B6A63',
+    color: '#64748B',
     textTransform: 'uppercase',
     letterSpacing: '0.07em',
   },
@@ -413,13 +413,13 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'center',
     padding: '48px 24px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
 
   emptyText: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
 
   fileRow: {
@@ -459,7 +459,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
     fontWeight: '500',
-    color: '#1A1A18',
+    color: '#0F172A',
   },
 
   newFileBadge: {
@@ -468,8 +468,8 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '10px',
     fontWeight: '700',
-    color: '#2D6A4F',
-    backgroundColor: 'rgba(45,106,79,0.12)',
+    color: '#0EA5E9',
+    backgroundColor: 'rgba(14,165,233,0.12)',
     borderRadius: '10px',
     padding: '1px 6px',
     letterSpacing: '0.04em',
@@ -479,7 +479,7 @@ const styles = {
   filePolicy: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '11px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
 
   colCategory: {
@@ -507,7 +507,7 @@ const styles = {
   metaText: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '13px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
 
   catBadge: {
@@ -527,9 +527,9 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '500',
-    color: '#1A1A18',
-    backgroundColor: '#FAF9F6',
-    border: '1px solid #E8E6DF',
+    color: '#0F172A',
+    backgroundColor: '#F8F9FA',
+    border: '1px solid #E2E8F0',
     borderRadius: '7px',
     padding: '6px 12px',
     cursor: 'pointer',
@@ -538,15 +538,15 @@ const styles = {
   },
 
   downloadBtnDone: {
-    color: '#2D6A4F',
-    backgroundColor: 'rgba(45,106,79,0.08)',
-    borderColor: 'rgba(45,106,79,0.2)',
+    color: '#0EA5E9',
+    backgroundColor: 'rgba(14,165,233,0.08)',
+    borderColor: 'rgba(14,165,233,0.2)',
   },
 
   footerNote: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
     marginTop: '16px',
     lineHeight: '1.5',
   },

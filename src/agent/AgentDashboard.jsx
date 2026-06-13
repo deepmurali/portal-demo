@@ -88,7 +88,7 @@ const styles = {
     display: 'flex',
     height: '100vh',
     overflow: 'hidden',
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#F8F9FA',
   },
 
   mainColumn: {
@@ -103,7 +103,7 @@ const styles = {
   main: {
     flex: 1,
     overflowY: 'auto',
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#F8F9FA',
     paddingTop: '56px',
   },
 

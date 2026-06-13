@@ -15,9 +15,9 @@ function statusMeta(status) {
     return { color: '#D0342C', bg: 'rgba(208,52,44,0.1)' }
   }
   if (status === 'Complete') {
-    return { color: '#2D6A4F', bg: 'rgba(45,106,79,0.12)' }
+    return { color: '#0EA5E9', bg: 'rgba(14,165,233,0.12)' }
   }
-  return { color: '#2D6A4F', bg: 'rgba(45,106,79,0.1)' }
+  return { color: '#0EA5E9', bg: 'rgba(14,165,233,0.1)' }
 }
 
 function operationalRows() {
@@ -58,8 +58,8 @@ function ActionButton({ label, sub, accent, onClick }) {
       type="button"
       style={{
         ...styles.actionButton,
-        backgroundColor: hovered ? '#F5F3EF' : '#FAFAF8',
-        borderColor: hovered ? '#D6D2CA' : '#E8E6DF',
+        backgroundColor: hovered ? '#F8F9FA' : '#FAFAF8',
+        borderColor: hovered ? '#D6D2CA' : '#E2E8F0',
       }}
       onClick={onClick}
       onMouseEnter={() => setHovered(true)}
@@ -109,10 +109,10 @@ export default function AdminOverview({ onImportClick }) {
       </div>
 
       <div style={styles.kpiGrid}>
-        <KpiCard label="Total Agents" value={ACTIVE_AGENT_COUNT} sub="11 active advisors · 3 reserved seats" accent="#2D6A4F" />
-        <KpiCard label="Active Trainees" value={TRAINING.trainees.filter(trainee => trainee.status !== 'Complete').length} sub="trainees still in progress" accent="#1A1A18" />
-        <KpiCard label="Open Tasks" value={OPEN_TASKS.length} sub={`${URGENT_TASKS.length} urgent this week`} accent="#C47F5A" />
-        <KpiCard label="Leads in Pipeline" value={PIPELINE_LEADS.length} sub="active prospects across the firm" accent="#2D6A4F" />
+        <KpiCard label="Total Agents" value={ACTIVE_AGENT_COUNT} sub="11 active advisors · 3 reserved seats" accent="#0EA5E9" />
+        <KpiCard label="Active Trainees" value={TRAINING.trainees.filter(trainee => trainee.status !== 'Complete').length} sub="trainees still in progress" accent="#0F172A" />
+        <KpiCard label="Open Tasks" value={OPEN_TASKS.length} sub={`${URGENT_TASKS.length} urgent this week`} accent="#6366F1" />
+        <KpiCard label="Leads in Pipeline" value={PIPELINE_LEADS.length} sub="active prospects across the firm" accent="#0EA5E9" />
       </div>
 
       <div style={styles.contentGrid}>
@@ -125,25 +125,25 @@ export default function AdminOverview({ onImportClick }) {
               <ActionButton
                 label="Import Data"
                 sub="Preview a spreadsheet and map it into the portal"
-                accent="#2D6A4F"
+                accent="#0EA5E9"
                 onClick={onImportClick}
               />
               <ActionButton
                 label="Add Agent"
                 sub="Create a new advisor seat or activate a reserved slot"
-                accent="#1A1A18"
+                accent="#0F172A"
                 onClick={() => showToast('Add Agent workflow staged for the next build')}
               />
               <ActionButton
                 label="Assign Task"
                 sub="Create a new task and route it to the right advisor"
-                accent="#C47F5A"
+                accent="#6366F1"
                 onClick={() => showToast('Task assignment modal is ready on the Tasks page')}
               />
               <ActionButton
                 label="Review Training"
                 sub="Jump into stalled trainee milestones and approvals"
-                accent="#2D6A4F"
+                accent="#0EA5E9"
                 onClick={() => showToast('Open the Training page to manage milestone confirmations')}
               />
             </div>
@@ -159,7 +159,7 @@ export default function AdminOverview({ onImportClick }) {
                 key={trainee.id}
                 style={{
                   ...styles.listRow,
-                  borderBottom: index === STALLED_TRAINEES.length - 1 ? 'none' : '1px solid #F0EDE6',
+                  borderBottom: index === STALLED_TRAINEES.length - 1 ? 'none' : '1px solid #F1F5F9',
                 }}
               >
                 <div style={{ ...styles.avatar, backgroundColor: trainee.avatarColor }}>{trainee.initials}</div>
@@ -184,7 +184,7 @@ export default function AdminOverview({ onImportClick }) {
                 key={task.id}
                 style={{
                   ...styles.listRow,
-                  borderBottom: index === URGENT_TASKS.length - 1 ? 'none' : '1px solid #F0EDE6',
+                  borderBottom: index === URGENT_TASKS.length - 1 ? 'none' : '1px solid #F1F5F9',
                 }}
               >
                 <div style={styles.taskDot} />
@@ -212,14 +212,14 @@ export default function AdminOverview({ onImportClick }) {
             <div style={{ textAlign: 'right' }}>Open Tasks</div>
           </div>
           {activityRows.map((row, index) => {
-            const trainingState = row.trainingStatus === 'Reserved' ? { color: '#9B9A93', bg: '#F5F3EF' } : statusMeta(row.trainingStatus)
+            const trainingState = row.trainingStatus === 'Reserved' ? { color: '#94A3B8', bg: '#F8F9FA' } : statusMeta(row.trainingStatus)
             return (
               <div
                 key={row.id}
                 style={{
                   ...styles.tableRow,
                   opacity: row.reserved ? 0.56 : 1,
-                  borderBottom: index === activityRows.length - 1 ? 'none' : '1px solid #F0EDE6',
+                  borderBottom: index === activityRows.length - 1 ? 'none' : '1px solid #F1F5F9',
                 }}
               >
                 <div style={styles.agentCell}>
@@ -256,14 +256,14 @@ const styles = {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '30px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '-0.03em',
     marginBottom: '6px',
   },
   sub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
-    color: '#6B6A63',
+    color: '#64748B',
     lineHeight: '1.6',
   },
   kpiGrid: {
@@ -275,7 +275,7 @@ const styles = {
   kpiCard: {
     position: 'relative',
     backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '12px',
     padding: '18px 18px 16px',
     boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
@@ -292,7 +292,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '700',
-    color: '#6B6A63',
+    color: '#64748B',
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
     marginBottom: '8px',
@@ -301,13 +301,13 @@ const styles = {
     fontFamily: "'DM Mono', monospace",
     fontSize: '26px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     marginBottom: '5px',
   },
   kpiSub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#9B9A93',
+    color: '#94A3B8',
   },
   contentGrid: {
     display: 'grid',
@@ -322,7 +322,7 @@ const styles = {
   },
   card: {
     backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '14px',
     boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
     overflow: 'hidden',
@@ -332,20 +332,20 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: '16px 18px',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
   },
   cardTitle: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '700',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '0.03em',
     textTransform: 'uppercase',
   },
   cardMeta: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '11px',
-    color: '#9B9A93',
+    color: '#94A3B8',
   },
   actionList: {
     padding: '12px',
@@ -358,7 +358,7 @@ const styles = {
     alignItems: 'center',
     gap: '12px',
     width: '100%',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '12px',
     padding: '14px',
     cursor: 'pointer',
@@ -375,13 +375,13 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     marginBottom: '3px',
   },
   actionSub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
     lineHeight: '1.5',
   },
   actionChevron: {
@@ -404,20 +404,20 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '700',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
     flexShrink: 0,
   },
   listRowTitle: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     marginBottom: '2px',
   },
   listRowSub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
   alertPill: {
     borderRadius: '999px',
@@ -452,11 +452,11 @@ const styles = {
     gap: '12px',
     padding: '10px 18px',
     backgroundColor: '#FAFAF8',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '700',
-    color: '#9B9A93',
+    color: '#94A3B8',
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
   },
@@ -476,12 +476,12 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
   },
   agentSub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
-    color: '#9B9A93',
+    color: '#94A3B8',
     marginTop: '2px',
   },
   trainingChip: {
@@ -496,15 +496,15 @@ const styles = {
   tableValue: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
   toast: {
     position: 'fixed',
     bottom: '30px',
     left: '50%',
     transform: 'translateX(-50%)',
-    backgroundColor: '#1A1A18',
-    color: '#FAF9F6',
+    backgroundColor: '#0F172A',
+    color: '#F8F9FA',
     borderRadius: '8px',
     padding: '10px 18px',
     fontFamily: "'DM Sans', sans-serif",

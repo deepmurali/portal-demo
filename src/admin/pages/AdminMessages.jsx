@@ -31,7 +31,7 @@ function otherPerson(message) {
     return CONTACTS.find(contact => contact.id === message.recipientId) || {
       name: 'Unknown',
       initials: '?',
-      color: '#9B9A93',
+      color: '#94A3B8',
     }
   }
 
@@ -85,7 +85,7 @@ function ComposeModal({ onClose, onSend }) {
         <div style={modalStyles.header}>
           <div style={modalStyles.title}>New Message</div>
           <button type="button" style={modalStyles.closeButton} onClick={onClose}>
-            <IconX size={14} color="#6B6A63" />
+            <IconX size={14} color="#64748B" />
           </button>
         </div>
         <div style={modalStyles.body}>
@@ -109,7 +109,7 @@ function ComposeModal({ onClose, onSend }) {
         <div style={modalStyles.footer}>
           <button type="button" style={modalStyles.cancelButton} onClick={onClose}>Cancel</button>
           <button type="button" style={modalStyles.sendButton} onClick={handleSend}>
-            <IconSend size={13} color="#FAF9F6" /> Send
+            <IconSend size={13} color="#F8F9FA" /> Send
           </button>
         </div>
       </div>
@@ -122,7 +122,7 @@ const modalStyles = {
     position: 'fixed',
     inset: 0,
     zIndex: 300,
-    backgroundColor: 'rgba(26,26,24,0.34)',
+    backgroundColor: 'rgba(15,23,42,0.34)',
     backdropFilter: 'blur(3px)',
   },
   modal: {
@@ -143,20 +143,20 @@ const modalStyles = {
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: '18px 24px',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
   },
   title: {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '18px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
   },
   closeButton: {
     width: '30px',
     height: '30px',
     borderRadius: '8px',
     border: 'none',
-    backgroundColor: '#F5F3EF',
+    backgroundColor: '#F8F9FA',
     cursor: 'pointer',
   },
   body: {
@@ -174,14 +174,14 @@ const modalStyles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '700',
-    color: '#6B6A63',
+    color: '#64748B',
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
   },
   select: {
     height: '38px',
     borderRadius: '8px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     backgroundColor: '#FAFAF8',
     padding: '0 10px',
     fontFamily: "'DM Sans', sans-serif",
@@ -191,7 +191,7 @@ const modalStyles = {
   input: {
     height: '38px',
     borderRadius: '8px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     backgroundColor: '#FAFAF8',
     padding: '0 10px',
     fontFamily: "'DM Sans', sans-serif",
@@ -200,7 +200,7 @@ const modalStyles = {
   },
   textarea: {
     borderRadius: '8px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     backgroundColor: '#FAFAF8',
     padding: '10px 12px',
     fontFamily: "'DM Sans', sans-serif",
@@ -218,8 +218,8 @@ const modalStyles = {
   cancelButton: {
     border: 'none',
     borderRadius: '8px',
-    backgroundColor: '#F0EDE6',
-    color: '#1A1A18',
+    backgroundColor: '#F1F5F9',
+    color: '#0F172A',
     padding: '8px 14px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
@@ -232,8 +232,8 @@ const modalStyles = {
     gap: '6px',
     border: 'none',
     borderRadius: '8px',
-    backgroundColor: '#1A1A18',
-    color: '#FAF9F6',
+    backgroundColor: '#0F172A',
+    color: '#F8F9FA',
     padding: '8px 14px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
@@ -396,8 +396,8 @@ export default function AdminMessages() {
                     <div
                       style={{
                         ...styles.messageBubble,
-                        backgroundColor: message.mine ? '#1A1A18' : '#F5F3EF',
-                        color: message.mine ? '#FAF9F6' : '#1A1A18',
+                        backgroundColor: message.mine ? '#0F172A' : '#F8F9FA',
+                        color: message.mine ? '#F8F9FA' : '#0F172A',
                       }}
                     >
                       {message.content}
@@ -422,7 +422,7 @@ export default function AdminMessages() {
                   }}
                 />
                 <button type="button" style={styles.sendButton} onClick={sendReply}>
-                  <IconSend size={13} color="#FAF9F6" /> Send
+                  <IconSend size={13} color="#F8F9FA" /> Send
                 </button>
               </div>
             </>
@@ -450,20 +450,20 @@ const styles = {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '28px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '-0.02em',
     marginBottom: '6px',
   },
   sub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
   composeButton: {
     border: 'none',
     borderRadius: '10px',
-    backgroundColor: '#1A1A18',
-    color: '#FAF9F6',
+    backgroundColor: '#0F172A',
+    color: '#F8F9FA',
     padding: '10px 16px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
@@ -477,14 +477,14 @@ const styles = {
   },
   sidebar: {
     backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '14px',
     overflow: 'hidden',
     boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
   },
   sidebarHeader: {
     padding: '16px',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
   },
   filters: {
     display: 'flex',
@@ -492,10 +492,10 @@ const styles = {
     marginBottom: '12px',
   },
   filterButton: {
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '20px',
     backgroundColor: '#FFFFFF',
-    color: '#6B6A63',
+    color: '#64748B',
     padding: '6px 10px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
@@ -503,15 +503,15 @@ const styles = {
     cursor: 'pointer',
   },
   filterButtonActive: {
-    backgroundColor: '#2D6A4F',
-    borderColor: '#2D6A4F',
-    color: '#FAF9F6',
+    backgroundColor: '#0EA5E9',
+    borderColor: '#0EA5E9',
+    color: '#F8F9FA',
   },
   searchInput: {
     width: '100%',
     height: '38px',
     borderRadius: '8px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     backgroundColor: '#FAFAF8',
     padding: '0 12px',
     fontFamily: "'DM Sans', sans-serif",
@@ -527,14 +527,14 @@ const styles = {
     display: 'flex',
     gap: '12px',
     border: 'none',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
     backgroundColor: '#FFFFFF',
     padding: '14px 16px',
     cursor: 'pointer',
     textAlign: 'left',
   },
   threadButtonActive: {
-    backgroundColor: '#F5F3EF',
+    backgroundColor: '#F8F9FA',
   },
   avatar: {
     width: '34px',
@@ -546,7 +546,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '700',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
     flexShrink: 0,
   },
   threadBody: { flex: 1, minWidth: 0 },
@@ -561,30 +561,30 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
   },
   threadDate: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '10px',
-    color: '#9B9A93',
+    color: '#94A3B8',
     whiteSpace: 'nowrap',
   },
   threadSubject: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
     fontWeight: '500',
-    color: '#1A1A18',
+    color: '#0F172A',
     marginBottom: '3px',
   },
   threadPreview: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
-    color: '#9B9A93',
+    color: '#94A3B8',
     lineHeight: '1.5',
   },
   conversation: {
     backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '14px',
     boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
     display: 'flex',
@@ -594,19 +594,19 @@ const styles = {
   },
   conversationHeader: {
     padding: '18px 22px',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
   },
   conversationTitle: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '15px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     marginBottom: '4px',
   },
   conversationSub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
   messageList: {
     flex: 1,
@@ -629,7 +629,7 @@ const styles = {
   },
   replyBox: {
     padding: '16px 22px 22px',
-    borderTop: '1px solid #F0EDE6',
+    borderTop: '1px solid #F1F5F9',
     display: 'flex',
     flexDirection: 'column',
     gap: '10px',
@@ -637,7 +637,7 @@ const styles = {
   replyInput: {
     width: '100%',
     borderRadius: '10px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     backgroundColor: '#FAFAF8',
     padding: '12px 14px',
     fontFamily: "'DM Sans', sans-serif",
@@ -654,8 +654,8 @@ const styles = {
     gap: '6px',
     border: 'none',
     borderRadius: '8px',
-    backgroundColor: '#1A1A18',
-    color: '#FAF9F6',
+    backgroundColor: '#0F172A',
+    color: '#F8F9FA',
     padding: '8px 14px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
@@ -669,6 +669,6 @@ const styles = {
     flex: 1,
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
-    color: '#9B9A93',
+    color: '#94A3B8',
   },
 }

@@ -17,7 +17,7 @@ export { AGENTS as AGENT_LIST } from './mockData'
 export const AGENT = {
   name: 'Marcus Webb',
   initials: 'MW',
-  email: 'visionary.agent1@gmail.com',
+  email: 'agent1@finportalpro.com',
   role: 'Financial Professional',
   phone: '(602) 555-0147',
   region: 'Phoenix, AZ',

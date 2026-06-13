@@ -22,8 +22,8 @@ function trainerProfiles() {
 
 function statusTone(status) {
   if (status === 'Behind') return { color: '#D0342C', bg: 'rgba(208,52,44,0.1)' }
-  if (status === 'Complete') return { color: '#2D6A4F', bg: 'rgba(45,106,79,0.12)' }
-  return { color: '#2D6A4F', bg: 'rgba(45,106,79,0.1)' }
+  if (status === 'Complete') return { color: '#0EA5E9', bg: 'rgba(14,165,233,0.12)' }
+  return { color: '#0EA5E9', bg: 'rgba(14,165,233,0.1)' }
 }
 
 function deriveStatus(progress) {
@@ -60,7 +60,7 @@ function DetailDrawer({ trainee, milestones, trainers, onClose, onToggleTrainee,
               <div style={drawerStyles.sub}>{trainee.email}</div>
             </div>
           </div>
-          <button type="button" style={drawerStyles.closeButton} onClick={onClose}><IconX size={12} color="#6B6A63" /></button>
+          <button type="button" style={drawerStyles.closeButton} onClick={onClose}><IconX size={12} color="#64748B" /></button>
         </div>
 
         <div style={drawerStyles.body}>
@@ -97,7 +97,7 @@ function DetailDrawer({ trainee, milestones, trainers, onClose, onToggleTrainee,
                     key={milestone.id}
                     style={{
                       ...drawerStyles.tableRow,
-                      borderBottom: index === milestones.length - 1 ? 'none' : '1px solid #F0EDE6',
+                      borderBottom: index === milestones.length - 1 ? 'none' : '1px solid #F1F5F9',
                     }}
                   >
                     <div>
@@ -116,14 +116,14 @@ function DetailDrawer({ trainee, milestones, trainers, onClose, onToggleTrainee,
                       style={{ ...drawerStyles.toggle, ...(progress?.traineeCompleted ? drawerStyles.toggleOn : {}) }}
                       onClick={() => onToggleTrainee(milestone.id)}
                     >
-                      {progress?.traineeCompleted ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconCheck size={12} color="#FAF9F6" /> Done</span> : 'Mark Done'}
+                      {progress?.traineeCompleted ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconCheck size={12} color="#F8F9FA" /> Done</span> : 'Mark Done'}
                     </button>
                     <button
                       type="button"
                       style={{ ...drawerStyles.toggle, ...(progress?.completed ? drawerStyles.toggleOn : drawerStyles.toggleSecondary) }}
                       onClick={() => onToggleTrainer(milestone.id)}
                     >
-                      {progress?.completed ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconCheck size={12} color="#FAF9F6" /> Confirmed</span> : 'Confirm'}
+                      {progress?.completed ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconCheck size={12} color="#F8F9FA" /> Confirmed</span> : 'Confirm'}
                     </button>
                   </div>
                 )
@@ -140,7 +140,7 @@ const drawerStyles = {
   backdrop: {
     position: 'fixed',
     inset: 0,
-    backgroundColor: 'rgba(26,26,24,0.28)',
+    backgroundColor: 'rgba(15,23,42,0.28)',
     zIndex: 300,
     backdropFilter: 'blur(2px)',
   },
@@ -166,7 +166,7 @@ const drawerStyles = {
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: '20px 24px',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
   },
   avatar: {
     width: '42px',
@@ -178,18 +178,18 @@ const drawerStyles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '700',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
   },
   name: {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '18px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
   },
   sub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
     marginTop: '2px',
   },
   closeButton: {
@@ -197,8 +197,8 @@ const drawerStyles = {
     height: '30px',
     borderRadius: '8px',
     border: 'none',
-    backgroundColor: '#F5F3EF',
-    color: '#6B6A63',
+    backgroundColor: '#F8F9FA',
+    color: '#64748B',
     cursor: 'pointer',
   },
   body: {
@@ -212,7 +212,7 @@ const drawerStyles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '700',
-    color: '#9B9A93',
+    color: '#94A3B8',
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
     marginBottom: '10px',
@@ -221,16 +221,16 @@ const drawerStyles = {
     width: '100%',
     height: '38px',
     borderRadius: '8px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     backgroundColor: '#FAFAF8',
     padding: '0 10px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
-    color: '#1A1A18',
+    color: '#0F172A',
     outline: 'none',
   },
   table: {
-    border: '1px solid #F0EDE6',
+    border: '1px solid #F1F5F9',
     borderRadius: '12px',
     overflow: 'hidden',
   },
@@ -240,11 +240,11 @@ const drawerStyles = {
     gap: '12px',
     padding: '10px 14px',
     backgroundColor: '#FAFAF8',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '700',
-    color: '#9B9A93',
+    color: '#94A3B8',
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
   },
@@ -259,26 +259,26 @@ const drawerStyles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     marginBottom: '3px',
   },
   milestoneSub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
     lineHeight: '1.45',
     marginBottom: '4px',
   },
   milestoneDate: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '11px',
-    color: '#9B9A93',
+    color: '#94A3B8',
   },
   toggle: {
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '999px',
-    backgroundColor: '#F5F3EF',
-    color: '#6B6A63',
+    backgroundColor: '#F8F9FA',
+    color: '#64748B',
     padding: '7px 10px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
@@ -286,9 +286,9 @@ const drawerStyles = {
     cursor: 'pointer',
   },
   toggleOn: {
-    backgroundColor: 'rgba(45,106,79,0.12)',
-    borderColor: 'rgba(45,106,79,0.18)',
-    color: '#2D6A4F',
+    backgroundColor: 'rgba(14,165,233,0.12)',
+    borderColor: 'rgba(14,165,233,0.18)',
+    color: '#0EA5E9',
   },
   toggleSecondary: {
     backgroundColor: '#FFFFFF',
@@ -435,11 +435,11 @@ export default function AdminTraining({ onImportClick }) {
         {[
           { label: 'Trainees', value: trainees.length },
           { label: 'Behind', value: trainees.filter(trainee => trainee.status === 'Behind').length, color: '#D0342C' },
-          { label: 'Awaiting Confirmation', value: awaitingConfirmations, color: '#C47F5A' },
-          { label: 'Milestones in Template', value: milestones.length, color: '#2D6A4F' },
+          { label: 'Awaiting Confirmation', value: awaitingConfirmations, color: '#6366F1' },
+          { label: 'Milestones in Template', value: milestones.length, color: '#0EA5E9' },
         ].map(item => (
           <div key={item.label} style={styles.kpiCard}>
-            <div style={{ ...styles.kpiValue, color: item.color || '#1A1A18' }}>{item.value}</div>
+            <div style={{ ...styles.kpiValue, color: item.color || '#0F172A' }}>{item.value}</div>
             <div style={styles.kpiLabel}>{item.label}</div>
           </div>
         ))}
@@ -471,7 +471,7 @@ export default function AdminTraining({ onImportClick }) {
                     type="button"
                     style={{
                       ...styles.traineeRow,
-                      borderBottom: index === group.trainees.length - 1 ? 'none' : '1px solid #F0EDE6',
+                      borderBottom: index === group.trainees.length - 1 ? 'none' : '1px solid #F1F5F9',
                     }}
                     onClick={() => setSelectedId(trainee.id)}
                   >
@@ -513,7 +513,7 @@ export default function AdminTraining({ onImportClick }) {
               key={milestone.id}
               style={{
                 ...styles.templateRow,
-                borderBottom: index === milestones.length - 1 ? 'none' : '1px solid #F0EDE6',
+                borderBottom: index === milestones.length - 1 ? 'none' : '1px solid #F1F5F9',
               }}
             >
               {editingTemplate ? (
@@ -605,20 +605,20 @@ const styles = {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '28px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '-0.02em',
     marginBottom: '6px',
   },
   sub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
   primaryButton: {
     border: 'none',
     borderRadius: '10px',
-    backgroundColor: '#1A1A18',
-    color: '#FAF9F6',
+    backgroundColor: '#0F172A',
+    color: '#F8F9FA',
     padding: '10px 16px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
@@ -626,10 +626,10 @@ const styles = {
     cursor: 'pointer',
   },
   secondaryButton: {
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '10px',
     backgroundColor: '#FFFFFF',
-    color: '#1A1A18',
+    color: '#0F172A',
     padding: '10px 16px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
@@ -644,7 +644,7 @@ const styles = {
   },
   kpiCard: {
     backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '12px',
     padding: '16px 18px',
   },
@@ -658,13 +658,13 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '700',
-    color: '#9B9A93',
+    color: '#94A3B8',
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
   },
   groupCard: {
     backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '14px',
     boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
     marginBottom: '16px',
@@ -675,7 +675,7 @@ const styles = {
     alignItems: 'center',
     gap: '12px',
     padding: '16px 18px',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
   },
   avatar: {
     width: '34px',
@@ -687,19 +687,19 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '700',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
     flexShrink: 0,
   },
   groupTitle: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
   },
   groupSub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#9B9A93',
+    color: '#94A3B8',
     marginTop: '2px',
   },
   traineeRow: {
@@ -723,13 +723,13 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     marginBottom: '2px',
   },
   traineeSub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
-    color: '#9B9A93',
+    color: '#94A3B8',
   },
   traineeProgress: {
     minWidth: 0,
@@ -746,7 +746,7 @@ const styles = {
   pendingLabel: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
-    color: '#C47F5A',
+    color: '#6366F1',
     marginTop: '6px',
   },
   progressWrap: {
@@ -759,24 +759,24 @@ const styles = {
     flex: 1,
     height: '6px',
     borderRadius: '999px',
-    backgroundColor: '#E8E6DF',
+    backgroundColor: '#E2E8F0',
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
     borderRadius: '999px',
-    backgroundColor: '#2D6A4F',
+    backgroundColor: '#0EA5E9',
   },
   progressMeta: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '11px',
-    color: '#6B6A63',
+    color: '#64748B',
     minWidth: '32px',
     textAlign: 'right',
   },
   templateCard: {
     backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '14px',
     boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
     overflow: 'hidden',
@@ -784,19 +784,19 @@ const styles = {
   },
   templateHeader: {
     padding: '16px 18px',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
   },
   templateTitle: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
     fontWeight: '700',
-    color: '#1A1A18',
+    color: '#0F172A',
     marginBottom: '4px',
   },
   templateSub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
   templateRow: {
     display: 'flex',
@@ -809,30 +809,30 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     marginBottom: '3px',
   },
   templateRowSub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
   templateDue: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
     marginLeft: 'auto',
   },
   templateInput: {
     flex: 1,
     height: '38px',
     borderRadius: '8px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     backgroundColor: '#FAFAF8',
     padding: '0 10px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
-    color: '#1A1A18',
+    color: '#0F172A',
     outline: 'none',
   },
   removeButton: {
@@ -850,13 +850,13 @@ const styles = {
     display: 'flex',
     gap: '12px',
     padding: '18px',
-    borderTop: '1px solid #F0EDE6',
+    borderTop: '1px solid #F1F5F9',
   },
   addButton: {
     border: 'none',
     borderRadius: '8px',
-    backgroundColor: '#2D6A4F',
-    color: '#FAF9F6',
+    backgroundColor: '#0EA5E9',
+    color: '#F8F9FA',
     padding: '0 16px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',

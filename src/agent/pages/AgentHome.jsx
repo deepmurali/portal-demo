@@ -56,7 +56,7 @@ function KPICard({ label, value, sub, top, alert }) {
     <div style={{ ...s.kpiCard }}>
       <div style={{ ...s.kpiTop, backgroundColor: top }} />
       <div style={s.kpiLabel}>{label}</div>
-      <div style={{ ...s.kpiValue, color: alert ? '#D0342C' : '#1A1A18' }}>{value}</div>
+      <div style={{ ...s.kpiValue, color: alert ? '#D0342C' : '#0F172A' }}>{value}</div>
       {sub && <div style={s.kpiSub}>{sub}</div>}
     </div>
   )
@@ -67,15 +67,15 @@ function KPICard({ label, value, sub, top, alert }) {
 function AgendaItem({ task, isLast }) {
   const isUrgent = task.priority === 'Urgent'
   const isHigh   = task.priority === 'High'
-  const borderColor = isUrgent ? '#D0342C' : isHigh ? '#C47F5A' : '#9B9A93'
-  const badgeBg     = isUrgent ? 'rgba(208,52,44,0.1)' : isHigh ? 'rgba(196,127,90,0.1)' : 'rgba(155,154,147,0.1)'
-  const badgeColor  = isUrgent ? '#D0342C' : isHigh ? '#C47F5A' : '#6B6A63'
+  const borderColor = isUrgent ? '#D0342C' : isHigh ? '#6366F1' : '#94A3B8'
+  const badgeBg     = isUrgent ? 'rgba(208,52,44,0.1)' : isHigh ? 'rgba(99,102,241,0.1)' : 'rgba(155,154,147,0.1)'
+  const badgeColor  = isUrgent ? '#D0342C' : isHigh ? '#6366F1' : '#64748B'
 
   return (
     <div style={{
       ...s.agendaItem,
       borderLeft: `3px solid ${borderColor}`,
-      borderBottom: isLast ? 'none' : '1px solid #F5F3EF',
+      borderBottom: isLast ? 'none' : '1px solid #F8F9FA',
     }}>
       <div style={s.agendaTop}>
         <div style={{ ...s.priorityBadge, color: badgeColor, backgroundColor: badgeBg }}>
@@ -95,7 +95,7 @@ function AgendaItem({ task, isLast }) {
 
 function FollowupItem({ lead, isLast }) {
   return (
-    <div style={{ ...s.followupItem, borderBottom: isLast ? 'none' : '1px solid #F5F3EF' }}>
+    <div style={{ ...s.followupItem, borderBottom: isLast ? 'none' : '1px solid #F8F9FA' }}>
       <div style={s.followupLeft}>
         <span style={s.followupBadge}>{lead.source}</span>
         <span style={s.followupName}>{lead.name}</span>
@@ -112,11 +112,11 @@ function FollowupItem({ lead, isLast }) {
 
 const TYPE_META = {
   task:     { icon: IconCheck, bg: 'rgba(208,52,44,0.08)',  color: '#D0342C' },
-  review:   { icon: IconClipboard, bg: 'rgba(196,127,90,0.08)', color: '#C47F5A' },
-  lead:     { icon: IconBriefcase, bg: 'rgba(45,106,79,0.08)',  color: '#2D6A4F' },
-  message:  { icon: IconMail, bg: 'rgba(26,26,24,0.06)',   color: '#1A1A18' },
-  training: { icon: IconGraduationCap, bg: 'rgba(107,106,99,0.08)', color: '#6B6A63' },
-  policy:   { icon: IconShield, bg: 'rgba(196,127,90,0.08)', color: '#C47F5A' },
+  review:   { icon: IconClipboard, bg: 'rgba(99,102,241,0.08)', color: '#6366F1' },
+  lead:     { icon: IconBriefcase, bg: 'rgba(14,165,233,0.08)',  color: '#0EA5E9' },
+  message:  { icon: IconMail, bg: 'rgba(15,23,42,0.06)',   color: '#0F172A' },
+  training: { icon: IconGraduationCap, bg: 'rgba(107,106,99,0.08)', color: '#64748B' },
+  policy:   { icon: IconShield, bg: 'rgba(99,102,241,0.08)', color: '#6366F1' },
 }
 
 function NotifItem({ notif, onMarkRead, isLast }) {
@@ -127,8 +127,8 @@ function NotifItem({ notif, onMarkRead, isLast }) {
       onClick={() => !notif.read && onMarkRead(notif.id)}
       style={{
         ...s.notifItem,
-        backgroundColor: notif.read ? 'transparent' : 'rgba(196,127,90,0.04)',
-        borderBottom: isLast ? 'none' : '1px solid #F5F3EF',
+        backgroundColor: notif.read ? 'transparent' : 'rgba(99,102,241,0.04)',
+        borderBottom: isLast ? 'none' : '1px solid #F8F9FA',
         cursor: notif.read ? 'default' : 'pointer',
       }}
     >
@@ -167,7 +167,7 @@ export default function AgentHome({ onNavigate }) {
         <div>
           <h1 style={{ ...s.title, display: 'flex', alignItems: 'center', gap: '10px' }}>
             <span>Good morning, Marcus</span>
-            <IconSparkle size={20} color="#C47F5A" />
+            <IconSparkle size={20} color="#6366F1" />
           </h1>
           <p style={s.sub}>Here's your day — June 8, 2026.</p>
         </div>
@@ -175,10 +175,10 @@ export default function AgentHome({ onNavigate }) {
 
       {/* ── KPI row ─────────────────────────────── */}
       <div style={s.kpiRow}>
-        <KPICard label="My Clients"       value={MY_CLIENTS.length}  sub="in active book"         top="#1A1A18" />
-        <KPICard label="Active Policies"  value={ACTIVE_POL}         sub={`of ${MY_POLICIES.length} total`} top="#2D6A4F" />
-        <KPICard label="Open Tasks"       value={OPEN_TASKS.length}  sub={`${OPEN_TASKS.filter(t => t.priority === 'Urgent').length} urgent`} top="#C47F5A" alert={OPEN_TASKS.some(t => t.priority === 'Urgent')} />
-        <KPICard label="Pipeline Leads"   value={PIPELINE.length}    sub={`${FOLLOWUP_LEADS.length} need follow-up`} top="#C47F5A" />
+        <KPICard label="My Clients"       value={MY_CLIENTS.length}  sub="in active book"         top="#0F172A" />
+        <KPICard label="Active Policies"  value={ACTIVE_POL}         sub={`of ${MY_POLICIES.length} total`} top="#0EA5E9" />
+        <KPICard label="Open Tasks"       value={OPEN_TASKS.length}  sub={`${OPEN_TASKS.filter(t => t.priority === 'Urgent').length} urgent`} top="#6366F1" alert={OPEN_TASKS.some(t => t.priority === 'Urgent')} />
+        <KPICard label="Pipeline Leads"   value={PIPELINE.length}    sub={`${FOLLOWUP_LEADS.length} need follow-up`} top="#6366F1" />
       </div>
 
       {/* ── Two-column main ─────────────────────── */}
@@ -217,8 +217,8 @@ export default function AgentHome({ onNavigate }) {
               <button
                 onClick={() => onNavigate('clients')}
                 style={s.viewAllBtn}
-                onMouseEnter={e => e.currentTarget.style.color = '#1A1A18'}
-                onMouseLeave={e => e.currentTarget.style.color = '#9B9A93'}
+                onMouseEnter={e => e.currentTarget.style.color = '#0F172A'}
+                onMouseLeave={e => e.currentTarget.style.color = '#94A3B8'}
               >
                 View all clients →
               </button>
@@ -226,7 +226,7 @@ export default function AgentHome({ onNavigate }) {
             {UPCOMING_REVIEWS.map((c, i) => (
               <div key={c.id} style={{
                 ...s.reviewRow,
-                borderBottom: i === UPCOMING_REVIEWS.length - 1 ? 'none' : '1px solid #F5F3EF',
+                borderBottom: i === UPCOMING_REVIEWS.length - 1 ? 'none' : '1px solid #F8F9FA',
               }}>
                 <div style={s.reviewName}
                   onClick={() => onNavigate('clientProfile', { clientId: c.id })}
@@ -236,8 +236,8 @@ export default function AgentHome({ onNavigate }) {
                 <div style={s.reviewDate}>{c.nextReview}</div>
                 <div style={{
                   ...s.statusBadge,
-                  color: c.status === 'Active' ? '#2D6A4F' : c.status === 'Review Due' ? '#C47F5A' : '#D0342C',
-                  backgroundColor: c.status === 'Active' ? 'rgba(45,106,79,0.1)' : c.status === 'Review Due' ? 'rgba(196,127,90,0.1)' : 'rgba(208,52,44,0.1)',
+                  color: c.status === 'Active' ? '#0EA5E9' : c.status === 'Review Due' ? '#6366F1' : '#D0342C',
+                  backgroundColor: c.status === 'Active' ? 'rgba(14,165,233,0.1)' : c.status === 'Review Due' ? 'rgba(99,102,241,0.1)' : 'rgba(208,52,44,0.1)',
                 }}>
                   {c.status}
                 </div>
@@ -259,7 +259,7 @@ export default function AgentHome({ onNavigate }) {
               {unreadCount > 0 && (
                 <button onClick={markAllRead} style={s.markAllBtn}
                   onMouseEnter={e => e.currentTarget.style.color = '#A6673F'}
-                  onMouseLeave={e => e.currentTarget.style.color = '#C47F5A'}
+                  onMouseLeave={e => e.currentTarget.style.color = '#6366F1'}
                 >
                   Mark all read
                 </button>
@@ -290,12 +290,12 @@ const s = {
   title: {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '28px', fontWeight: '600',
-    color: '#1A1A18', letterSpacing: '-0.03em', marginBottom: '6px',
+    color: '#0F172A', letterSpacing: '-0.03em', marginBottom: '6px',
   },
 
   sub: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px', color: '#6B6A63',
+    fontSize: '14px', color: '#64748B',
   },
 
   kpiRow: {
@@ -307,7 +307,7 @@ const s = {
 
   kpiCard: {
     backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '12px',
     padding: '18px 18px 16px',
     boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
@@ -323,7 +323,7 @@ const s = {
   kpiLabel: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px', fontWeight: '600',
-    color: '#6B6A63', textTransform: 'uppercase',
+    color: '#64748B', textTransform: 'uppercase',
     letterSpacing: '0.06em', marginBottom: '8px', marginTop: '4px',
   },
 
@@ -335,7 +335,7 @@ const s = {
 
   kpiSub: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', color: '#9B9A93',
+    fontSize: '11px', color: '#94A3B8',
   },
 
   twoCol: {
@@ -350,7 +350,7 @@ const s = {
 
   card: {
     backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '14px',
     boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
     overflow: 'hidden',
@@ -359,18 +359,18 @@ const s = {
   cardHead: {
     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
     padding: '14px 18px',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
   },
 
   cardTitle: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px', fontWeight: '600',
-    color: '#1A1A18', display: 'flex', alignItems: 'center', gap: '8px',
+    color: '#0F172A', display: 'flex', alignItems: 'center', gap: '8px',
   },
 
   cardMeta: {
     fontFamily: "'DM Mono', monospace",
-    fontSize: '11px', color: '#9B9A93',
+    fontSize: '11px', color: '#94A3B8',
   },
 
   // ── Agenda ──
@@ -393,31 +393,31 @@ const s = {
 
   agendaClient: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', fontWeight: '500', color: '#1A1A18',
+    fontSize: '12px', fontWeight: '500', color: '#0F172A',
     flex: 1,
   },
 
   agendaDue: {
     fontFamily: "'DM Mono', monospace",
-    fontSize: '11px', color: '#9B9A93',
+    fontSize: '11px', color: '#94A3B8',
   },
 
   agendaDesc: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', color: '#6B6A63', lineHeight: '1.4',
+    fontSize: '13px', color: '#64748B', lineHeight: '1.4',
   },
 
   sectionDivider: {
     padding: '8px 18px',
     backgroundColor: '#FAFAF8',
-    borderTop: '1px solid #F0EDE6',
-    borderBottom: '1px solid #F0EDE6',
+    borderTop: '1px solid #F1F5F9',
+    borderBottom: '1px solid #F1F5F9',
   },
 
   sectionLabel: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px', fontWeight: '600',
-    color: '#9B9A93', textTransform: 'uppercase', letterSpacing: '0.05em',
+    color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.05em',
   },
 
   followupItem: {
@@ -432,13 +432,13 @@ const s = {
   followupBadge: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '10px', fontWeight: '600',
-    color: '#6B6A63', backgroundColor: '#F0EDE6',
+    color: '#64748B', backgroundColor: '#F1F5F9',
     borderRadius: '4px', padding: '2px 6px',
   },
 
   followupName: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', fontWeight: '500', color: '#1A1A18',
+    fontSize: '13px', fontWeight: '500', color: '#0F172A',
   },
 
   followupRight: {
@@ -454,14 +454,14 @@ const s = {
 
   followupDate: {
     fontFamily: "'DM Mono', monospace",
-    fontSize: '10.5px', color: '#9B9A93',
+    fontSize: '10.5px', color: '#94A3B8',
   },
 
   // ── Reviews ──
 
   viewAllBtn: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', color: '#9B9A93',
+    fontSize: '12px', color: '#94A3B8',
     background: 'none', border: 'none', cursor: 'pointer',
     transition: 'color 120ms ease', padding: 0,
   },
@@ -473,7 +473,7 @@ const s = {
 
   reviewName: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', fontWeight: '500', color: '#1A1A18',
+    fontSize: '13px', fontWeight: '500', color: '#0F172A',
     flex: 1, cursor: 'pointer',
     textDecoration: 'underline', textDecorationColor: 'transparent',
     transition: 'text-decoration-color 150ms ease',
@@ -481,7 +481,7 @@ const s = {
 
   reviewDate: {
     fontFamily: "'DM Mono', monospace",
-    fontSize: '11px', color: '#6B6A63',
+    fontSize: '11px', color: '#64748B',
   },
 
   statusBadge: {
@@ -504,7 +504,7 @@ const s = {
   markAllBtn: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px', fontWeight: '500',
-    color: '#C47F5A', background: 'none', border: 'none',
+    color: '#6366F1', background: 'none', border: 'none',
     cursor: 'pointer', transition: 'color 120ms ease', padding: 0,
   },
 
@@ -526,13 +526,13 @@ const s = {
   notifText: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12.5px', fontWeight: '500',
-    color: '#1A1A18', lineHeight: '1.4',
+    color: '#0F172A', lineHeight: '1.4',
     marginBottom: '3px',
   },
 
   notifTime: {
     fontFamily: "'DM Mono', monospace",
-    fontSize: '10.5px', color: '#9B9A93',
+    fontSize: '10.5px', color: '#94A3B8',
   },
 
   unreadDot: {

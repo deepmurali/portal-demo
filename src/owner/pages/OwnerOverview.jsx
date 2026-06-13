@@ -1,5 +1,5 @@
 /**
- * OwnerOverview.jsx — Elli Kim's command center home page.
+ * OwnerOverview.jsx — Sarah Mitchell's command center home page.
  * KPI bar · Agent performance table · Alerts panel · Activity feed · Quick actions
  */
 
@@ -77,20 +77,20 @@ const ALERTS = [
 // KPI Card
 // ─────────────────────────────────────────────────────────────────────────────
 
-function KPICard({ label, value, sub, accentColor = '#1A1A18', trend }) {
+function KPICard({ label, value, sub, accentColor = '#0F172A', trend }) {
   return (
     <div style={s.kpiCard}>
       <div style={{ ...s.kpiAccent, backgroundColor: accentColor }} />
       <div style={s.kpiLabel}>{label}</div>
-      <div style={{ ...s.kpiValue, color: accentColor === '#D0342C' ? '#D0342C' : '#1A1A18' }}>
+      <div style={{ ...s.kpiValue, color: accentColor === '#D0342C' ? '#D0342C' : '#0F172A' }}>
         {value}
       </div>
       {sub && <div style={s.kpiSub}>{sub}</div>}
       {trend && (
         <div style={{
           ...s.kpiTrend,
-          color: trend.startsWith('+') ? '#2D6A4F' : '#D0342C',
-          backgroundColor: trend.startsWith('+') ? 'rgba(45,106,79,0.08)' : 'rgba(208,52,44,0.08)',
+          color: trend.startsWith('+') ? '#0EA5E9' : '#D0342C',
+          backgroundColor: trend.startsWith('+') ? 'rgba(14,165,233,0.08)' : 'rgba(208,52,44,0.08)',
         }}>
           {trend}
         </div>
@@ -106,23 +106,23 @@ function KPICard({ label, value, sub, accentColor = '#1A1A18', trend }) {
 function AgentRow({ agent, isLast }) {
   const [hovered, setHovered] = useState(false)
   const barColor = agent.q2Status === 'ahead'
-    ? '#2D6A4F'
+    ? '#0EA5E9'
     : agent.q2Status === 'near'
-    ? '#C47F5A'
+    ? '#6366F1'
     : agent.q2Status === 'reserved'
     ? '#C5C3BB'
     : '#D0342C'
   const trainingTone = agent.training.status === 'Reserved'
-    ? { color: '#9B9A93', bg: '#F5F3EF' }
+    ? { color: '#94A3B8', bg: '#F8F9FA' }
     : ['On Track', 'Complete'].includes(agent.training.status)
-    ? { color: '#2D6A4F', bg: 'rgba(45,106,79,0.1)' }
+    ? { color: '#0EA5E9', bg: 'rgba(14,165,233,0.1)' }
     : { color: '#D0342C', bg: 'rgba(208,52,44,0.1)' }
 
   return (
     <div
       style={{
         ...s.agentRow,
-        borderBottom: isLast ? 'none' : '1px solid #F0EDE6',
+        borderBottom: isLast ? 'none' : '1px solid #F1F5F9',
         backgroundColor: hovered ? '#FDFCFA' : 'transparent',
         opacity: agent.reserved ? 0.62 : 1,
       }}
@@ -181,11 +181,11 @@ function AgentRow({ agent, isLast }) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function AlertRow({ alert, isLast }) {
-  const levelColor = alert.level === 'urgent' ? '#D0342C' : alert.level === 'warning' ? '#C47F5A' : '#2D6A4F'
-  const levelBg    = alert.level === 'urgent' ? 'rgba(208,52,44,0.08)' : alert.level === 'warning' ? 'rgba(196,127,90,0.08)' : 'rgba(45,106,79,0.08)'
+  const levelColor = alert.level === 'urgent' ? '#D0342C' : alert.level === 'warning' ? '#6366F1' : '#0EA5E9'
+  const levelBg    = alert.level === 'urgent' ? 'rgba(208,52,44,0.08)' : alert.level === 'warning' ? 'rgba(99,102,241,0.08)' : 'rgba(14,165,233,0.08)'
 
   return (
-    <div style={{ ...s.alertRow, borderBottom: isLast ? 'none' : '1px solid #F5F3EF' }}>
+    <div style={{ ...s.alertRow, borderBottom: isLast ? 'none' : '1px solid #F8F9FA' }}>
       <div style={{ ...s.alertDot, backgroundColor: levelColor }} />
       <div style={s.alertBody}>
         <div style={{ ...s.alertLabel, color: levelColor, backgroundColor: levelBg }}>
@@ -204,14 +204,14 @@ function AlertRow({ alert, isLast }) {
 function ActivityRow({ entry, isLast }) {
   const initials = entry.actorName.split(' ').map(w => w[0]).join('').slice(0, 2)
   const colorMap = {
-    'Elli Kim': '#C47F5A', 'Marcus Webb': '#2D6A4F',
-    'Diana Reyes': '#C47F5A', 'Terrence Obi': '#1A1A18',
-    'Nina Kowalski': '#6B6A63', 'Home Office': '#1A1A18',
+    'Sarah Mitchell': '#6366F1', 'Marcus Webb': '#0EA5E9',
+    'Diana Reyes': '#6366F1', 'Terrence Obi': '#0F172A',
+    'Nina Kowalski': '#64748B', 'Home Office': '#0F172A',
   }
-  const color = colorMap[entry.actorName] || '#6B6A63'
+  const color = colorMap[entry.actorName] || '#64748B'
 
   return (
-    <div style={{ ...s.actRow, borderBottom: isLast ? 'none' : '1px solid #F5F3EF' }}>
+    <div style={{ ...s.actRow, borderBottom: isLast ? 'none' : '1px solid #F8F9FA' }}>
       <div style={{ ...s.actAvatar, backgroundColor: color }}>{initials}</div>
       <div style={s.actBody}>
         <span style={s.actName}>{entry.actorName}</span>
@@ -235,8 +235,8 @@ function QuickAction({ icon: Icon, label, sub, onClick, accent }) {
       onMouseLeave={() => setHovered(false)}
       style={{
         ...s.qaBtn,
-        backgroundColor: hovered ? '#F5F3EF' : '#FAFAF8',
-        borderColor: hovered ? '#D4D0C8' : '#E8E6DF',
+        backgroundColor: hovered ? '#F8F9FA' : '#FAFAF8',
+        borderColor: hovered ? '#D4D0C8' : '#E2E8F0',
       }}
     >
       <div style={{ ...s.qaIcon, backgroundColor: accent + '18' }}>
@@ -246,7 +246,7 @@ function QuickAction({ icon: Icon, label, sub, onClick, accent }) {
         <div style={s.qaLabel}>{label}</div>
         <div style={s.qaSub}>{sub}</div>
       </div>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9B9A93" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <polyline points="9 18 15 12 9 6" />
       </svg>
     </button>
@@ -261,7 +261,7 @@ function Toast({ message, visible }) {
   return (
     <div style={{
       position: 'fixed', bottom: '32px', left: '50%', transform: 'translateX(-50%)',
-      backgroundColor: '#1A1A18', color: '#FAF9F6',
+      backgroundColor: '#0F172A', color: '#F8F9FA',
       fontFamily: "'DM Sans', sans-serif", fontSize: '13px', fontWeight: '500',
       padding: '10px 20px', borderRadius: '8px',
       boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
@@ -301,7 +301,7 @@ export default function OwnerOverview({ onImportClick }) {
         <div>
           <h1 style={{ ...s.pageTitle, display: 'flex', alignItems: 'center', gap: '10px' }}>
             <span>Good morning, Elli</span>
-            <IconSparkle size={20} color="#C47F5A" />
+            <IconSparkle size={20} color="#6366F1" />
           </h1>
           <p style={s.pageSub}>Here's what's happening across your firm today, June 8, 2026.</p>
         </div>
@@ -309,11 +309,11 @@ export default function OwnerOverview({ onImportClick }) {
 
       {/* ── KPI Bar ──────────────────────────────────────── */}
       <div style={s.kpiGrid}>
-        <KPICard label="Total Clients"      value={FIRM_STATS.totalClients}    sub={`across ${TOTAL_AGENT_SEATS} advisor seats`} accentColor="#1A1A18" />
-        <KPICard label="Active Policies"    value={activePolicies}             sub={`of ${FIRM_STATS.totalPolicies} total`}  accentColor="#2D6A4F" />
-        <KPICard label="Total Coverage"     value={FIRM_STATS.totalCoverage}   sub="all active policies"       accentColor="#2D6A4F" />
-        <KPICard label="Monthly Premium"    value={FIRM_STATS.monthlyPremium}  sub="recurring revenue"         accentColor="#C47F5A" trend="+8% vs last month" />
-        <KPICard label="Leads in Pipeline"  value={pipelineLeads}              sub="requiring follow-up"       accentColor="#C47F5A" />
+        <KPICard label="Total Clients"      value={FIRM_STATS.totalClients}    sub={`across ${TOTAL_AGENT_SEATS} advisor seats`} accentColor="#0F172A" />
+        <KPICard label="Active Policies"    value={activePolicies}             sub={`of ${FIRM_STATS.totalPolicies} total`}  accentColor="#0EA5E9" />
+        <KPICard label="Total Coverage"     value={FIRM_STATS.totalCoverage}   sub="all active policies"       accentColor="#0EA5E9" />
+        <KPICard label="Monthly Premium"    value={FIRM_STATS.monthlyPremium}  sub="recurring revenue"         accentColor="#6366F1" trend="+8% vs last month" />
+        <KPICard label="Leads in Pipeline"  value={pipelineLeads}              sub="requiring follow-up"       accentColor="#6366F1" />
         <KPICard label="Urgent Tasks"       value={urgentTasks}                sub={`${atRiskClients} at-risk clients`} accentColor="#D0342C" />
       </div>
 
@@ -380,31 +380,31 @@ export default function OwnerOverview({ onImportClick }) {
             <QuickAction
               icon={IconInbox} label="Import Data"
               sub="Upload a spreadsheet and preview mapped records"
-              accent="#2D6A4F"
+              accent="#0EA5E9"
               onClick={() => onImportClick ? onImportClick() : showToast('Import flow is unavailable right now')}
             />
             <QuickAction
               icon={IconUser} label="Add Client"
               sub="Create a new client profile"
-              accent="#1A1A18"
+              accent="#0F172A"
               onClick={() => showToast('Add Client — coming in the next build step')}
             />
             <QuickAction
               icon={IconCheck} label="Assign Task"
               sub="Create and assign to an agent"
-              accent="#C47F5A"
+              accent="#6366F1"
               onClick={() => showToast('Assign Task — coming in the next build step')}
             />
             <QuickAction
               icon={IconBriefcase} label="Create Lead"
               sub="Add a new prospect to the pipeline"
-              accent="#2D6A4F"
+              accent="#0EA5E9"
               onClick={() => showToast('Create Lead — coming in the next build step')}
             />
             <QuickAction
               icon={IconMail} label="Send Message"
               sub="Message an agent or the team"
-              accent="#6B6A63"
+              accent="#64748B"
               onClick={() => showToast('Send Message — coming in the next build step')}
             />
           </div>
@@ -417,7 +417,7 @@ export default function OwnerOverview({ onImportClick }) {
             </div>
             <div style={s.firmSummaryRow}>
               <span style={s.fsl}>Review due</span>
-              <span style={{ ...s.fsv, color: '#C47F5A' }}>{CLIENTS.filter(c => c.status === 'Review Due').length}</span>
+              <span style={{ ...s.fsv, color: '#6366F1' }}>{CLIENTS.filter(c => c.status === 'Review Due').length}</span>
             </div>
             <div style={s.firmSummaryRow}>
               <span style={s.fsl}>Open tasks</span>
@@ -453,12 +453,12 @@ const s = {
   pageTitle: {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '30px', fontWeight: '600',
-    color: '#1A1A18', letterSpacing: '-0.03em', marginBottom: '6px',
+    color: '#0F172A', letterSpacing: '-0.03em', marginBottom: '6px',
   },
 
   pageSub: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px', color: '#6B6A63', lineHeight: '1.5',
+    fontSize: '14px', color: '#64748B', lineHeight: '1.5',
   },
 
   // ── KPI grid ──
@@ -472,7 +472,7 @@ const s = {
 
   kpiCard: {
     backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '12px',
     padding: '18px 18px 16px',
     boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
@@ -488,7 +488,7 @@ const s = {
   kpiLabel: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px', fontWeight: '600',
-    color: '#6B6A63', textTransform: 'uppercase', letterSpacing: '0.06em',
+    color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.06em',
     marginBottom: '8px', marginTop: '4px',
   },
 
@@ -501,7 +501,7 @@ const s = {
 
   kpiSub: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', color: '#9B9A93',
+    fontSize: '11px', color: '#94A3B8',
   },
 
   kpiTrend: {
@@ -533,7 +533,7 @@ const s = {
 
   card: {
     backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '14px',
     boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
     overflow: 'hidden',
@@ -542,18 +542,18 @@ const s = {
   cardHeader: {
     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
     padding: '16px 20px',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
   },
 
   cardTitle: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px', fontWeight: '600',
-    color: '#1A1A18', letterSpacing: '0.01em',
+    color: '#0F172A', letterSpacing: '0.01em',
   },
 
   cardMeta: {
     fontFamily: "'DM Mono', monospace",
-    fontSize: '11px', color: '#9B9A93',
+    fontSize: '11px', color: '#94A3B8',
   },
 
   alertBadge: {
@@ -570,10 +570,10 @@ const s = {
     gridTemplateColumns: '220px 70px 70px 70px 70px 1fr 120px',
     padding: '8px 20px',
     backgroundColor: '#FAFAF8',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px', fontWeight: '600',
-    color: '#9B9A93', textTransform: 'uppercase', letterSpacing: '0.05em',
+    color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.05em',
   },
 
   agentRow: {
@@ -592,23 +592,23 @@ const s = {
     width: '32px', height: '32px', borderRadius: '50%',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', fontWeight: '600', color: '#FAF9F6', flexShrink: 0,
+    fontSize: '11px', fontWeight: '600', color: '#F8F9FA', flexShrink: 0,
   },
 
   agentName: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', fontWeight: '500', color: '#1A1A18',
+    fontSize: '13px', fontWeight: '500', color: '#0F172A',
   },
 
   agentRegion: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', color: '#9B9A93', marginTop: '1px',
+    fontSize: '11px', color: '#94A3B8', marginTop: '1px',
   },
 
   numCell: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '14px', fontWeight: '500',
-    color: '#1A1A18', textAlign: 'center',
+    color: '#0F172A', textAlign: 'center',
   },
 
   q2Cell: {
@@ -617,12 +617,12 @@ const s = {
 
   q2Label: {
     fontFamily: "'DM Mono', monospace",
-    fontSize: '11px', color: '#6B6A63',
+    fontSize: '11px', color: '#64748B',
     marginBottom: '5px',
   },
 
   q2BarTrack: {
-    height: '5px', backgroundColor: '#F0EDE6', borderRadius: '3px',
+    height: '5px', backgroundColor: '#F1F5F9', borderRadius: '3px',
     overflow: 'hidden', marginBottom: '4px',
   },
 
@@ -649,7 +649,7 @@ const s = {
 
   trainingMeta: {
     fontFamily: "'DM Mono', monospace",
-    fontSize: '10px', color: '#9B9A93',
+    fontSize: '10px', color: '#94A3B8',
   },
 
   // ── Alerts ──
@@ -677,7 +677,7 @@ const s = {
 
   alertText: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12.5px', color: '#1A1A18', lineHeight: '1.4',
+    fontSize: '12.5px', color: '#0F172A', lineHeight: '1.4',
   },
 
   // ── Activity feed ──
@@ -691,13 +691,13 @@ const s = {
     width: '28px', height: '28px', borderRadius: '50%',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '10px', fontWeight: '600', color: '#FAF9F6', flexShrink: 0,
+    fontSize: '10px', fontWeight: '600', color: '#F8F9FA', flexShrink: 0,
   },
 
   actBody: {
     flex: 1, minWidth: 0,
     fontFamily: "'DM Sans', sans-serif", fontSize: '12.5px',
-    color: '#1A1A18', lineHeight: '1.4',
+    color: '#0F172A', lineHeight: '1.4',
     whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
   },
 
@@ -706,12 +706,12 @@ const s = {
   },
 
   actAction: {
-    color: '#6B6A63',
+    color: '#64748B',
   },
 
   actTime: {
     fontFamily: "'DM Mono', monospace",
-    fontSize: '10.5px', color: '#9B9A93', flexShrink: 0,
+    fontSize: '10.5px', color: '#94A3B8', flexShrink: 0,
   },
 
   // ── Quick actions ──
@@ -723,7 +723,7 @@ const s = {
 
   qaBtn: {
     display: 'flex', alignItems: 'center', gap: '12px',
-    padding: '12px 10px', border: '1px solid #E8E6DF',
+    padding: '12px 10px', border: '1px solid #E2E8F0',
     borderRadius: '9px', cursor: 'pointer',
     width: '100%', textAlign: 'left',
     transition: 'background-color 150ms ease, border-color 150ms ease',
@@ -740,12 +740,12 @@ const s = {
 
   qaLabel: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', fontWeight: '500', color: '#1A1A18',
+    fontSize: '13px', fontWeight: '500', color: '#0F172A',
   },
 
   qaSub: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', color: '#9B9A93', marginTop: '1px',
+    fontSize: '11px', color: '#94A3B8', marginTop: '1px',
   },
 
   // ── Firm summary ──
@@ -753,7 +753,7 @@ const s = {
   firmSummary: {
     margin: '0 12px 12px',
     backgroundColor: '#FAFAF8',
-    border: '1px solid #F0EDE6',
+    border: '1px solid #F1F5F9',
     borderRadius: '8px',
     padding: '12px 14px',
   },
@@ -765,11 +765,11 @@ const s = {
 
   fsl: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', color: '#6B6A63',
+    fontSize: '12px', color: '#64748B',
   },
 
   fsv: {
     fontFamily: "'DM Mono', monospace",
-    fontSize: '12px', fontWeight: '600', color: '#1A1A18',
+    fontSize: '12px', fontWeight: '600', color: '#0F172A',
   },
 }

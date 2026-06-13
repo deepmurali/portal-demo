@@ -1,5 +1,5 @@
 /**
- * AgentEmailDraft.jsx — AI-powered email drafting for Marcus Webb
+ * AgentEmailDraft.jsx — AI-powered email drafting for the Agent portal.
  *
  * When VITE_ANTHROPIC_API_KEY is set in .env, uses Claude (claude-haiku-4-5)
  * via direct browser fetch with anthropic-dangerous-direct-browser-access: true.
@@ -47,7 +47,7 @@ function buildPrompt(client, emailType, tone, context, policies) {
     warm:         'Warm and personal — friendly, relationship-first, slightly casual.',
     urgent:       'Direct and urgent — time-sensitive, strong call-to-action.',
   }[tone]
-  return `You are Marcus Webb, a Financial Professional at Visionary Financial in Phoenix, AZ.
+  return `You are Marcus Webb, a Financial Professional at FinPortal Pro.
 Draft a ${emailType} email to ${client.name}.
 
 CLIENT PROFILE:
@@ -65,7 +65,7 @@ ${context ? `\nADDITIONAL CONTEXT: ${context}` : ''}
 FORMAT (required):
 Line 1: Subject: <subject line>
 Blank line
-Email body (under 180 words, no placeholder brackets, sign off as Marcus Webb, Visionary Financial, (602) 555-0147)`
+Email body (under 180 words, no placeholder brackets, sign off as Marcus Webb, FinPortal Pro, (602) 555-0147)`
 }
 
 async function callAnthropicAPI(prompt) {
@@ -120,10 +120,10 @@ function buildMockDraft(client, emailType, tone, context, policies) {
     : `Dear ${first},\n\nI hope this message finds you well. `
 
   const closing = isWarm
-    ? `Looking forward to connecting!\n\nWarmly,\nMarcus Webb\nVisionary Financial — (602) 555-0147`
-    : `Please don't hesitate to reach out with any questions.\n\nBest regards,\nMarcus Webb\nVisionary Financial\n(602) 555-0147`
+    ? `Looking forward to connecting!\n\nWarmly,\nMarcus Webb\nFinPortal Pro — (602) 555-0147`
+    : `Please don't hesitate to reach out with any questions.\n\nBest regards,\nMarcus Webb\nFinPortal Pro\n(602) 555-0147`
 
-  const urgentClose = `Please respond at your earliest convenience — this is time-sensitive.\n\nRespectfully,\nMarcus Webb\nVisionary Financial — (602) 555-0147`
+  const urgentClose = `Please respond at your earliest convenience — this is time-sensitive.\n\nRespectfully,\nMarcus Webb\nFinPortal Pro — (602) 555-0147`
 
   const ctxNote = context?.trim()
     ? `\n\n${isWarm ? 'Also wanted to mention:' : 'Additional note:'} ${context.trim()}`
@@ -132,10 +132,10 @@ function buildMockDraft(client, emailType, tone, context, policies) {
   const templates = {
     'Annual Review Invite': {
       subject: `Annual Policy Review — ${client.name}`,
-      body: `${greeting}As your financial professional at Visionary Financial, I'd like to schedule your annual policy review. This is a great opportunity to make sure your ${policyStr} ${policies.length > 1 ? 'continue to align' : 'continues to align'} with your goals as life evolves.\n\nYour next review is currently scheduled for ${client.nextReview}. I'd love to connect beforehand so we can prepare together and address any questions you may have.\n\nWould you be available for a 30-minute call in the coming weeks? I'm flexible with timing.${ctxNote}\n\n${closing}`,
+      body: `${greeting}As your financial professional at FinPortal Pro, I'd like to schedule your annual policy review. This is a great opportunity to make sure your ${policyStr} ${policies.length > 1 ? 'continue to align' : 'continues to align'} with your goals as life evolves.\n\nYour next review is currently scheduled for ${client.nextReview}. I'd love to connect beforehand so we can prepare together and address any questions you may have.\n\nWould you be available for a 30-minute call in the coming weeks? I'm flexible with timing.${ctxNote}\n\n${closing}`,
     },
     'Policy Update Notification': {
-      subject: `Important Update Regarding Your ${first.length < 8 ? first + "'s" : ''} Policy`,
+      subject: `Important Update Regarding Your${first.length < 8 ? " " + first + "'s" : ''} Policy`,
       body: `${greeting}I'm reaching out with an update regarding your ${policyStr}. I want to make sure you have the most current information about your coverage and any recent changes that may affect your account.\n\nI recommend we connect briefly to review these details together and answer any questions you may have. Understanding your policy fully is important to me, and I want to ensure you feel completely confident in your coverage.${ctxNote}\n\n${closing}`,
     },
     'Follow-up After Meeting': {
@@ -152,19 +152,19 @@ function buildMockDraft(client, emailType, tone, context, policies) {
     },
     'Birthday & Milestone Outreach': {
       subject: `Happy Birthday, ${first}!`,
-      body: `${isWarm ? `Hi ${first},\n\nWishing you a wonderful birthday! ` : `Dear ${first},\n\nI wanted to take a moment to wish you a very happy birthday! `}It's a pleasure to be your financial professional at Visionary Financial, and milestones like this are a great reminder of why the protection and planning we have in place matters so much.\n\nYour ${policyStr} ${policies.length > 1 ? 'continue' : 'continues'} to work hard for you and your loved ones. If you've had any life changes recently — a new goal, a big purchase, or a family milestone — I'd love to hear about it and make sure your coverage still fits your needs.${ctxNote}\n\n${isWarm ? `Have an amazing day!\n\nWarmly,\nMarcus Webb\nVisionary Financial — (602) 555-0147` : closing}`,
+      body: `${isWarm ? `Hi ${first},\n\nWishing you a wonderful birthday! ` : `Dear ${first},\n\nI wanted to take a moment to wish you a very happy birthday! `}It's a pleasure to be your financial professional at FinPortal Pro, and milestones like this are a great reminder of why the protection and planning we have in place matters so much.\n\nYour ${policyStr} ${policies.length > 1 ? 'continue' : 'continues'} to work hard for you and your loved ones. If you've had any life changes recently — a new goal, a big purchase, or a family milestone — I'd love to hear about it and make sure your coverage still fits your needs.${ctxNote}\n\n${isWarm ? `Have an amazing day!\n\nWarmly,\nMarcus Webb\nFinPortal Pro — (602) 555-0147` : closing}`,
     },
     'New Product Introduction': {
       subject: `Exciting New Coverage Option — Thought of You, ${first}`,
-      body: `${greeting}I've been thinking about you lately because a new product offering just became available at Visionary Financial that I believe could be a strong complement to your ${policyStr}.\n\nBased on your current coverage profile and the goals we've discussed, this could offer meaningful additional protection or growth potential. I'd love to walk you through the details — it'll only take about 20 minutes and could be very worthwhile.\n\nWould you have time for a brief call this week or next?${ctxNote}\n\n${closing}`,
+      body: `${greeting}I've been thinking about you lately because a new product offering just became available at FinPortal Pro that I believe could be a strong complement to your ${policyStr}.\n\nBased on your current coverage profile and the goals we've discussed, this could offer meaningful additional protection or growth potential. I'd love to walk you through the details — it'll only take about 20 minutes and could be very worthwhile.\n\nWould you have time for a brief call this week or next?${ctxNote}\n\n${closing}`,
     },
     'Document Request': {
       subject: `Quick Action Needed: Document Request for Your File`,
       body: `${greeting}I'm reaching out because we need a few documents on file to keep your coverage current and ensure everything is in order with your ${policyStr}.\n\nTypically, these requests take only a few minutes to fulfill. If you can reply to this email with the requested documents or let me know a good time to connect, I'll walk you through the process quickly.\n\nYour prompt attention helps us keep your account up to date and fully protected.${ctxNote}\n\n${closing}`,
     },
     'Thank You / Welcome Note': {
-      subject: `Welcome to Visionary Financial, ${first}!`,
-      body: `${greeting}${isWarm ? "I'm so thrilled" : 'I am delighted'} to welcome you to the Visionary Financial family! It was a genuine pleasure speaking with you, and I look forward to being your dedicated financial professional.\n\nYour ${policyStr} ${policies.length > 1 ? 'are' : 'is'} now active, and you're in great hands. Over the coming weeks, I'll be reaching out to make sure you're settled in and to answer any questions that arise as you get familiar with your coverage.\n\nPlease know that my door — and inbox — are always open. This is just the beginning of what I hope will be a long and rewarding relationship.${ctxNote}\n\n${isWarm ? `So glad to have you with us!\n\nWarmly,\nMarcus Webb\nVisionary Financial — (602) 555-0147` : closing}`,
+      subject: `Welcome to FinPortal Pro, ${first}!`,
+      body: `${greeting}${isWarm ? "I'm so thrilled" : 'I am delighted'} to welcome you to FinPortal Pro! It was a genuine pleasure speaking with you, and I look forward to being your dedicated financial professional.\n\nYour ${policyStr} ${policies.length > 1 ? 'are' : 'is'} now active, and you're in great hands. Over the coming weeks, I'll be reaching out to make sure you're settled in and to answer any questions that arise as you get familiar with your coverage.\n\nPlease know that my door — and inbox — are always open. This is just the beginning of what I hope will be a long and rewarding relationship.${ctxNote}\n\n${isWarm ? `So glad to have you with us!\n\nWarmly,\nMarcus Webb\nFinPortal Pro — (602) 555-0147` : closing}`,
     },
   }
 
@@ -178,13 +178,12 @@ function buildMockDraft(client, emailType, tone, context, policies) {
 // Draft output panel
 // ─────────────────────────────────────────────────────────────────────────────
 
-function DraftOutput({ draft, loading, error, onRegenerate, onSaveToGmail, gmailStatus, gmailConnectUrl }) {
-  const [copied,   setCopied]   = useState(false)
-  const [editing,  setEditing]  = useState(false)
-  const [subject,  setSubject]  = useState(draft?.subject ?? '')
-  const [body,     setBody]     = useState(draft?.body ?? '')
+function DraftOutput({ draft, loading, error, onRegenerate }) {
+  const [copied,  setCopied]  = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [subject, setSubject] = useState(draft?.subject ?? '')
+  const [body,    setBody]    = useState(draft?.body ?? '')
 
-  // Sync when draft changes (new generation)
   if (draft && !editing) {
     if (draft.subject !== subject) setSubject(draft.subject)
     if (draft.body    !== body)    setBody(draft.body)
@@ -222,9 +221,7 @@ function DraftOutput({ draft, loading, error, onRegenerate, onSaveToGmail, gmail
         <div style={{ marginBottom: '12px', display: 'flex', justifyContent: 'center' }}><IconAlertTriangle size={24} color="#D0342C" /></div>
         <div style={s.errorTitle}>Generation failed</div>
         <div style={s.errorMsg}>{error}</div>
-        <button style={{ ...s.primaryBtn, marginTop: '16px' }} onClick={onRegenerate}>
-          Try Again
-        </button>
+        <button style={{ ...s.primaryBtn, marginTop: '16px' }} onClick={onRegenerate}>Try Again</button>
       </div>
     </div>
   )
@@ -232,11 +229,9 @@ function DraftOutput({ draft, loading, error, onRegenerate, onSaveToGmail, gmail
   if (!draft) return (
     <div style={s.outputCard}>
       <div style={s.emptyOutput}>
-        <div style={{ opacity: 0.15, marginBottom: '16px', display: 'flex', justifyContent: 'center' }}><IconMail size={40} color="#9B9A93" /></div>
+        <div style={{ opacity: 0.15, marginBottom: '16px', display: 'flex', justifyContent: 'center' }}><IconMail size={40} color="#94A3B8" /></div>
         <div style={s.emptyTitle}>Your draft will appear here</div>
-        <div style={s.emptySub}>
-          Configure your email and click Generate Draft to create a personalized email using Claude AI.
-        </div>
+        <div style={s.emptySub}>Configure your email and click Generate Draft to create a personalized email using Claude AI.</div>
       </div>
     </div>
   )
@@ -247,7 +242,7 @@ function DraftOutput({ draft, loading, error, onRegenerate, onSaveToGmail, gmail
       <div style={s.outputHeader}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span style={s.aiPill}>
-            <IconSparkle size={11} color="#C47F5A" /> AI Draft
+            <IconSparkle size={11} color="#6366F1" /> AI Draft
           </span>
           <span style={s.outputTitle}>Ready to Send</span>
         </div>
@@ -259,59 +254,31 @@ function DraftOutput({ draft, loading, error, onRegenerate, onSaveToGmail, gmail
             {editing ? 'Done Editing' : 'Edit'}
           </button>
           <button style={s.actionBtn} onClick={onRegenerate}>
-            <IconRefresh size={13} color="#6B6A63" /> Regenerate
+            <IconRefresh size={13} color="#64748B" /> Regenerate
           </button>
           <button
             style={{ ...s.actionBtn, ...(copied ? s.actionBtnCopied : {}) }}
             onClick={copyAll}
           >
-            <IconCopy size={13} color={copied ? '#2D6A4F' : '#6B6A63'} />
-            {copied ? 'Copied!' : 'Copy'}
-          </button>
-          <button
-            style={{
-              ...s.actionBtn,
-              ...(gmailStatus === 'saved'
-                ? { backgroundColor: 'rgba(45,106,79,0.08)', borderColor: 'rgba(45,106,79,0.2)', color: '#2D6A4F' }
-                : { backgroundColor: '#1A1A18', borderColor: '#1A1A18', color: '#FAF9F6' }),
-            }}
-            disabled={gmailStatus === 'saving' || gmailStatus === 'saved'}
-            onClick={() => onSaveToGmail && onSaveToGmail(subject, body)}
-            onMouseEnter={e => { if (gmailStatus === 'idle') e.currentTarget.style.backgroundColor = '#333330' }}
-            onMouseLeave={e => { if (gmailStatus === 'idle') e.currentTarget.style.backgroundColor = '#1A1A18' }}
-          >
-            <IconMail size={13} color={gmailStatus === 'saved' ? '#2D6A4F' : '#FAF9F6'} />
-            {gmailStatus === 'saving' ? 'Saving…' : gmailStatus === 'saved' ? 'Saved to Gmail' : 'Save to Gmail'}
+            <IconCopy size={13} color={copied ? '#0EA5E9' : '#64748B'} />
+            {copied ? 'Copied!' : 'Copy to Clipboard'}
           </button>
         </div>
       </div>
 
-      {/* Gmail status */}
-      {gmailStatus === 'error' && (
-        <div style={{ margin: '0 20px 12px', padding: '10px 14px', backgroundColor: '#FEF2F0', border: '1px solid #FCCFC9', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-          <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#C0392B' }}>
-            Gmail not connected.
-          </span>
-          {gmailConnectUrl && (
-            <button
-              style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '12px', fontWeight: '600', color: '#FAF9F6', backgroundColor: '#1A1A18', border: 'none', borderRadius: '6px', padding: '5px 10px', cursor: 'pointer', whiteSpace: 'nowrap' }}
-              onClick={() => window.open(gmailConnectUrl, '_blank', 'noopener,noreferrer')}
-            >
-              Connect Gmail →
-            </button>
-          )}
-        </div>
-      )}
+      {/* Production note */}
+      <div style={s.productionNote}>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6366F1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/>
+        </svg>
+        In production, this connects to your email provider.
+      </div>
 
       {/* Subject */}
       <div style={s.subjectRow}>
         <span style={s.subjectLabel}>Subject:</span>
         {editing ? (
-          <input
-            value={subject}
-            onChange={e => setSubject(e.target.value)}
-            style={s.subjectInput}
-          />
+          <input value={subject} onChange={e => setSubject(e.target.value)} style={s.subjectInput} />
         ) : (
           <span style={s.subjectText}>{subject}</span>
         )}
@@ -321,11 +288,7 @@ function DraftOutput({ draft, loading, error, onRegenerate, onSaveToGmail, gmail
 
       {/* Body */}
       {editing ? (
-        <textarea
-          value={body}
-          onChange={e => setBody(e.target.value)}
-          style={s.bodyTextarea}
-        />
+        <textarea value={body} onChange={e => setBody(e.target.value)} style={s.bodyTextarea} />
       ) : (
         <pre style={s.bodyText}>{body}</pre>
       )}
@@ -338,18 +301,14 @@ function DraftOutput({ draft, loading, error, onRegenerate, onSaveToGmail, gmail
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function AgentEmailDraft() {
-  const [clientId,    setClientId]    = useState(MY_CLIENTS[0]?.id ?? '')
-  const [emailType,   setEmailType]   = useState(EMAIL_TYPES[0])
-  const [tone,        setTone]        = useState('professional')
-  const [context,     setContext]     = useState('')
-  const [draft,       setDraft]       = useState(null)
-  const [loading,     setLoading]     = useState(false)
-  const [error,       setError]       = useState(null)
-  // Gmail draft state
-  const [gmailStatus,     setGmailStatus]     = useState('idle') // idle | saving | saved | error
-  const [gmailConnectUrl, setGmailConnectUrl] = useState('')
-  // Recent drafts (up to 3)
-  const [history,     setHistory]     = useState([])
+  const [clientId,  setClientId]  = useState(MY_CLIENTS[0]?.id ?? '')
+  const [emailType, setEmailType] = useState(EMAIL_TYPES[0])
+  const [tone,      setTone]      = useState('professional')
+  const [context,   setContext]   = useState('')
+  const [draft,     setDraft]     = useState(null)
+  const [loading,   setLoading]   = useState(false)
+  const [error,     setError]     = useState(null)
+  const [history,   setHistory]   = useState([])
 
   const client   = MY_CLIENTS.find(c => c.id === clientId)
   const policies = client ? policiesByClient(client.id) : []
@@ -373,8 +332,6 @@ export default function AgentEmailDraft() {
         result = buildMockDraft(client, emailType, tone, context, policies)
       }
       setDraft(result)
-      setGmailStatus('idle')
-      setGmailConnectUrl('')
       setHistory(prev => [
         { ...result, client: client.name, type: emailType, ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
         ...prev.slice(0, 2),
@@ -383,27 +340,6 @@ export default function AgentEmailDraft() {
       setError(err.message)
     } finally {
       setLoading(false)
-    }
-  }
-
-  async function saveToGmail(subject, body) {
-    if (!client || gmailStatus === 'saving' || gmailStatus === 'saved') return
-    setGmailStatus('saving')
-    setGmailConnectUrl('')
-    try {
-      const res = await fetch('http://localhost:3001/api/gmail/drafts', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ to: client.email, subject, body }),
-      })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) {
-        if (data.authUrl) setGmailConnectUrl(data.authUrl)
-        throw new Error(data.error ?? `HTTP ${res.status}`)
-      }
-      setGmailStatus('saved')
-    } catch {
-      setGmailStatus('error')
     }
   }
 
@@ -417,8 +353,8 @@ export default function AgentEmailDraft() {
           <p style={s.pageSub}>Generate personalized client emails — powered by Claude</p>
         </div>
         <div style={s.aiChip}>
-          <div style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: hasApiKey ? '#2D6A4F' : '#9B9A93', flexShrink: 0 }} />
-          <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: hasApiKey ? '#2D6A4F' : '#9B9A93' }}>
+          <div style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: hasApiKey ? '#0EA5E9' : '#94A3B8', flexShrink: 0 }} />
+          <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: hasApiKey ? '#0EA5E9' : '#94A3B8' }}>
             {hasApiKey ? 'Live — Claude AI' : 'Demo mode'}
           </span>
         </div>
@@ -491,10 +427,10 @@ export default function AgentEmailDraft() {
             style={{ ...s.generateBtn, opacity: loading ? 0.7 : 1 }}
             disabled={loading || !client}
             onClick={generate}
-            onMouseEnter={e => { if (!loading) e.currentTarget.style.backgroundColor = '#b8734e' }}
-            onMouseLeave={e => { if (!loading) e.currentTarget.style.backgroundColor = '#C47F5A' }}
+            onMouseEnter={e => { if (!loading) e.currentTarget.style.backgroundColor = '#4F46E5' }}
+            onMouseLeave={e => { if (!loading) e.currentTarget.style.backgroundColor = '#6366F1' }}
           >
-            <IconSparkle size={15} color="#FAF9F6" />
+            <IconSparkle size={15} color="#F8F9FA" />
             {loading ? 'Generating…' : 'Generate Draft'}
           </button>
 
@@ -507,7 +443,7 @@ export default function AgentEmailDraft() {
                   key={i}
                   style={s.historyItem}
                   onClick={() => setDraft({ subject: h.subject, body: h.body })}
-                  onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F5F3EF'}
+                  onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F1F5F9'}
                   onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
                 >
                   <div style={s.historyClient}>{h.client}</div>
@@ -525,9 +461,6 @@ export default function AgentEmailDraft() {
           loading={loading}
           error={error}
           onRegenerate={generate}
-          onSaveToGmail={saveToGmail}
-          gmailStatus={gmailStatus}
-          gmailConnectUrl={gmailConnectUrl}
         />
       </div>
 
@@ -548,17 +481,17 @@ const s = {
   },
   pageTitle: {
     fontFamily: "'Playfair Display', Georgia, serif",
-    fontSize: '26px', fontWeight: '600', color: '#1A1A18',
+    fontSize: '26px', fontWeight: '600', color: '#0F172A',
     letterSpacing: '-0.02em', marginBottom: '6px',
   },
   pageSub: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px', color: '#6B6A63',
+    fontSize: '14px', color: '#64748B',
   },
   aiChip: {
     display: 'flex', alignItems: 'center', gap: '7px',
-    backgroundColor: '#F5F3EF', borderRadius: '20px',
-    padding: '5px 12px', border: '1px solid #E8E6DF',
+    backgroundColor: '#F1F5F9', borderRadius: '20px',
+    padding: '5px 12px', border: '1px solid #E2E8F0',
   },
 
   layout: {
@@ -566,15 +499,14 @@ const s = {
     gap: '20px', alignItems: 'flex-start',
   },
 
-  // Config card
   configCard: {
-    backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF',
+    backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0',
     borderRadius: '14px', padding: '22px',
     boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
   },
   configTitle: {
     fontFamily: "'Playfair Display', Georgia, serif",
-    fontSize: '15px', fontWeight: '600', color: '#1A1A18',
+    fontSize: '15px', fontWeight: '600', color: '#0F172A',
     marginBottom: '20px', letterSpacing: '-0.01em',
   },
 
@@ -582,41 +514,41 @@ const s = {
   label: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px', fontWeight: '700', letterSpacing: '0.07em',
-    textTransform: 'uppercase', color: '#6B6A63',
+    textTransform: 'uppercase', color: '#64748B',
     display: 'block', marginBottom: '6px',
   },
   optional: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px', fontWeight: '400', letterSpacing: '0',
-    textTransform: 'none', color: '#9B9A93',
+    textTransform: 'none', color: '#94A3B8',
   },
   select: {
     width: '100%', boxSizing: 'border-box',
-    fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#1A1A18',
-    backgroundColor: '#FAF9F6', border: '1px solid #E8E6DF',
+    fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#0F172A',
+    backgroundColor: '#F8F9FA', border: '1px solid #E2E8F0',
     borderRadius: '8px', padding: '8px 10px', outline: 'none', cursor: 'pointer',
   },
   clientHint: {
     fontFamily: "'DM Mono', monospace", fontSize: '10px',
-    color: '#9B9A93', marginTop: '5px',
+    color: '#94A3B8', marginTop: '5px',
   },
   toneRow: { display: 'flex', gap: '6px', flexWrap: 'wrap' },
   toneBtn: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', fontWeight: '500', color: '#6B6A63',
-    border: '1px solid #E8E6DF', backgroundColor: '#FFFFFF',
+    fontSize: '12px', fontWeight: '500', color: '#64748B',
+    border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF',
     borderRadius: '20px', padding: '5px 11px',
     cursor: 'pointer', transition: 'all 150ms ease', whiteSpace: 'nowrap',
   },
   toneBtnActive: {
-    color: '#C47F5A', borderColor: '#C47F5A',
-    backgroundColor: 'rgba(196,127,90,0.08)',
+    color: '#6366F1', borderColor: '#6366F1',
+    backgroundColor: 'rgba(99,102,241,0.08)',
     fontWeight: '600',
   },
   textarea: {
     width: '100%', boxSizing: 'border-box',
-    fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#1A1A18',
-    backgroundColor: '#FAF9F6', border: '1px solid #E8E6DF',
+    fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#0F172A',
+    backgroundColor: '#F8F9FA', border: '1px solid #E2E8F0',
     borderRadius: '8px', padding: '9px 11px', outline: 'none',
     resize: 'vertical', lineHeight: '1.5',
   },
@@ -624,7 +556,7 @@ const s = {
     width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center',
     gap: '7px', padding: '11px 0',
     fontFamily: "'DM Sans', sans-serif", fontSize: '14px', fontWeight: '600',
-    color: '#FAF9F6', backgroundColor: '#C47F5A',
+    color: '#F8F9FA', backgroundColor: '#6366F1',
     border: 'none', borderRadius: '9px', cursor: 'pointer',
     transition: 'background-color 150ms ease',
     marginTop: '4px',
@@ -632,7 +564,7 @@ const s = {
   historyLabel: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px', fontWeight: '600', letterSpacing: '0.07em',
-    textTransform: 'uppercase', color: '#9B9A93',
+    textTransform: 'uppercase', color: '#94A3B8',
     marginBottom: '8px',
   },
   historyItem: {
@@ -642,82 +574,95 @@ const s = {
   },
   historyClient: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', fontWeight: '500', color: '#1A1A18', flex: '0 0 auto',
+    fontSize: '12px', fontWeight: '500', color: '#0F172A', flex: '0 0 auto',
   },
   historyType: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', color: '#9B9A93', flex: 1,
+    fontSize: '11px', color: '#94A3B8', flex: 1,
     overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
   },
   historyTs: {
     fontFamily: "'DM Mono', monospace",
-    fontSize: '10px', color: '#C5C3BB', flexShrink: 0,
+    fontSize: '10px', color: '#CBD5E1', flexShrink: 0,
   },
 
   // Output card
   outputCard: {
-    backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF',
+    backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0',
     borderRadius: '14px', overflow: 'hidden',
     boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
     minHeight: '420px', display: 'flex', flexDirection: 'column',
   },
   outputHeader: {
     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-    padding: '16px 20px', borderBottom: '1px solid #F0EDE6',
-    backgroundColor: '#FDFCFA', flexShrink: 0,
+    padding: '16px 20px', borderBottom: '1px solid #F1F5F9',
+    backgroundColor: '#FAFBFC', flexShrink: 0,
   },
   outputTitle: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', fontWeight: '500', color: '#1A1A18',
+    fontSize: '13px', fontWeight: '500', color: '#0F172A',
   },
   aiPill: {
     display: 'inline-flex', alignItems: 'center', gap: '4px',
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', fontWeight: '600', color: '#C47F5A',
-    backgroundColor: 'rgba(196,127,90,0.1)', borderRadius: '20px',
+    fontSize: '11px', fontWeight: '600', color: '#6366F1',
+    backgroundColor: 'rgba(99,102,241,0.10)', borderRadius: '20px',
     padding: '3px 8px',
   },
   actionBtn: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', fontWeight: '500', color: '#6B6A63',
-    border: '1px solid #E8E6DF', backgroundColor: '#FFFFFF',
+    fontSize: '12px', fontWeight: '500', color: '#64748B',
+    border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF',
     borderRadius: '7px', padding: '5px 10px', cursor: 'pointer',
     display: 'flex', alignItems: 'center', gap: '5px',
     transition: 'all 150ms ease',
   },
   actionBtnActive: {
-    color: '#C47F5A', borderColor: 'rgba(196,127,90,0.4)',
-    backgroundColor: 'rgba(196,127,90,0.06)',
+    color: '#6366F1', borderColor: 'rgba(99,102,241,0.4)',
+    backgroundColor: 'rgba(99,102,241,0.06)',
   },
   actionBtnCopied: {
-    color: '#2D6A4F', borderColor: 'rgba(45,106,79,0.3)',
-    backgroundColor: 'rgba(45,106,79,0.08)',
+    color: '#0EA5E9', borderColor: 'rgba(14,165,233,0.3)',
+    backgroundColor: 'rgba(14,165,233,0.08)',
   },
+
+  productionNote: {
+    display: 'flex', alignItems: 'center', gap: '7px',
+    margin: '12px 20px 0',
+    padding: '9px 12px',
+    backgroundColor: 'rgba(99,102,241,0.06)',
+    border: '1px solid rgba(99,102,241,0.15)',
+    borderRadius: '8px',
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '12px', color: '#6366F1',
+    flexShrink: 0,
+  },
+
   subjectRow: {
     display: 'flex', alignItems: 'flex-start', gap: '10px',
-    padding: '14px 20px', borderBottom: '1px solid #F0EDE6',
-    backgroundColor: '#FDFCFA', flexShrink: 0,
+    padding: '14px 20px', borderBottom: '1px solid #F1F5F9',
+    backgroundColor: '#FAFBFC', flexShrink: 0,
   },
   subjectLabel: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', fontWeight: '600', color: '#9B9A93',
+    fontSize: '12px', fontWeight: '600', color: '#94A3B8',
     whiteSpace: 'nowrap', paddingTop: '1px',
   },
   subjectText: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px', fontWeight: '500', color: '#1A1A18',
+    fontSize: '14px', fontWeight: '500', color: '#0F172A',
     lineHeight: '1.4',
   },
   subjectInput: {
     flex: 1, fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px', fontWeight: '500', color: '#1A1A18',
-    backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF',
+    fontSize: '14px', fontWeight: '500', color: '#0F172A',
+    backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0',
     borderRadius: '6px', padding: '4px 8px', outline: 'none',
   },
-  bodyDivider: { borderTop: '1px solid #F0EDE6' },
+  bodyDivider: { borderTop: '1px solid #F1F5F9' },
   bodyText: {
     flex: 1, fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px', color: '#2A2A27', lineHeight: '1.75',
+    fontSize: '14px', color: '#1E293B', lineHeight: '1.75',
     padding: '20px', margin: 0,
     whiteSpace: 'pre-wrap', wordBreak: 'break-word',
     overflowY: 'auto',
@@ -725,26 +670,24 @@ const s = {
   bodyTextarea: {
     flex: 1, width: '100%', boxSizing: 'border-box',
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px', color: '#2A2A27', lineHeight: '1.75',
+    fontSize: '14px', color: '#1E293B', lineHeight: '1.75',
     padding: '20px', border: 'none', outline: 'none',
     resize: 'none', minHeight: '300px',
     backgroundColor: '#FFFFFF',
   },
 
-  // Loading skeleton
   loadingDots: { display: 'flex', gap: '5px', alignItems: 'center' },
   dot: {
     width: '6px', height: '6px', borderRadius: '50%',
-    backgroundColor: '#C47F5A', opacity: 0.6,
+    backgroundColor: '#6366F1', opacity: 0.6,
     animation: 'bounce 1.2s ease-in-out infinite',
   },
   skeleton: {
     height: '13px', borderRadius: '6px',
-    backgroundColor: '#F0EDE6',
+    backgroundColor: '#F1F5F9',
     animation: 'shimmer 1.5s ease-in-out infinite',
   },
 
-  // Empty state
   emptyOutput: {
     flex: 1, display: 'flex', flexDirection: 'column',
     alignItems: 'center', justifyContent: 'center',
@@ -752,21 +695,25 @@ const s = {
   },
   emptyTitle: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '15px', fontWeight: '500', color: '#6B6A63', marginBottom: '8px',
+    fontSize: '15px', fontWeight: '500', color: '#64748B', marginBottom: '8px',
   },
   emptySub: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', color: '#9B9A93', lineHeight: '1.6', maxWidth: '340px',
+    fontSize: '13px', color: '#94A3B8', lineHeight: '1.6', maxWidth: '340px',
   },
 
-  // Error
   errorTitle: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '15px', fontWeight: '500', color: '#D0342C', marginBottom: '6px',
   },
   errorMsg: {
     fontFamily: "'DM Mono', monospace",
-    fontSize: '12px', color: '#9B9A93',
+    fontSize: '12px', color: '#94A3B8',
   },
-
+  primaryBtn: {
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '13px', fontWeight: '600', color: '#F8F9FA',
+    backgroundColor: '#6366F1', border: 'none',
+    borderRadius: '8px', padding: '8px 16px', cursor: 'pointer',
+  },
 }

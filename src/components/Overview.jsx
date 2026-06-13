@@ -8,9 +8,9 @@ const getStats = (onNavigate) => [
     label: 'Total Coverage',
     value: '$1,250,000',
     subtext: 'Across all active policies',
-    accent: '#C47F5A',
-    valueColor: '#C47F5A',
-    borderColor: '#C47F5A',
+    accent: '#6366F1',
+    valueColor: '#6366F1',
+    borderColor: '#6366F1',
     clickable: false,
     trend: {
       type: 'sparkline',
@@ -18,7 +18,7 @@ const getStats = (onNavigate) => [
       data: [820, 950, 1050, 1100, 1200, 1250],
       delta: '+$430K',
       period: 'since 2021',
-      color: '#2D6A4F',
+      color: '#0EA5E9',
     },
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -30,16 +30,16 @@ const getStats = (onNavigate) => [
     label: 'Active Policies',
     value: '2',
     subtext: 'Both policies in good standing',
-    accent: '#2D6A4F',
-    valueColor: '#2D6A4F',
-    borderColor: '#2D6A4F',
+    accent: '#0EA5E9',
+    valueColor: '#0EA5E9',
+    borderColor: '#0EA5E9',
     clickable: true,
     onClick: () => onNavigate('policies'),
     trend: {
       type: 'pills',
       items: [
-        { label: 'TERM', color: '#C47F5A' },
-        { label: 'IUL',  color: '#2D6A4F' },
+        { label: 'TERM', color: '#6366F1' },
+        { label: 'IUL',  color: '#0EA5E9' },
       ],
     },
     icon: (
@@ -53,9 +53,9 @@ const getStats = (onNavigate) => [
     label: 'Next Review Date',
     value: 'Mar 12, 2027',
     subtext: 'Annual policy review scheduled',
-    accent: '#6B6A63',
-    valueColor: '#1A1A18',
-    borderColor: '#1A1A18',
+    accent: '#64748B',
+    valueColor: '#0F172A',
+    borderColor: '#0F172A',
     clickable: false,
     trend: {
       type: 'countdown',
@@ -63,7 +63,7 @@ const getStats = (onNavigate) => [
       monthsElapsed: 1,
       totalMonths: 10,
       label: '9 months away',
-      color: '#6B6A63',
+      color: '#64748B',
     },
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -77,11 +77,11 @@ const getStats = (onNavigate) => [
 ]
 
 const ACTIVITY = [
-  { id: 1, label: 'Annual Review Summary uploaded',    sub: 'Annual Review 2025 — now available in Documents', date: 'May 14, 2026', dot: '#C47F5A', nav: 'documents' },
-  { id: 2, label: 'Annual review scheduled',           sub: 'Meeting with Elli Kim',                          date: 'Apr 30, 2026', dot: '#2D6A4F', nav: 'advisor'   },
-  { id: 3, label: 'Beneficiary information confirmed', sub: 'IUL Policy — Primary & contingent verified',     date: 'Mar 11, 2026', dot: '#2D6A4F', nav: 'policies'  },
-  { id: 4, label: 'Premium payment processed',         sub: 'Index Universal Life — $310.00',                 date: 'Mar 1, 2026',  dot: '#6B6A63', nav: 'policies'  },
-  { id: 5, label: 'Policy document updated',           sub: 'Term Life Insurance — Policy Agreement',         date: 'Jan 15, 2026', dot: '#C47F5A', nav: 'documents' },
+  { id: 1, label: 'Annual Review Summary uploaded',    sub: 'Annual Review 2025 — now available in Documents', date: 'May 14, 2026', dot: '#6366F1', nav: 'documents' },
+  { id: 2, label: 'Annual review scheduled',           sub: 'Meeting with Sarah Mitchell',                          date: 'Apr 30, 2026', dot: '#0EA5E9', nav: 'advisor'   },
+  { id: 3, label: 'Beneficiary information confirmed', sub: 'IUL Policy — Primary & contingent verified',     date: 'Mar 11, 2026', dot: '#0EA5E9', nav: 'policies'  },
+  { id: 4, label: 'Premium payment processed',         sub: 'Index Universal Life — $310.00',                 date: 'Mar 1, 2026',  dot: '#64748B', nav: 'policies'  },
+  { id: 5, label: 'Policy document updated',           sub: 'Term Life Insurance — Policy Agreement',         date: 'Jan 15, 2026', dot: '#6366F1', nav: 'documents' },
 ]
 
 const HEALTH_INDICATORS = [
@@ -92,8 +92,8 @@ const HEALTH_INDICATORS = [
 ]
 
 const POLICY_SUMMARY = [
-  { id: 'TL-2022-0041',  name: 'Term Life Insurance',  badge: 'TERM', coverage: '$500,000',  premium: '$142/mo', detail: 'Renews Jan 2032',    color: '#C47F5A' },
-  { id: 'IUL-2023-0089', name: 'Index Universal Life', badge: 'IUL',  coverage: '$750,000',  premium: '$310/mo', detail: 'Cash value $24,300', color: '#2D6A4F' },
+  { id: 'TL-2022-0041',  name: 'Term Life Insurance',  badge: 'TERM', coverage: '$500,000',  premium: '$142/mo', detail: 'Renews Jan 2032',    color: '#6366F1' },
+  { id: 'IUL-2023-0089', name: 'Index Universal Life', badge: 'IUL',  coverage: '$750,000',  premium: '$310/mo', detail: 'Cash value $24,300', color: '#0EA5E9' },
 ]
 
 // ── Main Component ────────────────────────────────────────────────────────────
@@ -126,7 +126,7 @@ export default function Overview({ onNavigate }) {
           <div style={styles.section}>
             <div style={styles.sectionHeader}>
               <div style={styles.sectionTitleRow}>
-                <IconActivity size={16} color="#6B6A63" />
+                <IconActivity size={16} color="#64748B" />
                 <h2 style={styles.sectionTitle}>Recent Activity</h2>
               </div>
             </div>
@@ -180,11 +180,11 @@ function CoverageHealthGauge() {
 
       <div style={styles.gaugeSvgWrap}>
         <svg viewBox="0 0 200 115" width="100%" style={{ overflow: 'visible', display: 'block' }}>
-          <path d={trackPath} fill="none" stroke="#E8E6DF" strokeWidth="11" strokeLinecap="round"/>
+          <path d={trackPath} fill="none" stroke="#E2E8F0" strokeWidth="11" strokeLinecap="round"/>
           <path
             d={scorePath}
             fill="none"
-            stroke="#C47F5A"
+            stroke="#6366F1"
             strokeWidth="11"
             strokeLinecap="round"
             pathLength="1"
@@ -195,11 +195,11 @@ function CoverageHealthGauge() {
           />
           <text x="100" y="96" textAnchor="middle"
             fontFamily="'DM Mono', monospace" fontSize="38" fontWeight="500"
-            fill="#1A1A18" letterSpacing="-1">
+            fill="#0F172A" letterSpacing="-1">
             {COVERAGE_SCORE}
           </text>
           <text x="100" y="113" textAnchor="middle"
-            fontFamily="'DM Sans', sans-serif" fontSize="11" fill="#6B6A63">
+            fontFamily="'DM Sans', sans-serif" fontSize="11" fill="#64748B">
             out of 100
           </text>
         </svg>
@@ -210,8 +210,8 @@ function CoverageHealthGauge() {
           <div key={ind.label} style={styles.gaugeCell}>
             <div style={styles.gaugeCellLabel}>{ind.label}</div>
             <div style={styles.gaugeCellValueRow}>
-              <div style={{ width: '6px', height: '6px', borderRadius: '50%', flexShrink: 0, backgroundColor: ind.ok ? '#2D6A4F' : '#C47F5A' }}/>
-              <span style={{ ...styles.gaugeCellValue, color: ind.ok ? '#2D6A4F' : '#C47F5A' }}>
+              <div style={{ width: '6px', height: '6px', borderRadius: '50%', flexShrink: 0, backgroundColor: ind.ok ? '#0EA5E9' : '#6366F1' }}/>
+              <span style={{ ...styles.gaugeCellValue, color: ind.ok ? '#0EA5E9' : '#6366F1' }}>
                 {ind.value}
               </span>
             </div>
@@ -232,8 +232,8 @@ function PolicySummaryWidget({ onNavigate }) {
         <button
           style={styles.policyViewAll}
           onClick={() => onNavigate('policies')}
-          onMouseEnter={(e) => { e.currentTarget.style.color = '#C47F5A' }}
-          onMouseLeave={(e) => { e.currentTarget.style.color = '#6B6A63' }}
+          onMouseEnter={(e) => { e.currentTarget.style.color = '#6366F1' }}
+          onMouseLeave={(e) => { e.currentTarget.style.color = '#64748B' }}
         >
           View all →
         </button>
@@ -262,7 +262,7 @@ function PolicyRow({ policy, onNavigate, isLast }) {
       onMouseLeave={() => setHovered(false)}
       style={{
         ...styles.policyRow,
-        borderBottom: isLast ? 'none' : '1px solid #F0EDE6',
+        borderBottom: isLast ? 'none' : '1px solid #F1F5F9',
         backgroundColor: hovered ? '#FDFCFA' : 'transparent',
         cursor: 'pointer',
         transition: 'background-color 150ms ease',
@@ -278,7 +278,7 @@ function PolicyRow({ policy, onNavigate, isLast }) {
         {policy.badge}
       </div>
       <div style={styles.policyRowContent}>
-        <div style={{ ...styles.policyName, color: hovered ? '#C47F5A' : '#1A1A18', transition: 'color 150ms ease' }}>
+        <div style={{ ...styles.policyName, color: hovered ? '#6366F1' : '#0F172A', transition: 'color 150ms ease' }}>
           {policy.name}
         </div>
         <div style={styles.policyMeta}>
@@ -286,11 +286,11 @@ function PolicyRow({ policy, onNavigate, isLast }) {
           <span style={styles.metaDot}>·</span>
           <span>{policy.premium}</span>
           <span style={styles.metaDot}>·</span>
-          <span style={{ color: '#6B6A63' }}>{policy.detail}</span>
+          <span style={{ color: '#64748B' }}>{policy.detail}</span>
         </div>
       </div>
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
-        stroke={hovered ? '#C47F5A' : '#C8C5BC'}
+        stroke={hovered ? '#6366F1' : '#C8C5BC'}
         strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
         style={{ flexShrink: 0, transition: 'stroke 150ms ease' }}>
         <polyline points="9 18 15 12 9 6"/>
@@ -367,11 +367,11 @@ function CashValueWidget() {
         <div style={styles.cashHeaderRight}>
           <div style={styles.cashValue}>$24,300</div>
           <div style={styles.cashGrowth}>
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#2D6A4F" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0EA5E9" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="18 15 12 9 6 15"/>
             </svg>
-            <span style={{ color: '#2D6A4F', fontFamily: "'DM Mono', monospace", fontSize: '12px', fontWeight: '500' }}>+$1,200</span>
-            <span style={{ color: '#6B6A63', fontFamily: "'DM Sans', sans-serif", fontSize: '11px' }}>vs last month</span>
+            <span style={{ color: '#0EA5E9', fontFamily: "'DM Mono', monospace", fontSize: '12px', fontWeight: '500' }}>+$1,200</span>
+            <span style={{ color: '#64748B', fontFamily: "'DM Sans', sans-serif", fontSize: '11px' }}>vs last month</span>
           </div>
         </div>
       </div>
@@ -389,9 +389,9 @@ function CashValueWidget() {
         >
           <defs>
             <linearGradient id="cashAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%"   stopColor="#2D6A4F" stopOpacity="0.30"/>
-              <stop offset="65%"  stopColor="#2D6A4F" stopOpacity="0.07"/>
-              <stop offset="100%" stopColor="#2D6A4F" stopOpacity="0"/>
+              <stop offset="0%"   stopColor="#0EA5E9" stopOpacity="0.30"/>
+              <stop offset="65%"  stopColor="#0EA5E9" stopOpacity="0.07"/>
+              <stop offset="100%" stopColor="#0EA5E9" stopOpacity="0"/>
             </linearGradient>
           </defs>
 
@@ -400,7 +400,7 @@ function CashValueWidget() {
             const y = toY(v)
             return (
               <g key={v}>
-                <line x1={PL} y1={y.toFixed(1)} x2={PL + CW} y2={y.toFixed(1)} stroke="#F0EDE6" strokeWidth="1"/>
+                <line x1={PL} y1={y.toFixed(1)} x2={PL + CW} y2={y.toFixed(1)} stroke="#F1F5F9" strokeWidth="1"/>
                 <text x={PL - 6} y={(y + 3.5).toFixed(1)} textAnchor="end"
                   fontFamily="'DM Mono', monospace" fontSize="10" fill="#A8A59E">
                   ${v / 1000}K
@@ -428,7 +428,7 @@ function CashValueWidget() {
           <path
             d={linePath}
             fill="none"
-            stroke="#2D6A4F"
+            stroke="#0EA5E9"
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -442,7 +442,7 @@ function CashValueWidget() {
             cx={last.x.toFixed(1)}
             cy={last.y.toFixed(1)}
             r="4.5"
-            fill="#2D6A4F"
+            fill="#0EA5E9"
             stroke="white"
             strokeWidth="2"
             style={{ animation: 'areaFadeIn 200ms ease 700ms both' }}
@@ -454,11 +454,11 @@ function CashValueWidget() {
               <line
                 x1={tip.x.toFixed(1)} y1={PT}
                 x2={tip.x.toFixed(1)} y2={(PT + CH).toFixed(1)}
-                stroke="#1A1A18" strokeWidth="1" strokeDasharray="3,3" opacity="0.18"
+                stroke="#0F172A" strokeWidth="1" strokeDasharray="3,3" opacity="0.18"
               />
               <circle
                 cx={tip.x.toFixed(1)} cy={tip.y.toFixed(1)}
-                r="5.5" fill="#2D6A4F" stroke="white" strokeWidth="2.5"
+                r="5.5" fill="#0EA5E9" stroke="white" strokeWidth="2.5"
               />
             </g>
           )}
@@ -487,7 +487,7 @@ function CashValueWidget() {
 
 const cashTipStyle = {
   position: 'absolute',
-  backgroundColor: '#1A1A18',
+  backgroundColor: '#0F172A',
   borderRadius: '8px',
   padding: '8px 11px',
   pointerEvents: 'none',
@@ -552,7 +552,7 @@ function StatCard({ label, value, subtext, accent, valueColor, borderColor, icon
       <div style={{ ...styles.statValue, color: valueColor }}>{value}</div>
       <div style={styles.statSub}>
         {subtext}
-        {clickable && <span style={{ color: '#C47F5A', marginLeft: '6px', fontSize: '11px' }}>→ View</span>}
+        {clickable && <span style={{ color: '#6366F1', marginLeft: '6px', fontSize: '11px' }}>→ View</span>}
       </div>
       {trend && (
         <>
@@ -664,7 +664,7 @@ const trendStyles = {
   period: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '10px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
   pill: {
     fontFamily: "'DM Mono', monospace",
@@ -677,7 +677,7 @@ const trendStyles = {
   },
   progressTrack: {
     height: '3px',
-    backgroundColor: '#E8E6DF',
+    backgroundColor: '#E2E8F0',
     borderRadius: '2px',
     overflow: 'hidden',
   },
@@ -688,7 +688,7 @@ const trendStyles = {
   countLabel: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '10px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
 }
 
@@ -702,7 +702,7 @@ function ActivityRow({ item, isLast, onNavigate }) {
     <div
       style={{
         ...styles.activityRow,
-        borderBottom: isLast ? 'none' : '1px solid #F0EDE6',
+        borderBottom: isLast ? 'none' : '1px solid #F1F5F9',
         backgroundColor: hovered ? '#FDFCFA' : 'transparent',
         cursor: isClickable ? 'pointer' : 'default',
         transition: 'background-color 150ms ease',
@@ -716,7 +716,7 @@ function ActivityRow({ item, isLast, onNavigate }) {
         {!isLast && <div style={styles.activityLine}/>}
       </div>
       <div style={styles.activityContent}>
-        <div style={{ ...styles.activityLabel, color: hovered ? '#C47F5A' : '#1A1A18', transition: 'color 150ms ease' }}>
+        <div style={{ ...styles.activityLabel, color: hovered ? '#6366F1' : '#0F172A', transition: 'color 150ms ease' }}>
           {item.label}
         </div>
         <div style={styles.activitySub}>{item.sub}</div>
@@ -726,7 +726,7 @@ function ActivityRow({ item, isLast, onNavigate }) {
         {isClickable && (
           <svg
             width="12" height="12" viewBox="0 0 24 24" fill="none"
-            stroke="#C47F5A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+            stroke="#6366F1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
             style={{
               opacity: hovered ? 1 : 0,
               transform: hovered ? 'translateX(0)' : 'translateX(-4px)',
@@ -756,7 +756,7 @@ const styles = {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '36px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '-0.03em',
     lineHeight: '1.15',
     marginBottom: '10px',
@@ -765,7 +765,7 @@ const styles = {
   welcomeSub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '15px',
-    color: '#6B6A63',
+    color: '#64748B',
     lineHeight: '1.6',
   },
 
@@ -804,7 +804,7 @@ const styles = {
   statCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: '14px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     padding: '24px',
     transition: 'transform 180ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 180ms ease',
   },
@@ -823,7 +823,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '500',
-    color: '#6B6A63',
+    color: '#64748B',
     textTransform: 'uppercase',
     letterSpacing: '0.07em',
     marginBottom: '7px',
@@ -841,14 +841,14 @@ const styles = {
   statSub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
     lineHeight: '1.4',
     marginBottom: '0',
   },
 
   statDivider: {
     height: '1px',
-    backgroundColor: '#F0EDE6',
+    backgroundColor: '#F1F5F9',
     margin: '14px 0 12px',
   },
 
@@ -857,7 +857,7 @@ const styles = {
   cashCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: '14px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
     padding: '22px 24px 0',
   },
@@ -878,9 +878,9 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '10px',
     fontWeight: '600',
-    color: '#2D6A4F',
-    backgroundColor: 'rgba(45,106,79,0.1)',
-    border: '1px solid rgba(45,106,79,0.18)',
+    color: '#0EA5E9',
+    backgroundColor: 'rgba(14,165,233,0.1)',
+    border: '1px solid rgba(14,165,233,0.18)',
     borderRadius: '20px',
     padding: '3px 9px',
     letterSpacing: '0.04em',
@@ -892,7 +892,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '500',
-    color: '#6B6A63',
+    color: '#64748B',
     textTransform: 'uppercase',
     letterSpacing: '0.07em',
   },
@@ -901,7 +901,7 @@ const styles = {
     fontFamily: "'DM Mono', monospace",
     fontSize: '26px',
     fontWeight: '500',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '-0.03em',
     lineHeight: '1.1',
     marginBottom: '5px',
@@ -933,14 +933,14 @@ const styles = {
   section: {
     backgroundColor: '#FFFFFF',
     borderRadius: '14px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
     overflow: 'hidden',
   },
 
   sectionHeader: {
     padding: '18px 22px',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
   },
 
   sectionTitleRow: {
@@ -953,7 +953,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '-0.01em',
   },
 
@@ -984,7 +984,7 @@ const styles = {
     width: '1px',
     flex: 1,
     minHeight: '20px',
-    backgroundColor: '#E8E6DF',
+    backgroundColor: '#E2E8F0',
     marginTop: '4px',
   },
 
@@ -1003,7 +1003,7 @@ const styles = {
   activitySub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
 
   activityRight: {
@@ -1017,7 +1017,7 @@ const styles = {
   activityDate: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '11px',
-    color: '#6B6A63',
+    color: '#64748B',
     whiteSpace: 'nowrap',
   },
 
@@ -1026,7 +1026,7 @@ const styles = {
   gaugeCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: '14px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
     padding: '22px 24px 24px',
     overflow: 'hidden',
@@ -1043,7 +1043,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '-0.01em',
   },
 
@@ -1051,9 +1051,9 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '600',
-    color: '#2D6A4F',
-    backgroundColor: 'rgba(45,106,79,0.1)',
-    border: '1px solid rgba(45,106,79,0.18)',
+    color: '#0EA5E9',
+    backgroundColor: 'rgba(14,165,233,0.1)',
+    border: '1px solid rgba(14,165,233,0.18)',
     borderRadius: '20px',
     padding: '2px 10px',
   },
@@ -1067,7 +1067,7 @@ const styles = {
     display: 'grid',
     gridTemplateColumns: 'repeat(2, 1fr)',
     gap: '12px 8px',
-    borderTop: '1px solid #F0EDE6',
+    borderTop: '1px solid #F1F5F9',
     paddingTop: '16px',
   },
 
@@ -1080,7 +1080,7 @@ const styles = {
   gaugeCellLabel: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
-    color: '#6B6A63',
+    color: '#64748B',
     fontWeight: '500',
   },
 
@@ -1101,14 +1101,14 @@ const styles = {
   policyCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: '14px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
     overflow: 'hidden',
   },
 
   policyHeader: {
     padding: '16px 20px',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -1118,7 +1118,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '-0.01em',
   },
 
@@ -1126,7 +1126,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
     fontWeight: '500',
-    color: '#6B6A63',
+    color: '#64748B',
     background: 'none',
     border: 'none',
     cursor: 'pointer',
@@ -1168,7 +1168,7 @@ const styles = {
   policyMeta: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
-    color: '#6B6A63',
+    color: '#64748B',
     display: 'flex',
     alignItems: 'center',
     flexWrap: 'wrap',

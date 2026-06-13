@@ -1,5 +1,5 @@
 /**
- * icons.jsx — Lightweight SVG icon set for Visionary Financial portal.
+ * icons.jsx — Lightweight SVG icon set for FinPortal Pro portal.
  * All icons use a consistent 24×24 viewBox from Lucide (MIT).
  */
 

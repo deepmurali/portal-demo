@@ -16,20 +16,20 @@ const STAGES = ['New', 'Contacted', 'Proposal Sent', 'Negotiating', 'Closed Won'
 const PIPELINE_STAGES = ['New', 'Contacted', 'Proposal Sent', 'Negotiating']
 
 const STAGE_META = {
-  'New':           { color: '#6B6A63', bg: 'rgba(107,106,99,0.1)',  colBg: '#F5F3EF' },
-  'Contacted':     { color: '#C47F5A', bg: 'rgba(196,127,90,0.1)',  colBg: '#FEF8F3' },
-  'Proposal Sent': { color: '#1A1A18', bg: 'rgba(26,26,24,0.08)',   colBg: '#F5F3EF' },
-  'Negotiating':   { color: '#2D6A4F', bg: 'rgba(45,106,79,0.1)',   colBg: '#F0FAF4' },
-  'Closed Won':    { color: '#2D6A4F', bg: 'rgba(45,106,79,0.15)',  colBg: '#EAF7EE' },
+  'New':           { color: '#64748B', bg: 'rgba(107,106,99,0.1)',  colBg: '#F8F9FA' },
+  'Contacted':     { color: '#6366F1', bg: 'rgba(99,102,241,0.1)',  colBg: '#FEF8F3' },
+  'Proposal Sent': { color: '#0F172A', bg: 'rgba(15,23,42,0.08)',   colBg: '#F8F9FA' },
+  'Negotiating':   { color: '#0EA5E9', bg: 'rgba(14,165,233,0.1)',   colBg: '#F0FAF4' },
+  'Closed Won':    { color: '#0EA5E9', bg: 'rgba(14,165,233,0.15)',  colBg: '#EAF7EE' },
   'Closed Lost':   { color: '#D0342C', bg: 'rgba(208,52,44,0.1)',   colBg: '#FEF0EF' },
 }
 
 const SOURCE_META = {
-  'Referral':      { color: '#2D6A4F', bg: 'rgba(45,106,79,0.1)'   },
-  'Website':       { color: '#C47F5A', bg: 'rgba(196,127,90,0.1)'  },
-  'LinkedIn':      { color: '#1A1A18', bg: 'rgba(26,26,24,0.08)'   },
-  'Seminar':       { color: '#6B6A63', bg: 'rgba(107,106,99,0.1)'  },
-  'Cold Outreach': { color: '#9B9A93', bg: 'rgba(155,154,147,0.08)'},
+  'Referral':      { color: '#0EA5E9', bg: 'rgba(14,165,233,0.1)'   },
+  'Website':       { color: '#6366F1', bg: 'rgba(99,102,241,0.1)'  },
+  'LinkedIn':      { color: '#0F172A', bg: 'rgba(15,23,42,0.08)'   },
+  'Seminar':       { color: '#64748B', bg: 'rgba(107,106,99,0.1)'  },
+  'Cold Outreach': { color: '#94A3B8', bg: 'rgba(155,154,147,0.08)'},
 }
 
 function daysSince(dateStr) {
@@ -72,9 +72,9 @@ function LeadDetailDrawer({ lead, onClose, onUpdateStatus, onUpdateNotes }) {
             <div style={d.leadContact}>{lead.email} · {lead.phone}</div>
           </div>
           <button onClick={onClose} style={d.closeBtn}
-            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F0EDE6'}
-            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F5F3EF'}
-          ><IconX size={12} color="#6B6A63" /></button>
+            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F1F5F9'}
+            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F8F9FA'}
+          ><IconX size={12} color="#64748B" /></button>
         </div>
 
         {/* Stage + meta */}
@@ -91,7 +91,7 @@ function LeadDetailDrawer({ lead, onClose, onUpdateStatus, onUpdateNotes }) {
           </div>
           <div style={d.row}>
             <span style={d.fieldLabel}>Source</span>
-            <span style={{ ...d.sourceBadge, color: SOURCE_META[lead.source]?.color || '#6B6A63', backgroundColor: SOURCE_META[lead.source]?.bg || '#F0EDE6' }}>{lead.source}</span>
+            <span style={{ ...d.sourceBadge, color: SOURCE_META[lead.source]?.color || '#64748B', backgroundColor: SOURCE_META[lead.source]?.bg || '#F1F5F9' }}>{lead.source}</span>
           </div>
           <div style={d.row}>
             <span style={d.fieldLabel}>Added</span>
@@ -99,7 +99,7 @@ function LeadDetailDrawer({ lead, onClose, onUpdateStatus, onUpdateNotes }) {
           </div>
           <div style={d.row}>
             <span style={d.fieldLabel}>Last contact</span>
-            <span style={{ ...d.fieldValue, color: stale ? '#D0342C' : '#1A1A18' }}>
+            <span style={{ ...d.fieldValue, color: stale ? '#D0342C' : '#0F172A' }}>
               {lead.lastContact || 'Never'}
               {stale && <span style={{ marginLeft: '6px', verticalAlign: 'middle' }}><IconAlertTriangle size={12} color="#D0342C" /></span>}
             </span>
@@ -119,7 +119,7 @@ function LeadDetailDrawer({ lead, onClose, onUpdateStatus, onUpdateNotes }) {
             { stage: lead.status, date: 'Jun 7, 2026', done: !['New','Contacted'].includes(lead.status) },
           ].filter((e, i, arr) => arr.findIndex(x => x.stage === e.stage) === i).map((e, i) => (
             <div key={i} style={d.historyRow}>
-              <div style={{ ...d.historyDot, backgroundColor: e.done ? '#2D6A4F' : '#E8E6DF' }} />
+              <div style={{ ...d.historyDot, backgroundColor: e.done ? '#0EA5E9' : '#E2E8F0' }} />
               <div style={d.historyLabel}>{e.stage}</div>
               <div style={d.historyDate}>{e.done ? e.date || '—' : 'Pending'}</div>
             </div>
@@ -138,7 +138,7 @@ function LeadDetailDrawer({ lead, onClose, onUpdateStatus, onUpdateNotes }) {
           />
           <button onClick={addNote} style={d.addNoteBtn}
             onMouseEnter={e => e.currentTarget.style.backgroundColor = '#333330'}
-            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#1A1A18'}
+            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#0F172A'}
           >Add Note</button>
 
           <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -158,39 +158,39 @@ function LeadDetailDrawer({ lead, onClose, onUpdateStatus, onUpdateNotes }) {
 const d = {
   overlay: {
     position: 'fixed', inset: 0, zIndex: 300,
-    backgroundColor: 'rgba(26,26,24,0.3)',
+    backgroundColor: 'rgba(15,23,42,0.3)',
     backdropFilter: 'blur(2px)',
   },
   drawer: {
     position: 'absolute', top: 0, right: 0, bottom: 0,
     width: '380px', backgroundColor: '#FFFFFF',
-    borderLeft: '1px solid #E8E6DF',
+    borderLeft: '1px solid #E2E8F0',
     boxShadow: '-8px 0 32px rgba(0,0,0,0.12)',
     overflowY: 'auto', display: 'flex', flexDirection: 'column',
   },
   head: {
     display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
-    padding: '20px', borderBottom: '1px solid #F0EDE6',
+    padding: '20px', borderBottom: '1px solid #F1F5F9',
   },
   leadName: {
     fontFamily: "'Playfair Display', serif",
-    fontSize: '18px', fontWeight: '600', color: '#1A1A18', marginBottom: '3px',
+    fontSize: '18px', fontWeight: '600', color: '#0F172A', marginBottom: '3px',
   },
   leadContact: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', color: '#6B6A63',
+    fontSize: '12px', color: '#64748B',
   },
   closeBtn: {
     width: '28px', height: '28px', border: 'none',
-    backgroundColor: '#F5F3EF', borderRadius: '6px',
-    cursor: 'pointer', fontSize: '12px', color: '#6B6A63',
+    backgroundColor: '#F8F9FA', borderRadius: '6px',
+    cursor: 'pointer', fontSize: '12px', color: '#64748B',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     flexShrink: 0, transition: 'background-color 150ms',
   },
-  section: { padding: '14px 20px', borderBottom: '1px solid #F5F3EF' },
+  section: { padding: '14px 20px', borderBottom: '1px solid #F8F9FA' },
   sectionHead: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', fontWeight: '700', color: '#9B9A93',
+    fontSize: '11px', fontWeight: '700', color: '#94A3B8',
     textTransform: 'uppercase', letterSpacing: '0.06em',
     padding: '12px 20px 4px',
   },
@@ -200,11 +200,11 @@ const d = {
   },
   fieldLabel: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', color: '#9B9A93', flexShrink: 0,
+    fontSize: '12px', color: '#94A3B8', flexShrink: 0,
   },
   fieldValue: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', color: '#1A1A18',
+    fontSize: '12px', color: '#0F172A',
   },
   stageSelect: {
     fontFamily: "'DM Sans', sans-serif",
@@ -225,16 +225,16 @@ const d = {
   },
   historyLabel: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', color: '#1A1A18', flex: 1,
+    fontSize: '12px', color: '#0F172A', flex: 1,
   },
   historyDate: {
     fontFamily: "'DM Mono', monospace",
-    fontSize: '11px', color: '#9B9A93',
+    fontSize: '11px', color: '#94A3B8',
   },
   textarea: {
     width: '100%', fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', color: '#1A1A18', lineHeight: '1.5',
-    border: '1px solid #E8E6DF', borderRadius: '6px',
+    fontSize: '13px', color: '#0F172A', lineHeight: '1.5',
+    border: '1px solid #E2E8F0', borderRadius: '6px',
     padding: '8px 10px', outline: 'none', resize: 'vertical',
     boxSizing: 'border-box', backgroundColor: '#FAFAF8',
     display: 'block', marginBottom: '8px',
@@ -242,22 +242,22 @@ const d = {
   addNoteBtn: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px', fontWeight: '500',
-    color: '#FAF9F6', backgroundColor: '#1A1A18',
+    color: '#F8F9FA', backgroundColor: '#0F172A',
     border: 'none', borderRadius: '6px',
     padding: '6px 14px', cursor: 'pointer',
     transition: 'background-color 150ms',
   },
   noteCard: {
-    backgroundColor: '#FAFAF8', border: '1px solid #F0EDE6',
+    backgroundColor: '#FAFAF8', border: '1px solid #F1F5F9',
     borderRadius: '6px', padding: '8px 10px',
   },
   noteTs: {
     fontFamily: "'DM Mono', monospace",
-    fontSize: '10px', color: '#9B9A93', marginBottom: '4px',
+    fontSize: '10px', color: '#94A3B8', marginBottom: '4px',
   },
   noteText: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12.5px', color: '#1A1A18', lineHeight: '1.5',
+    fontSize: '12.5px', color: '#0F172A', lineHeight: '1.5',
   },
 }
 
@@ -330,8 +330,8 @@ function ListView({ leads, onSelect, onUpdateStatus }) {
             {/* Name */}
             <div style={lv.nameCell}>
               <button onClick={() => onSelect(lead)} style={lv.nameBtn}
-                onMouseEnter={e => { e.currentTarget.style.color = '#C47F5A' }}
-                onMouseLeave={e => { e.currentTarget.style.color = '#1A1A18' }}
+                onMouseEnter={e => { e.currentTarget.style.color = '#6366F1' }}
+                onMouseLeave={e => { e.currentTarget.style.color = '#0F172A' }}
               >
                 {lead.name}
               </button>
@@ -349,7 +349,7 @@ function ListView({ leads, onSelect, onUpdateStatus }) {
             </div>
 
             {/* Last contact */}
-            <div style={{ ...lv.cell, ...lv.mono, color: stale ? '#D0342C' : '#6B6A63' }}>
+            <div style={{ ...lv.cell, ...lv.mono, color: stale ? '#D0342C' : '#64748B' }}>
               {lead.lastContact || '—'}
               {stale && !lead.lastContact && <span style={lv.stalePip}><IconAlertTriangle size={12} color="#D0342C" /></span>}
             </div>
@@ -368,7 +368,7 @@ function ListView({ leads, onSelect, onUpdateStatus }) {
 
 const lv = {
   tableCard: {
-    backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF',
+    backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0',
     borderRadius: '14px', overflow: 'hidden',
     boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
   },
@@ -376,9 +376,9 @@ const lv = {
     display: 'grid',
     gridTemplateColumns: '180px 120px 140px 130px 70px 1fr',
     padding: '10px 18px',
-    backgroundColor: '#FAFAF8', borderBottom: '1px solid #F0EDE6',
+    backgroundColor: '#FAFAF8', borderBottom: '1px solid #F1F5F9',
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', fontWeight: '600', color: '#9B9A93',
+    fontSize: '11px', fontWeight: '600', color: '#94A3B8',
     textTransform: 'uppercase', letterSpacing: '0.05em',
     cursor: 'pointer', userSelect: 'none',
   },
@@ -387,23 +387,23 @@ const lv = {
     display: 'grid',
     gridTemplateColumns: '180px 120px 140px 130px 70px 1fr',
     padding: '12px 18px',
-    borderBottom: '1px solid #F5F3EF',
+    borderBottom: '1px solid #F8F9FA',
     alignItems: 'center',
     transition: 'background-color 120ms ease',
   },
   nameCell: {},
   nameBtn: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', fontWeight: '500', color: '#1A1A18',
+    fontSize: '13px', fontWeight: '500', color: '#0F172A',
     background: 'none', border: 'none', padding: 0, cursor: 'pointer',
     display: 'block', textAlign: 'left',
     transition: 'color 150ms ease',
   },
   contactSub: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', color: '#9B9A93', marginTop: '1px',
+    fontSize: '11px', color: '#94A3B8', marginTop: '1px',
   },
-  cell: { fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#1A1A18' },
+  cell: { fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#0F172A' },
   mono: { fontFamily: "'DM Mono', monospace", fontSize: '12px' },
   badge: {
     fontFamily: "'DM Sans', sans-serif",
@@ -413,7 +413,7 @@ const lv = {
   stalePip: { color: '#D0342C' },
   notesCell: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', color: '#6B6A63',
+    fontSize: '12px', color: '#64748B',
     overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
     paddingRight: '8px',
   },
@@ -462,7 +462,7 @@ function KanbanColumn({ stage, leads, onSelect, onDrop, dragOver, setDragOver, d
     <div
       style={{
         ...k.col,
-        backgroundColor: isOver ? meta.colBg : '#F5F3EF',
+        backgroundColor: isOver ? meta.colBg : '#F8F9FA',
         borderColor: isOver ? meta.color : 'transparent',
       }}
       onDragOver={e => { e.preventDefault(); setDragOver(stage) }}
@@ -480,7 +480,7 @@ function KanbanColumn({ stage, leads, onSelect, onDrop, dragOver, setDragOver, d
           <KanbanCard key={l.id} lead={l} onSelect={onSelect} dragging={dragging} />
         ))}
         {leads.length === 0 && (
-          <div style={{ ...k.empty, borderColor: isOver ? meta.color : '#E8E6DF' }}>
+          <div style={{ ...k.empty, borderColor: isOver ? meta.color : '#E2E8F0' }}>
             {isOver ? 'Drop here' : 'Empty'}
           </div>
         )}
@@ -512,14 +512,14 @@ const k = {
   },
   cards: { display: 'flex', flexDirection: 'column', gap: '8px' },
   card: {
-    backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF',
+    backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0',
     borderRadius: '8px', padding: '10px 12px',
     cursor: 'grab', transition: 'transform 150ms, box-shadow 150ms',
     boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
   },
   cardName: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', fontWeight: '500', color: '#1A1A18', marginBottom: '6px',
+    fontSize: '13px', fontWeight: '500', color: '#0F172A', marginBottom: '6px',
   },
   cardMeta: { display: 'flex', alignItems: 'center', gap: '6px' },
   srcBadge: {
@@ -529,7 +529,7 @@ const k = {
   },
   days: {
     fontFamily: "'DM Mono', monospace",
-    fontSize: '11px', color: '#9B9A93',
+    fontSize: '11px', color: '#94A3B8',
   },
   staleChip: {
     fontFamily: "'DM Sans', sans-serif",
@@ -540,7 +540,7 @@ const k = {
     border: '2px dashed', borderRadius: '6px',
     padding: '20px', textAlign: 'center',
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', color: '#9B9A93',
+    fontSize: '12px', color: '#94A3B8',
     transition: 'border-color 150ms',
   },
 }
@@ -606,7 +606,7 @@ export default function AgentLeads() {
         {STAGES.map((st, i) => {
           const meta = STAGE_META[st]
           return (
-            <div key={st} style={{ ...s.summaryItem, borderRight: i < STAGES.length - 1 ? '1px solid #F0EDE6' : 'none' }}>
+            <div key={st} style={{ ...s.summaryItem, borderRight: i < STAGES.length - 1 ? '1px solid #F1F5F9' : 'none' }}>
               <div style={{ ...s.summaryCount, color: meta.color }}>{counts[st]}</div>
               <div style={s.summaryLabel}>{st}</div>
             </div>
@@ -620,12 +620,12 @@ export default function AgentLeads() {
           {['All', ...STAGES].map(f => (
             <button key={f} onClick={() => setFilter(f)} style={{
               ...s.pill,
-              backgroundColor: filter === f ? '#1A1A18' : '#FFFFFF',
-              color:           filter === f ? '#FAF9F6' : '#6B6A63',
-              borderColor:     filter === f ? '#1A1A18' : '#E8E6DF',
+              backgroundColor: filter === f ? '#0F172A' : '#FFFFFF',
+              color:           filter === f ? '#F8F9FA' : '#64748B',
+              borderColor:     filter === f ? '#0F172A' : '#E2E8F0',
             }}>
               {f}
-              <span style={{ ...s.pillCnt, backgroundColor: filter === f ? 'rgba(255,255,255,0.2)' : '#F0EDE6', color: filter === f ? '#FAF9F6' : '#6B6A63' }}>
+              <span style={{ ...s.pillCnt, backgroundColor: filter === f ? 'rgba(255,255,255,0.2)' : '#F1F5F9', color: filter === f ? '#F8F9FA' : '#64748B' }}>
                 {counts[f] ?? filtered.length}
               </span>
             </button>
@@ -685,14 +685,14 @@ const s = {
   title: {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '28px', fontWeight: '600',
-    color: '#1A1A18', letterSpacing: '-0.03em', marginBottom: '6px',
+    color: '#0F172A', letterSpacing: '-0.03em', marginBottom: '6px',
   },
 
-  sub: { fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#6B6A63' },
+  sub: { fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#64748B' },
 
   viewToggle: {
     display: 'flex', gap: '4px',
-    backgroundColor: '#F0EDE6', borderRadius: '8px', padding: '3px', flexShrink: 0,
+    backgroundColor: '#F1F5F9', borderRadius: '8px', padding: '3px', flexShrink: 0,
   },
 
   viewBtn: {
@@ -700,15 +700,15 @@ const s = {
     fontSize: '12px', fontWeight: '500',
     padding: '5px 14px', border: 'none',
     borderRadius: '6px', cursor: 'pointer',
-    backgroundColor: 'transparent', color: '#6B6A63',
+    backgroundColor: 'transparent', color: '#64748B',
     transition: 'background-color 150ms, color 150ms',
   },
 
-  viewBtnActive: { backgroundColor: '#FFFFFF', color: '#1A1A18', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' },
+  viewBtnActive: { backgroundColor: '#FFFFFF', color: '#0F172A', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' },
 
   summaryBar: {
     display: 'flex', backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF', borderRadius: '12px',
+    border: '1px solid #E2E8F0', borderRadius: '12px',
     boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
     marginBottom: '16px', overflow: 'hidden',
   },
@@ -724,7 +724,7 @@ const s = {
 
   summaryLabel: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '10px', color: '#9B9A93', fontWeight: '500',
+    fontSize: '10px', color: '#94A3B8', fontWeight: '500',
   },
 
   pills: { display: 'flex', gap: '6px', marginBottom: '14px', flexWrap: 'wrap' },

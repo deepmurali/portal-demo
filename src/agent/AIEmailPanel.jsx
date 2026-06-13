@@ -15,7 +15,7 @@ function buildEmailPrompt(client) {
     `  - ${p.name} (${p.badge}): ${p.coverage} coverage, ${p.premium}, status: ${p.status}`
   ).join('\n')
 
-  return `You are Marcus Webb, a Financial Professional at Visionary Financial in Phoenix, AZ. Write a warm, professional follow-up email to your client.
+  return `You are Marcus Webb, a Financial Professional at FinPortal Pro in Phoenix, AZ. Write a warm, professional follow-up email to your client.
 
 CLIENT: ${client.name}
 EMAIL: ${client.email}
@@ -39,7 +39,7 @@ function buildMeetingPrepPrompt(client) {
     `  - ${p.name} (${p.id}): ${p.coverage}, ${p.premium}, status: ${p.status}`
   ).join('\n')
 
-  return `You are an AI assistant helping Marcus Webb, a Financial Professional at Visionary Financial, prepare for a client call.
+  return `You are an AI assistant helping Marcus Webb, a Financial Professional at FinPortal Pro, prepare for a client call.
 
 CLIENT: ${client.name}
 STATUS: ${client.status}
@@ -63,7 +63,7 @@ function parseGeneratedEmail(text) {
 
   if (subjectIndex === -1) {
     return {
-      subject: 'Follow-up from Visionary Financial',
+      subject: 'Follow-up from FinPortal Pro',
       body: text.trim(),
     }
   }
@@ -75,7 +75,7 @@ function parseGeneratedEmail(text) {
   ].join('\n').trim()
 
   return {
-    subject: subject || 'Follow-up from Visionary Financial',
+    subject: subject || 'Follow-up from FinPortal Pro',
     body,
   }
 }
@@ -208,7 +208,7 @@ export default function AIEmailPanel({ open, onClose, client, mode }) {
         height: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
         width: '380px',
         backgroundColor: '#FFFFFF',
-        borderLeft: '1px solid #E8E6DF',
+        borderLeft: '1px solid #E2E8F0',
         boxShadow: '-8px 0 40px rgba(0,0,0,0.08)',
         zIndex: 910,
         display: 'flex',
@@ -232,10 +232,10 @@ export default function AIEmailPanel({ open, onClose, client, mode }) {
           style={styles.closeBtn}
           onClick={onClose}
           aria-label="Close panel"
-          onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F0EDE6'}
+          onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F1F5F9'}
           onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
         >
-          <IconX size={16} color="#6B6A63" />
+          <IconX size={16} color="#64748B" />
         </button>
       </div>
 
@@ -269,9 +269,9 @@ export default function AIEmailPanel({ open, onClose, client, mode }) {
               onClick={generate}
               style={styles.generateBtn}
               onMouseEnter={e => e.currentTarget.style.backgroundColor = '#B36D48'}
-              onMouseLeave={e => e.currentTarget.style.backgroundColor = '#C47F5A'}
+              onMouseLeave={e => e.currentTarget.style.backgroundColor = '#6366F1'}
             >
-              <IconSparkle size={15} color="#FAF9F6" />
+              <IconSparkle size={15} color="#F8F9FA" />
               Generate with AI
             </button>
           </div>
@@ -309,10 +309,10 @@ export default function AIEmailPanel({ open, onClose, client, mode }) {
                   style={styles.actionBtn}
                   onClick={generate}
                   title="Regenerate"
-                  onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F0EDE6'}
-                  onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F5F3EF'}
+                  onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F1F5F9'}
+                  onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F8F9FA'}
                 >
-                  <IconRefresh size={13} color="#6B6A63" />
+                  <IconRefresh size={13} color="#64748B" />
                 </button>
                 <button
                   style={{
@@ -321,11 +321,11 @@ export default function AIEmailPanel({ open, onClose, client, mode }) {
                   }}
                   onClick={handleCopy}
                   title={copied ? 'Copied!' : 'Copy to clipboard'}
-                  onMouseEnter={e => { if (!copied) e.currentTarget.style.backgroundColor = '#F0EDE6' }}
-                  onMouseLeave={e => { if (!copied) e.currentTarget.style.backgroundColor = '#F5F3EF' }}
+                  onMouseEnter={e => { if (!copied) e.currentTarget.style.backgroundColor = '#F1F5F9' }}
+                  onMouseLeave={e => { if (!copied) e.currentTarget.style.backgroundColor = '#F8F9FA' }}
                 >
-                  <IconCopy size={13} color={copied ? '#2D6A4F' : '#6B6A63'} />
-                  <span style={{ ...styles.actionBtnLabel, color: copied ? '#2D6A4F' : '#6B6A63' }}>
+                  <IconCopy size={13} color={copied ? '#0EA5E9' : '#64748B'} />
+                  <span style={{ ...styles.actionBtnLabel, color: copied ? '#0EA5E9' : '#64748B' }}>
                     {copied ? 'Copied' : 'Copy'}
                   </span>
                 </button>
@@ -343,17 +343,17 @@ export default function AIEmailPanel({ open, onClose, client, mode }) {
                       if (!draftCreated && !draftLoading) e.currentTarget.style.backgroundColor = '#B36D48'
                     }}
                     onMouseLeave={e => {
-                      if (!draftCreated && !draftLoading) e.currentTarget.style.backgroundColor = '#C47F5A'
+                      if (!draftCreated && !draftLoading) e.currentTarget.style.backgroundColor = '#6366F1'
                     }}
                   >
                     {draftCreated ? (
-                      <IconCheck size={13} color="#2D6A4F" />
+                      <IconCheck size={13} color="#0EA5E9" />
                     ) : (
-                      <IconMail size={13} color="#FAF9F6" />
+                      <IconMail size={13} color="#F8F9FA" />
                     )}
                     <span style={{
                       ...styles.actionBtnLabel,
-                      color: draftCreated ? '#2D6A4F' : '#FAF9F6',
+                      color: draftCreated ? '#0EA5E9' : '#F8F9FA',
                     }}>
                       {draftLoading ? 'Creating…' : draftCreated ? 'Drafted' : 'Gmail Draft'}
                     </span>
@@ -392,10 +392,10 @@ export default function AIEmailPanel({ open, onClose, client, mode }) {
 }
 
 function statusColor(status) {
-  if (status === 'Active') return { color: '#2D6A4F', backgroundColor: 'rgba(45,106,79,0.1)', borderColor: 'rgba(45,106,79,0.2)' }
-  if (status === 'Review Due') return { color: '#C47F5A', backgroundColor: 'rgba(196,127,90,0.1)', borderColor: 'rgba(196,127,90,0.2)' }
+  if (status === 'Active') return { color: '#0EA5E9', backgroundColor: 'rgba(14,165,233,0.1)', borderColor: 'rgba(14,165,233,0.2)' }
+  if (status === 'Review Due') return { color: '#6366F1', backgroundColor: 'rgba(99,102,241,0.1)', borderColor: 'rgba(99,102,241,0.2)' }
   if (status === 'At Risk') return { color: '#D0342C', backgroundColor: 'rgba(208,52,44,0.08)', borderColor: 'rgba(208,52,44,0.2)' }
-  return { color: '#6B6A63', backgroundColor: 'rgba(107,106,99,0.08)', borderColor: 'rgba(107,106,99,0.2)' }
+  return { color: '#64748B', backgroundColor: 'rgba(107,106,99,0.08)', borderColor: 'rgba(107,106,99,0.2)' }
 }
 
 const styles = {
@@ -404,7 +404,7 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: '20px 20px 18px',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
     flexShrink: 0,
   },
 
@@ -418,7 +418,7 @@ const styles = {
     width: '36px',
     height: '36px',
     borderRadius: '10px',
-    backgroundColor: '#C47F5A',
+    backgroundColor: '#6366F1',
     color: '#FFFFFF',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
@@ -434,21 +434,21 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '15px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     lineHeight: '1.2',
   },
 
   headerSub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
     marginTop: '1px',
   },
 
   closeBtn: {
     width: '32px',
     height: '32px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '8px',
     backgroundColor: 'transparent',
     cursor: 'pointer',
@@ -479,9 +479,9 @@ const styles = {
     alignItems: 'center',
     gap: '12px',
     padding: '14px 16px',
-    backgroundColor: '#F5F3EF',
+    backgroundColor: '#F8F9FA',
     borderRadius: '12px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
   },
 
   pillAvatar: {
@@ -494,7 +494,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
     fontWeight: '600',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
     flexShrink: 0,
     letterSpacing: '0.02em',
   },
@@ -508,14 +508,14 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     marginBottom: '2px',
   },
 
   pillMeta: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '11px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
 
   statusBadge: {
@@ -531,7 +531,7 @@ const styles = {
   promptDesc: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
-    color: '#6B6A63',
+    color: '#64748B',
     lineHeight: '1.6',
   },
 
@@ -541,8 +541,8 @@ const styles = {
     justifyContent: 'center',
     gap: '8px',
     height: '44px',
-    backgroundColor: '#C47F5A',
-    color: '#FAF9F6',
+    backgroundColor: '#6366F1',
+    color: '#F8F9FA',
     border: 'none',
     borderRadius: '10px',
     fontFamily: "'DM Sans', sans-serif",
@@ -567,7 +567,7 @@ const styles = {
     width: '48px',
     height: '48px',
     borderRadius: '14px',
-    backgroundColor: '#C47F5A',
+    backgroundColor: '#6366F1',
     color: '#FFFFFF',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
@@ -588,7 +588,7 @@ const styles = {
   loadingLabel: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
 
   errorBox: {
@@ -623,7 +623,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '600',
-    color: '#6B6A63',
+    color: '#64748B',
     textTransform: 'uppercase',
     letterSpacing: '0.06em',
   },
@@ -638,26 +638,26 @@ const styles = {
     alignItems: 'center',
     gap: '5px',
     padding: '5px 9px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '7px',
-    backgroundColor: '#F5F3EF',
+    backgroundColor: '#F8F9FA',
     cursor: 'pointer',
     transition: 'background-color 150ms ease',
   },
 
   actionBtnCopied: {
-    backgroundColor: 'rgba(45,106,79,0.08)',
-    borderColor: 'rgba(45,106,79,0.2)',
+    backgroundColor: 'rgba(14,165,233,0.08)',
+    borderColor: 'rgba(14,165,233,0.2)',
   },
 
   gmailBtn: {
-    backgroundColor: '#C47F5A',
-    borderColor: '#C47F5A',
+    backgroundColor: '#6366F1',
+    borderColor: '#6366F1',
   },
 
   gmailBtnDone: {
-    backgroundColor: 'rgba(45,106,79,0.08)',
-    borderColor: 'rgba(45,106,79,0.2)',
+    backgroundColor: 'rgba(14,165,233,0.08)',
+    borderColor: 'rgba(14,165,233,0.2)',
     cursor: 'default',
   },
 
@@ -675,9 +675,9 @@ const styles = {
   draftSuccess: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#2D6A4F',
-    backgroundColor: 'rgba(45,106,79,0.08)',
-    border: '1px solid rgba(45,106,79,0.18)',
+    color: '#0EA5E9',
+    backgroundColor: 'rgba(14,165,233,0.08)',
+    border: '1px solid rgba(14,165,233,0.18)',
     borderRadius: '8px',
     padding: '9px 10px',
   },
@@ -699,8 +699,8 @@ const styles = {
   connectBtn: {
     border: 'none',
     borderRadius: '7px',
-    backgroundColor: '#1A1A18',
-    color: '#FAF9F6',
+    backgroundColor: '#0F172A',
+    color: '#F8F9FA',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
     fontWeight: '500',
@@ -712,11 +712,11 @@ const styles = {
   resultText: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13.5px',
-    color: '#1A1A18',
+    color: '#0F172A',
     lineHeight: '1.7',
     whiteSpace: 'pre-wrap',
-    backgroundColor: '#F5F3EF',
-    border: '1px solid #E8E6DF',
+    backgroundColor: '#F8F9FA',
+    border: '1px solid #E2E8F0',
     borderRadius: '12px',
     padding: '18px 20px',
     flex: 1,

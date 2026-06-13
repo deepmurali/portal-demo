@@ -6,18 +6,18 @@ const ACTIVE_AGENTS = AGENTS.filter(agent => !agent.reserved)
 
 const PRIORITY_META = {
   Urgent: { color: '#D0342C', bg: 'rgba(208,52,44,0.1)' },
-  High: { color: '#C47F5A', bg: 'rgba(196,127,90,0.1)' },
-  Normal: { color: '#6B6A63', bg: 'rgba(107,106,99,0.1)' },
+  High: { color: '#6366F1', bg: 'rgba(99,102,241,0.1)' },
+  Normal: { color: '#64748B', bg: 'rgba(107,106,99,0.1)' },
 }
 
 const CATEGORY_META = {
-  Review: { color: '#2D6A4F', bg: 'rgba(45,106,79,0.1)' },
+  Review: { color: '#0EA5E9', bg: 'rgba(14,165,233,0.1)' },
   'At Risk': { color: '#D0342C', bg: 'rgba(208,52,44,0.1)' },
-  Prep: { color: '#C47F5A', bg: 'rgba(196,127,90,0.1)' },
-  Outreach: { color: '#1A1A18', bg: 'rgba(26,26,24,0.08)' },
-  Admin: { color: '#6B6A63', bg: 'rgba(107,106,99,0.1)' },
-  Proposal: { color: '#2D6A4F', bg: 'rgba(45,106,79,0.08)' },
-  Legal: { color: '#9B9A93', bg: 'rgba(155,154,147,0.1)' },
+  Prep: { color: '#6366F1', bg: 'rgba(99,102,241,0.1)' },
+  Outreach: { color: '#0F172A', bg: 'rgba(15,23,42,0.08)' },
+  Admin: { color: '#64748B', bg: 'rgba(107,106,99,0.1)' },
+  Proposal: { color: '#0EA5E9', bg: 'rgba(14,165,233,0.08)' },
+  Legal: { color: '#94A3B8', bg: 'rgba(155,154,147,0.1)' },
 }
 
 function TaskModal({ onClose, onSave }) {
@@ -48,7 +48,7 @@ function TaskModal({ onClose, onSave }) {
       <div style={modalStyles.modal} onClick={event => event.stopPropagation()}>
         <div style={modalStyles.header}>
           <div style={modalStyles.title}>Assign Task</div>
-          <button type="button" style={modalStyles.closeButton} onClick={onClose}><IconX size={12} color="#6B6A63" /></button>
+          <button type="button" style={modalStyles.closeButton} onClick={onClose}><IconX size={12} color="#64748B" /></button>
         </div>
         <div style={modalStyles.body}>
           <div style={modalStyles.field}>
@@ -106,7 +106,7 @@ const modalStyles = {
     position: 'fixed',
     inset: 0,
     zIndex: 400,
-    backgroundColor: 'rgba(26,26,24,0.38)',
+    backgroundColor: 'rgba(15,23,42,0.38)',
     backdropFilter: 'blur(3px)',
     display: 'flex',
     alignItems: 'center',
@@ -126,21 +126,21 @@ const modalStyles = {
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: '20px 24px',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
   },
   title: {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '18px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
   },
   closeButton: {
     width: '30px',
     height: '30px',
     borderRadius: '8px',
     border: 'none',
-    backgroundColor: '#F5F3EF',
-    color: '#6B6A63',
+    backgroundColor: '#F8F9FA',
+    color: '#64748B',
     cursor: 'pointer',
   },
   body: {
@@ -163,40 +163,40 @@ const modalStyles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '700',
-    color: '#6B6A63',
+    color: '#64748B',
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
   },
   input: {
     height: '38px',
     borderRadius: '8px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     backgroundColor: '#FAFAF8',
     padding: '0 10px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
-    color: '#1A1A18',
+    color: '#0F172A',
     outline: 'none',
   },
   select: {
     height: '38px',
     borderRadius: '8px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     backgroundColor: '#FAFAF8',
     padding: '0 10px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
-    color: '#1A1A18',
+    color: '#0F172A',
     outline: 'none',
   },
   textarea: {
     borderRadius: '8px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     backgroundColor: '#FAFAF8',
     padding: '10px 12px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
-    color: '#1A1A18',
+    color: '#0F172A',
     lineHeight: '1.5',
     outline: 'none',
     resize: 'vertical',
@@ -210,8 +210,8 @@ const modalStyles = {
   cancelButton: {
     border: 'none',
     borderRadius: '8px',
-    backgroundColor: '#F0EDE6',
-    color: '#1A1A18',
+    backgroundColor: '#F1F5F9',
+    color: '#0F172A',
     padding: '8px 16px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
@@ -221,8 +221,8 @@ const modalStyles = {
   saveButton: {
     border: 'none',
     borderRadius: '8px',
-    backgroundColor: '#1A1A18',
-    color: '#FAF9F6',
+    backgroundColor: '#0F172A',
+    color: '#F8F9FA',
     padding: '8px 16px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
@@ -344,7 +344,7 @@ export default function AdminTasks() {
               key={task.id}
               style={{
                 ...styles.tableRow,
-                borderBottom: index === filteredTasks.length - 1 ? 'none' : '1px solid #F0EDE6',
+                borderBottom: index === filteredTasks.length - 1 ? 'none' : '1px solid #F1F5F9',
               }}
             >
               <div>
@@ -359,7 +359,7 @@ export default function AdminTasks() {
                 <span style={{ ...styles.badge, color: category.color, backgroundColor: category.bg }}>{task.category}</span>
               </div>
               <div style={styles.agentCell}>
-                <div style={{ ...styles.avatar, backgroundColor: agent?.avatarColor || '#9B9A93' }}>{agent?.initials || '—'}</div>
+                <div style={{ ...styles.avatar, backgroundColor: agent?.avatarColor || '#94A3B8' }}>{agent?.initials || '—'}</div>
                 <select
                   value={task.assignedAgentId}
                   onChange={event => reassignTask(task.id, event.target.value)}
@@ -375,8 +375,8 @@ export default function AdminTasks() {
                   type="button"
                   style={{
                     ...styles.statusButton,
-                    backgroundColor: task.completed ? 'rgba(45,106,79,0.1)' : '#F5F3EF',
-                    color: task.completed ? '#2D6A4F' : '#6B6A63',
+                    backgroundColor: task.completed ? 'rgba(14,165,233,0.1)' : '#F8F9FA',
+                    color: task.completed ? '#0EA5E9' : '#64748B',
                   }}
                   onClick={() => toggleComplete(task.id)}
                 >
@@ -408,20 +408,20 @@ const styles = {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '28px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '-0.02em',
     marginBottom: '6px',
   },
   sub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
   primaryButton: {
     border: 'none',
     borderRadius: '10px',
-    backgroundColor: '#1A1A18',
-    color: '#FAF9F6',
+    backgroundColor: '#0F172A',
+    color: '#F8F9FA',
     padding: '10px 16px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
@@ -437,23 +437,23 @@ const styles = {
     flex: 1,
     height: '38px',
     borderRadius: '8px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     backgroundColor: '#FFFFFF',
     padding: '0 12px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
-    color: '#1A1A18',
+    color: '#0F172A',
     outline: 'none',
   },
   select: {
     height: '38px',
     borderRadius: '8px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     backgroundColor: '#FFFFFF',
     padding: '0 12px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
-    color: '#1A1A18',
+    color: '#0F172A',
     outline: 'none',
   },
   pills: {
@@ -462,10 +462,10 @@ const styles = {
     marginBottom: '16px',
   },
   pill: {
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '20px',
     backgroundColor: '#FFFFFF',
-    color: '#6B6A63',
+    color: '#64748B',
     padding: '6px 12px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
@@ -473,13 +473,13 @@ const styles = {
     cursor: 'pointer',
   },
   pillActive: {
-    backgroundColor: '#2D6A4F',
-    borderColor: '#2D6A4F',
-    color: '#FAF9F6',
+    backgroundColor: '#0EA5E9',
+    borderColor: '#0EA5E9',
+    color: '#F8F9FA',
   },
   tableCard: {
     backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '14px',
     boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
     overflow: 'hidden',
@@ -490,11 +490,11 @@ const styles = {
     gap: '12px',
     padding: '12px 18px',
     backgroundColor: '#FAFAF8',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '700',
-    color: '#9B9A93',
+    color: '#94A3B8',
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
   },
@@ -509,18 +509,18 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     marginBottom: '3px',
   },
   taskSub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
-    color: '#9B9A93',
+    color: '#94A3B8',
   },
   tableValue: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
   badge: {
     display: 'inline-flex',
@@ -546,19 +546,19 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '10px',
     fontWeight: '700',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
     flexShrink: 0,
   },
   inlineSelect: {
     flex: 1,
     height: '34px',
     borderRadius: '8px',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     backgroundColor: '#FAFAF8',
     padding: '0 10px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#1A1A18',
+    color: '#0F172A',
     outline: 'none',
   },
   statusButton: {

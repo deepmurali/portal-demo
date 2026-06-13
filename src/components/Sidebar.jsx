@@ -1,14 +1,9 @@
-/**
- * Sidebar.jsx — Fixed left navigation for the Visionary Financial dashboard.
- * Dark background with active state highlighting using the clay accent.
- */
-
 import { IconHome, IconShield, IconFolder, IconUser, IconLogOut } from './icons'
 
 const NAV_ITEMS = [
   { id: 'overview',  label: 'Overview',    Icon: IconHome,   badge: null },
   { id: 'policies',  label: 'My Policies', Icon: IconShield, badge: null },
-  { id: 'documents', label: 'Documents',   Icon: IconFolder, badge: '1'  },  // new document notification
+  { id: 'documents', label: 'Documents',   Icon: IconFolder, badge: '1'  },
   { id: 'advisor',   label: 'My Advisor',  Icon: IconUser,   badge: null },
 ]
 
@@ -16,22 +11,20 @@ export default function Sidebar({ activePage, onNavigate, onLogout }) {
   return (
     <aside style={styles.sidebar}>
 
-      {/* ── Logo ─────────────────────────────── */}
+      {/* ── Logo ── */}
       <div style={styles.logoArea}>
         <div style={styles.logoMark}>
-          {/* VF monogram — HTML text for crisp rendering */}
-          <span style={styles.logoMonogram}>VF</span>
+          <span style={styles.logoMonogram}>FP</span>
         </div>
         <div>
-          <div style={styles.logoName}>Visionary Financial</div>
+          <div style={styles.logoName}>FinPortal Pro</div>
           <div style={styles.logoTagline}>Client Portal</div>
         </div>
       </div>
 
-      {/* ── Divider ──────────────────────────── */}
       <div style={styles.divider} />
 
-      {/* ── Navigation ───────────────────────── */}
+      {/* ── Navigation ── */}
       <nav style={styles.nav} role="navigation" aria-label="Main navigation">
         {NAV_ITEMS.map(({ id, label, Icon, badge }) => {
           const isActive = activePage === id
@@ -47,34 +40,26 @@ export default function Sidebar({ activePage, onNavigate, onLogout }) {
               onMouseLeave={e => { if (!isActive) e.currentTarget.style.backgroundColor = 'transparent' }}
               aria-current={isActive ? 'page' : undefined}
             >
-              {/* Active left-border indicator */}
               <span style={{ ...styles.activeBorder, opacity: isActive ? 1 : 0 }} />
-
-              <span style={{ ...styles.navIcon, color: isActive ? '#C47F5A' : 'rgba(250,249,246,0.5)' }}>
+              <span style={{ ...styles.navIcon, color: isActive ? '#6366F1' : 'rgba(250,249,246,0.5)' }}>
                 <Icon size={18} color="currentColor" />
               </span>
-
               <span style={{
                 ...styles.navLabel,
-                color: isActive ? '#FAF9F6' : 'rgba(250,249,246,0.6)',
+                color: isActive ? '#F8F9FA' : 'rgba(250,249,246,0.6)',
                 fontWeight: isActive ? '500' : '400',
               }}>
                 {label}
               </span>
-
-              {/* Notification badge */}
-              {badge && (
-                <span style={styles.navBadge}>{badge}</span>
-              )}
+              {badge && <span style={styles.navBadge}>{badge}</span>}
             </button>
           )
         })}
       </nav>
 
-      {/* ── Spacer ───────────────────────────── */}
       <div style={{ flex: 1 }} />
 
-      {/* ── Advisor chip (clickable → My Advisor) ── */}
+      {/* ── Advisor chip ── */}
       <button
         style={styles.advisorChip}
         onClick={() => onNavigate('advisor')}
@@ -82,19 +67,17 @@ export default function Sidebar({ activePage, onNavigate, onLogout }) {
         onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.04)'}
         aria-label="Go to My Advisor"
       >
-        <div style={styles.advisorAvatar}>EK</div>
+        <div style={styles.advisorAvatar}>SM</div>
         <div style={styles.advisorInfo}>
-          <div style={styles.advisorName}>Elli Kim</div>
+          <div style={styles.advisorName}>Sarah Mitchell</div>
           <div style={styles.advisorRole}>Your Advisor</div>
         </div>
-        {/* Muted sage green — less neon than before */}
         <div style={styles.onlineDot} title="Available Mon–Fri" />
       </button>
 
-      {/* ── Divider ──────────────────────────── */}
       <div style={styles.divider} />
 
-      {/* ── Logout ───────────────────────────── */}
+      {/* ── Logout ── */}
       <button
         style={styles.logoutBtn}
         onClick={onLogout}
@@ -110,8 +93,6 @@ export default function Sidebar({ activePage, onNavigate, onLogout }) {
   )
 }
 
-// ── Styles ────────────────────────────────────────────────────────────────────
-
 const styles = {
   sidebar: {
     position: 'fixed',
@@ -119,7 +100,7 @@ const styles = {
     left: 0,
     bottom: 0,
     width: '240px',
-    backgroundColor: '#1A1A18',
+    backgroundColor: '#0F172A',
     display: 'flex',
     flexDirection: 'column',
     padding: '24px 0 20px',
@@ -138,7 +119,7 @@ const styles = {
   logoMark: {
     width: '36px',
     height: '36px',
-    backgroundColor: '#C47F5A',   // clay — matches sidebar accent
+    backgroundColor: '#6366F1',
     borderRadius: '9px',
     display: 'flex',
     alignItems: 'center',
@@ -146,22 +127,21 @@ const styles = {
     flexShrink: 0,
   },
 
-  // HTML text monogram for crisp rendering vs SVG <text>
   logoMonogram: {
-    fontFamily: "'Playfair Display', Georgia, serif",
+    fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
     fontWeight: '700',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
     letterSpacing: '0.02em',
     lineHeight: 1,
     userSelect: 'none',
   },
 
   logoName: {
-    fontFamily: "'Playfair Display', Georgia, serif",
+    fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
-    fontWeight: '600',
-    color: '#FAF9F6',
+    fontWeight: '700',
+    color: '#F8F9FA',
     letterSpacing: '-0.01em',
     lineHeight: '1.2',
   },
@@ -205,7 +185,7 @@ const styles = {
   },
 
   navItemActive: {
-    backgroundColor: 'rgba(196, 127, 90, 0.12)',
+    backgroundColor: 'rgba(99,102,241,0.15)',
   },
 
   activeBorder: {
@@ -214,7 +194,7 @@ const styles = {
     top: '6px',
     bottom: '6px',
     width: '3px',
-    backgroundColor: '#C47F5A',
+    backgroundColor: '#6366F1',
     borderRadius: '0 3px 3px 0',
     transition: 'opacity 150ms ease',
   },
@@ -240,8 +220,8 @@ const styles = {
     minWidth: '18px',
     height: '18px',
     padding: '0 5px',
-    backgroundColor: '#C47F5A',
-    color: '#FAF9F6',
+    backgroundColor: '#6366F1',
+    color: '#F8F9FA',
     borderRadius: '9px',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '10px',
@@ -250,7 +230,6 @@ const styles = {
     flexShrink: 0,
   },
 
-  // Advisor chip is now a <button> for clickability
   advisorChip: {
     display: 'flex',
     alignItems: 'center',
@@ -269,7 +248,7 @@ const styles = {
   advisorAvatar: {
     width: '34px',
     height: '34px',
-    backgroundColor: '#C47F5A',
+    backgroundColor: '#6366F1',
     borderRadius: '50%',
     display: 'flex',
     alignItems: 'center',
@@ -277,7 +256,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
     fontWeight: '600',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
     flexShrink: 0,
     letterSpacing: '0.02em',
   },
@@ -291,7 +270,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
     fontWeight: '500',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
     whiteSpace: 'nowrap',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
@@ -304,7 +283,6 @@ const styles = {
     marginTop: '1px',
   },
 
-  // Muted sage green — warmer, less neon than #4ADE80
   onlineDot: {
     width: '8px',
     height: '8px',

@@ -1,5 +1,5 @@
 /* ============================================
-   Visionary Financial — Global Styles
+   FinPortal Pro — Global Styles
    ============================================ */
 
 *, *::before, *::after {
@@ -10,16 +10,16 @@
 
 :root {
   /* Brand palette */
-  --ivory: #FAF9F6;
-  --sidebar-bg: #1A1A18;
-  --text-primary: #1A1A18;
-  --text-secondary: #6B6A63;
-  --accent: #C47F5A;
-  --accent-hover: #B36D48;
-  --success: #2D6A4F;
+  --ivory: #F8F9FA;
+  --sidebar-bg: #0F172A;
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+  --accent: #6366F1;
+  --accent-hover: #4F46E5;
+  --success: #0EA5E9;
   --card-bg: #FFFFFF;
-  --border: #E8E6DF;
-  --border-light: #F0EDE6;
+  --border: #E2E8F0;
+  --border-light: #F1F5F9;
 
   /* Typography */
   --font-display: 'Playfair Display', Georgia, serif;
@@ -50,7 +50,7 @@ body {
   font-size: 16px;
   line-height: 1.6;
   color: var(--text-primary);
-  background-color: var(--ivory);
+  background-color: #F8F9FA;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -167,7 +167,7 @@ body {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: #6B6A63;
+  background-color: #64748B;
   animation: typingBounce 1.2s ease infinite;
 }
 

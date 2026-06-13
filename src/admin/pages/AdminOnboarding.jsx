@@ -78,7 +78,7 @@ export default function AdminOnboarding() {
                     <div style={styles.agentSub}>{agent.reserved ? agent.email : `${agent.region} · Hired ${agent.hireDate}`}</div>
                   </div>
                 </div>
-                <span style={{ ...styles.countPill, backgroundColor: reserved ? '#F5F3EF' : 'rgba(45,106,79,0.1)', color: reserved ? '#9B9A93' : '#2D6A4F' }}>
+                <span style={{ ...styles.countPill, backgroundColor: reserved ? '#F8F9FA' : 'rgba(14,165,233,0.1)', color: reserved ? '#94A3B8' : '#0EA5E9' }}>
                   {reserved ? 'Reserved' : `${completed}/${CHECKLIST_ITEMS.length}`}
                 </span>
               </div>
@@ -102,9 +102,9 @@ export default function AdminOnboarding() {
                         onClick={() => toggle(agent.id, item)}
                       >
                         <span style={{ ...styles.checkIcon, ...(checked ? styles.checkIconActive : {}) }}>
-                          {checked ? <IconCheck size={12} color="#FAF9F6" /> : null}
+                          {checked ? <IconCheck size={12} color="#F8F9FA" /> : null}
                         </span>
-                        <span style={{ ...styles.checkLabel, color: checked ? '#1A1A18' : '#6B6A63' }}>{item}</span>
+                        <span style={{ ...styles.checkLabel, color: checked ? '#0F172A' : '#64748B' }}>{item}</span>
                       </button>
                     )
                   })}
@@ -125,14 +125,14 @@ const styles = {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '28px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '-0.02em',
     marginBottom: '6px',
   },
   sub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
   grid: {
     display: 'grid',
@@ -141,7 +141,7 @@ const styles = {
   },
   card: {
     backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '14px',
     boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
     overflow: 'hidden',
@@ -152,7 +152,7 @@ const styles = {
     justifyContent: 'space-between',
     gap: '12px',
     padding: '18px 18px 14px',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
   },
   avatar: {
     width: '36px',
@@ -164,20 +164,20 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '700',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
     flexShrink: 0,
   },
   agentName: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     marginBottom: '2px',
   },
   agentSub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#9B9A93',
+    color: '#94A3B8',
   },
   countPill: {
     borderRadius: '999px',
@@ -210,14 +210,14 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
     fontSize: '11px',
     fontWeight: '700',
     flexShrink: 0,
   },
   checkIconActive: {
-    borderColor: '#2D6A4F',
-    backgroundColor: '#2D6A4F',
+    borderColor: '#0EA5E9',
+    backgroundColor: '#0EA5E9',
   },
   checkLabel: {
     fontFamily: "'DM Sans', sans-serif",
@@ -230,13 +230,13 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '700',
-    color: '#1A1A18',
+    color: '#0F172A',
     marginBottom: '6px',
   },
   reservedText: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
-    color: '#6B6A63',
+    color: '#64748B',
     lineHeight: '1.6',
   },
 }

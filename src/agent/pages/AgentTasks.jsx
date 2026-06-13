@@ -13,19 +13,19 @@ const TODAY      = new Date('2026-06-07')
 
 const PRIORITY_META = {
   Urgent: { color: '#D0342C', bg: 'rgba(208,52,44,0.1)',  rank: 0 },
-  High:   { color: '#C47F5A', bg: 'rgba(196,127,90,0.1)', rank: 1 },
-  Normal: { color: '#6B6A63', bg: 'rgba(107,106,99,0.1)', rank: 2 },
+  High:   { color: '#6366F1', bg: 'rgba(99,102,241,0.1)', rank: 1 },
+  Normal: { color: '#64748B', bg: 'rgba(107,106,99,0.1)', rank: 2 },
 }
 
 const CATEGORY_META = {
-  Review:   { color: '#2D6A4F', bg: 'rgba(45,106,79,0.1)'   },
+  Review:   { color: '#0EA5E9', bg: 'rgba(14,165,233,0.1)'   },
   'At Risk':{ color: '#D0342C', bg: 'rgba(208,52,44,0.1)'   },
-  Prep:     { color: '#C47F5A', bg: 'rgba(196,127,90,0.1)'  },
-  Outreach: { color: '#1A1A18', bg: 'rgba(26,26,24,0.08)'   },
-  Admin:    { color: '#6B6A63', bg: 'rgba(107,106,99,0.1)'  },
-  Proposal: { color: '#2D6A4F', bg: 'rgba(45,106,79,0.08)'  },
-  Legal:    { color: '#9B9A93', bg: 'rgba(155,154,147,0.1)' },
-  Manual:   { color: '#6B6A63', bg: 'rgba(107,106,99,0.1)'  },
+  Prep:     { color: '#6366F1', bg: 'rgba(99,102,241,0.1)'  },
+  Outreach: { color: '#0F172A', bg: 'rgba(15,23,42,0.08)'   },
+  Admin:    { color: '#64748B', bg: 'rgba(107,106,99,0.1)'  },
+  Proposal: { color: '#0EA5E9', bg: 'rgba(14,165,233,0.08)'  },
+  Legal:    { color: '#94A3B8', bg: 'rgba(155,154,147,0.1)' },
+  Manual:   { color: '#64748B', bg: 'rgba(107,106,99,0.1)'  },
 }
 
 const RECURRING_OPTS = ['None', 'Weekly', 'Monthly', 'Annually']
@@ -87,26 +87,26 @@ function TaskDrawer({ task, onClose, onComplete, onUpdate }) {
                 </span>
               )}
               {task.recurring && task.recurring !== 'None' && (
-                <span style={{ ...dr.recurBadge, display: 'inline-flex', alignItems: 'center', gap: '5px' }}><IconRefresh size={10} color="#2D6A4F" /> {task.recurring}</span>
+                <span style={{ ...dr.recurBadge, display: 'inline-flex', alignItems: 'center', gap: '5px' }}><IconRefresh size={10} color="#0EA5E9" /> {task.recurring}</span>
               )}
             </div>
             <div style={dr.taskTitle}>{task.description}</div>
           </div>
           <button onClick={onClose} style={dr.closeBtn}
-            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F0EDE6'}
-            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F5F3EF'}
-          ><IconX size={12} color="#6B6A63" /></button>
+            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F1F5F9'}
+            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F8F9FA'}
+          ><IconX size={12} color="#64748B" /></button>
         </div>
 
         {/* Meta */}
         <div style={dr.section}>
           {[
             ['Status', task.completed
-              ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconCheck size={12} color="#2D6A4F" /> Completed</span>
+              ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconCheck size={12} color="#0EA5E9" /> Completed</span>
               : overdue
               ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconAlertTriangle size={12} color="#D0342C" /> Overdue</span>
               : soon
-              ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconClock size={12} color="#C47F5A" /> Due soon</span>
+              ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconClock size={12} color="#6366F1" /> Due soon</span>
               : 'Open'],
             ['Due date',  task.dueDate],
             ['Client',    client ? client.name : 'No client linked'],
@@ -116,7 +116,7 @@ function TaskDrawer({ task, onClose, onComplete, onUpdate }) {
               <span style={dr.fieldLabel}>{label}</span>
               <span style={{
                 ...dr.fieldValue,
-                color: label === 'Status' && overdue ? '#D0342C' : label === 'Status' && soon ? '#C47F5A' : '#1A1A18',
+                color: label === 'Status' && overdue ? '#D0342C' : label === 'Status' && soon ? '#6366F1' : '#0F172A',
                 fontWeight: label === 'Status' ? '600' : '400',
               }}>{val}</span>
             </div>
@@ -127,13 +127,13 @@ function TaskDrawer({ task, onClose, onComplete, onUpdate }) {
         <div style={dr.sectionHead}>Status History</div>
         <div style={dr.section}>
           <div style={dr.historyRow}>
-            <div style={{ ...dr.histDot, backgroundColor: '#2D6A4F' }} />
+            <div style={{ ...dr.histDot, backgroundColor: '#0EA5E9' }} />
             <span style={dr.histLabel}>Task created</span>
             <span style={dr.histDate}>{task.dueDate ? 'Before ' + task.dueDate : '—'}</span>
           </div>
           {task.completed && (
             <div style={dr.historyRow}>
-              <div style={{ ...dr.histDot, backgroundColor: '#2D6A4F' }} />
+              <div style={{ ...dr.histDot, backgroundColor: '#0EA5E9' }} />
               <span style={dr.histLabel}>Marked complete</span>
               <span style={dr.histDate}>{task.dueDate}</span>
             </div>
@@ -149,14 +149,14 @@ function TaskDrawer({ task, onClose, onComplete, onUpdate }) {
 
         {/* Action */}
         {!task.completed && (
-          <div style={{ padding: '14px 20px', borderBottom: '1px solid #F5F3EF' }}>
+          <div style={{ padding: '14px 20px', borderBottom: '1px solid #F8F9FA' }}>
             <button
               onClick={() => { onComplete(task.id); onClose() }}
               style={dr.completeBtn}
               onMouseEnter={e => e.currentTarget.style.backgroundColor = '#266040'}
-              onMouseLeave={e => e.currentTarget.style.backgroundColor = '#2D6A4F'}
+              onMouseLeave={e => e.currentTarget.style.backgroundColor = '#0EA5E9'}
             >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconCheck size={12} color="#FAF9F6" /> Mark Complete</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><IconCheck size={12} color="#F8F9FA" /> Mark Complete</span>
             </button>
           </div>
         )}
@@ -173,7 +173,7 @@ function TaskDrawer({ task, onClose, onComplete, onUpdate }) {
           />
           <button onClick={addComment} style={dr.addBtn}
             onMouseEnter={e => e.currentTarget.style.backgroundColor = '#333330'}
-            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#1A1A18'}
+            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#0F172A'}
           >Add</button>
           {comments.length > 0 && (
             <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -192,30 +192,30 @@ function TaskDrawer({ task, onClose, onComplete, onUpdate }) {
 }
 
 const dr = {
-  overlay: { position: 'fixed', inset: 0, zIndex: 300, backgroundColor: 'rgba(26,26,24,0.3)', backdropFilter: 'blur(2px)' },
-  drawer:  { position: 'absolute', top: 0, right: 0, bottom: 0, width: '400px', backgroundColor: '#FFFFFF', borderLeft: '1px solid #E8E6DF', boxShadow: '-8px 0 32px rgba(0,0,0,0.12)', overflowY: 'auto' },
-  head:    { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '20px', borderBottom: '1px solid #F0EDE6', gap: '12px' },
+  overlay: { position: 'fixed', inset: 0, zIndex: 300, backgroundColor: 'rgba(15,23,42,0.3)', backdropFilter: 'blur(2px)' },
+  drawer:  { position: 'absolute', top: 0, right: 0, bottom: 0, width: '400px', backgroundColor: '#FFFFFF', borderLeft: '1px solid #E2E8F0', boxShadow: '-8px 0 32px rgba(0,0,0,0.12)', overflowY: 'auto' },
+  head:    { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '20px', borderBottom: '1px solid #F1F5F9', gap: '12px' },
   headLeft:{ flex: 1, minWidth: 0 },
-  taskTitle: { fontFamily: "'DM Sans', sans-serif", fontSize: '15px', fontWeight: '500', color: '#1A1A18', lineHeight: '1.5' },
+  taskTitle: { fontFamily: "'DM Sans', sans-serif", fontSize: '15px', fontWeight: '500', color: '#0F172A', lineHeight: '1.5' },
   priorityBadge: { fontFamily: "'DM Sans', sans-serif", fontSize: '10px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em', borderRadius: '4px', padding: '2px 7px' },
   catBadge: { fontFamily: "'DM Sans', sans-serif", fontSize: '10px', fontWeight: '600', borderRadius: '4px', padding: '2px 7px' },
-  recurBadge: { fontFamily: "'DM Sans', sans-serif", fontSize: '10px', fontWeight: '600', color: '#2D6A4F', backgroundColor: 'rgba(45,106,79,0.1)', borderRadius: '4px', padding: '2px 7px' },
-  closeBtn: { width: '28px', height: '28px', border: 'none', backgroundColor: '#F5F3EF', borderRadius: '6px', cursor: 'pointer', fontSize: '12px', color: '#6B6A63', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'background-color 150ms' },
-  section: { padding: '12px 20px', borderBottom: '1px solid #F5F3EF' },
-  sectionHead: { fontFamily: "'DM Sans', sans-serif", fontSize: '11px', fontWeight: '700', color: '#9B9A93', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '12px 20px 4px' },
+  recurBadge: { fontFamily: "'DM Sans', sans-serif", fontSize: '10px', fontWeight: '600', color: '#0EA5E9', backgroundColor: 'rgba(14,165,233,0.1)', borderRadius: '4px', padding: '2px 7px' },
+  closeBtn: { width: '28px', height: '28px', border: 'none', backgroundColor: '#F8F9FA', borderRadius: '6px', cursor: 'pointer', fontSize: '12px', color: '#64748B', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'background-color 150ms' },
+  section: { padding: '12px 20px', borderBottom: '1px solid #F8F9FA' },
+  sectionHead: { fontFamily: "'DM Sans', sans-serif", fontSize: '11px', fontWeight: '700', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '12px 20px 4px' },
   row: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '5px 0', gap: '12px' },
-  fieldLabel: { fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#9B9A93', flexShrink: 0 },
-  fieldValue: { fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#1A1A18' },
+  fieldLabel: { fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#94A3B8', flexShrink: 0 },
+  fieldValue: { fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#0F172A' },
   historyRow: { display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 0' },
   histDot: { width: '8px', height: '8px', borderRadius: '50%', flexShrink: 0 },
-  histLabel: { fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#1A1A18', flex: 1 },
-  histDate: { fontFamily: "'DM Mono', monospace", fontSize: '11px', color: '#9B9A93' },
-  completeBtn: { width: '100%', height: '38px', fontFamily: "'DM Sans', sans-serif", fontSize: '13px', fontWeight: '500', color: '#FAF9F6', backgroundColor: '#2D6A4F', border: 'none', borderRadius: '8px', cursor: 'pointer', transition: 'background-color 150ms' },
-  textarea: { width: '100%', fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#1A1A18', lineHeight: '1.5', border: '1px solid #E8E6DF', borderRadius: '6px', padding: '8px 10px', outline: 'none', resize: 'vertical', boxSizing: 'border-box', backgroundColor: '#FAFAF8', display: 'block', marginBottom: '8px' },
-  addBtn: { fontFamily: "'DM Sans', sans-serif", fontSize: '12px', fontWeight: '500', color: '#FAF9F6', backgroundColor: '#1A1A18', border: 'none', borderRadius: '6px', padding: '6px 14px', cursor: 'pointer', transition: 'background-color 150ms' },
-  commentCard: { backgroundColor: '#FAFAF8', border: '1px solid #F0EDE6', borderRadius: '6px', padding: '8px 10px' },
-  commentTs: { fontFamily: "'DM Mono', monospace", fontSize: '10px', color: '#9B9A93', marginBottom: '3px' },
-  commentText: { fontFamily: "'DM Sans', sans-serif", fontSize: '12.5px', color: '#1A1A18', lineHeight: '1.5' },
+  histLabel: { fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#0F172A', flex: 1 },
+  histDate: { fontFamily: "'DM Mono', monospace", fontSize: '11px', color: '#94A3B8' },
+  completeBtn: { width: '100%', height: '38px', fontFamily: "'DM Sans', sans-serif", fontSize: '13px', fontWeight: '500', color: '#F8F9FA', backgroundColor: '#0EA5E9', border: 'none', borderRadius: '8px', cursor: 'pointer', transition: 'background-color 150ms' },
+  textarea: { width: '100%', fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#0F172A', lineHeight: '1.5', border: '1px solid #E2E8F0', borderRadius: '6px', padding: '8px 10px', outline: 'none', resize: 'vertical', boxSizing: 'border-box', backgroundColor: '#FAFAF8', display: 'block', marginBottom: '8px' },
+  addBtn: { fontFamily: "'DM Sans', sans-serif", fontSize: '12px', fontWeight: '500', color: '#F8F9FA', backgroundColor: '#0F172A', border: 'none', borderRadius: '6px', padding: '6px 14px', cursor: 'pointer', transition: 'background-color 150ms' },
+  commentCard: { backgroundColor: '#FAFAF8', border: '1px solid #F1F5F9', borderRadius: '6px', padding: '8px 10px' },
+  commentTs: { fontFamily: "'DM Mono', monospace", fontSize: '10px', color: '#94A3B8', marginBottom: '3px' },
+  commentText: { fontFamily: "'DM Sans', sans-serif", fontSize: '12.5px', color: '#0F172A', lineHeight: '1.5' },
 }
 
 // ── Create task modal ─────────────────────────────────────────────────────────
@@ -250,7 +250,7 @@ function CreateTaskModal({ onClose, onSave, clients }) {
       <div style={m.modal} onClick={e => e.stopPropagation()}>
         <div style={m.head}>
           <div style={m.title}>Create Task</div>
-          <button onClick={onClose} style={m.closeBtn}><IconX size={12} color="#6B6A63" /></button>
+          <button onClick={onClose} style={m.closeBtn}><IconX size={12} color="#64748B" /></button>
         </div>
 
         <div style={m.body}>
@@ -313,12 +313,12 @@ function CreateTaskModal({ onClose, onSave, clients }) {
 
         <div style={m.footer}>
           <button onClick={onClose} style={m.cancelBtn}
-            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#E8E6DF'}
-            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F0EDE6'}
+            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#E2E8F0'}
+            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F1F5F9'}
           >Cancel</button>
           <button onClick={save} style={m.saveBtn}
             onMouseEnter={e => e.currentTarget.style.backgroundColor = '#333330'}
-            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#1A1A18'}
+            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#0F172A'}
           >Create Task</button>
         </div>
       </div>
@@ -327,21 +327,21 @@ function CreateTaskModal({ onClose, onSave, clients }) {
 }
 
 const m = {
-  overlay: { position: 'fixed', inset: 0, zIndex: 400, backgroundColor: 'rgba(26,26,24,0.4)', backdropFilter: 'blur(3px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' },
+  overlay: { position: 'fixed', inset: 0, zIndex: 400, backgroundColor: 'rgba(15,23,42,0.4)', backdropFilter: 'blur(3px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' },
   modal: { backgroundColor: '#FFFFFF', borderRadius: '16px', boxShadow: '0 20px 60px rgba(0,0,0,0.2)', width: '100%', maxWidth: '480px' },
-  head: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 24px', borderBottom: '1px solid #F0EDE6' },
-  title: { fontFamily: "'Playfair Display', serif", fontSize: '18px', fontWeight: '600', color: '#1A1A18' },
-  closeBtn: { width: '28px', height: '28px', border: 'none', backgroundColor: '#F5F3EF', borderRadius: '6px', cursor: 'pointer', fontSize: '12px', color: '#6B6A63' },
+  head: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 24px', borderBottom: '1px solid #F1F5F9' },
+  title: { fontFamily: "'Playfair Display', serif", fontSize: '18px', fontWeight: '600', color: '#0F172A' },
+  closeBtn: { width: '28px', height: '28px', border: 'none', backgroundColor: '#F8F9FA', borderRadius: '6px', cursor: 'pointer', fontSize: '12px', color: '#64748B' },
   body: { padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '16px' },
   field: { display: 'flex', flexDirection: 'column', gap: '6px', flex: 1 },
-  label: { fontFamily: "'DM Sans', sans-serif", fontSize: '12px', fontWeight: '600', color: '#6B6A63', textTransform: 'uppercase', letterSpacing: '0.04em' },
-  textarea: { fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#1A1A18', border: '1px solid #E8E6DF', borderRadius: '8px', padding: '10px 12px', outline: 'none', resize: 'vertical', lineHeight: '1.5', backgroundColor: '#FAFAF8' },
-  input: { height: '38px', fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#1A1A18', border: '1px solid #E8E6DF', borderRadius: '8px', padding: '0 12px', outline: 'none', backgroundColor: '#FAFAF8' },
-  select: { height: '38px', fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#1A1A18', border: '1px solid #E8E6DF', borderRadius: '8px', padding: '0 10px', outline: 'none', cursor: 'pointer', backgroundColor: '#FAFAF8' },
+  label: { fontFamily: "'DM Sans', sans-serif", fontSize: '12px', fontWeight: '600', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' },
+  textarea: { fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#0F172A', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '10px 12px', outline: 'none', resize: 'vertical', lineHeight: '1.5', backgroundColor: '#FAFAF8' },
+  input: { height: '38px', fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#0F172A', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '0 12px', outline: 'none', backgroundColor: '#FAFAF8' },
+  select: { height: '38px', fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#0F172A', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '0 10px', outline: 'none', cursor: 'pointer', backgroundColor: '#FAFAF8' },
   row2: { display: 'flex', gap: '12px' },
-  footer: { display: 'flex', justifyContent: 'flex-end', gap: '8px', padding: '16px 24px', borderTop: '1px solid #F0EDE6' },
-  cancelBtn: { fontFamily: "'DM Sans', sans-serif", fontSize: '13px', fontWeight: '500', color: '#1A1A18', backgroundColor: '#F0EDE6', border: 'none', borderRadius: '8px', padding: '8px 18px', cursor: 'pointer', transition: 'background-color 150ms' },
-  saveBtn: { fontFamily: "'DM Sans', sans-serif", fontSize: '13px', fontWeight: '500', color: '#FAF9F6', backgroundColor: '#1A1A18', border: 'none', borderRadius: '8px', padding: '8px 18px', cursor: 'pointer', transition: 'background-color 150ms' },
+  footer: { display: 'flex', justifyContent: 'flex-end', gap: '8px', padding: '16px 24px', borderTop: '1px solid #F1F5F9' },
+  cancelBtn: { fontFamily: "'DM Sans', sans-serif", fontSize: '13px', fontWeight: '500', color: '#0F172A', backgroundColor: '#F1F5F9', border: 'none', borderRadius: '8px', padding: '8px 18px', cursor: 'pointer', transition: 'background-color 150ms' },
+  saveBtn: { fontFamily: "'DM Sans', sans-serif", fontSize: '13px', fontWeight: '500', color: '#F8F9FA', backgroundColor: '#0F172A', border: 'none', borderRadius: '8px', padding: '8px 18px', cursor: 'pointer', transition: 'background-color 150ms' },
 }
 
 // ── Task row ──────────────────────────────────────────────────────────────────
@@ -359,8 +359,8 @@ function TaskRow({ task, onSelect, onComplete, isLast }) {
       style={{
         ...s.taskRow,
         backgroundColor: hovered ? '#FDFCFA' : overdue ? 'rgba(208,52,44,0.02)' : 'transparent',
-        borderBottom: isLast ? 'none' : '1px solid #F5F3EF',
-        borderLeft: overdue ? '3px solid #D0342C' : soon ? '3px solid #C47F5A' : '3px solid transparent',
+        borderBottom: isLast ? 'none' : '1px solid #F8F9FA',
+        borderLeft: overdue ? '3px solid #D0342C' : soon ? '3px solid #6366F1' : '3px solid transparent',
       }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -370,14 +370,14 @@ function TaskRow({ task, onSelect, onComplete, isLast }) {
         onClick={e => { e.stopPropagation(); onComplete(task.id) }}
         style={{
           ...s.checkbox,
-          backgroundColor: task.completed ? '#2D6A4F' : 'transparent',
-          borderColor: task.completed ? '#2D6A4F' : '#D4D0C8',
+          backgroundColor: task.completed ? '#0EA5E9' : 'transparent',
+          borderColor: task.completed ? '#0EA5E9' : '#D4D0C8',
         }}
         title="Mark complete"
-        onMouseEnter={e => { if (!task.completed) e.currentTarget.style.borderColor = '#2D6A4F' }}
+        onMouseEnter={e => { if (!task.completed) e.currentTarget.style.borderColor = '#0EA5E9' }}
         onMouseLeave={e => { if (!task.completed) e.currentTarget.style.borderColor = '#D4D0C8' }}
       >
-        {task.completed && <IconCheck size={12} color="#FAF9F6" />}
+        {task.completed && <IconCheck size={12} color="#F8F9FA" />}
       </button>
 
       {/* Main body — clickable */}
@@ -392,13 +392,13 @@ function TaskRow({ task, onSelect, onComplete, isLast }) {
             </span>
           )}
           {task.recurring && task.recurring !== 'None' && (
-            <span style={{ ...s.recurBadge, display: 'inline-flex', alignItems: 'center', gap: '5px' }}><IconRefresh size={10} color="#2D6A4F" /> {task.recurring}</span>
+            <span style={{ ...s.recurBadge, display: 'inline-flex', alignItems: 'center', gap: '5px' }}><IconRefresh size={10} color="#0EA5E9" /> {task.recurring}</span>
           )}
         </div>
         <div style={{
           ...s.taskDesc,
           textDecoration: task.completed ? 'line-through' : 'none',
-          color: task.completed ? '#9B9A93' : '#1A1A18',
+          color: task.completed ? '#94A3B8' : '#0F172A',
         }}>
           {task.description}
         </div>
@@ -408,7 +408,7 @@ function TaskRow({ task, onSelect, onComplete, isLast }) {
       {/* Due date */}
       <div style={{
         ...s.dueDate,
-        color: overdue ? '#D0342C' : soon ? '#C47F5A' : '#9B9A93',
+        color: overdue ? '#D0342C' : soon ? '#6366F1' : '#94A3B8',
         fontWeight: overdue || soon ? '600' : '400',
       }}>
         {overdue && <span style={{ display: 'inline-flex', verticalAlign: 'middle', marginRight: '4px' }}><IconAlertTriangle size={12} color="#D0342C" /></span>}{task.dueDate}
@@ -479,7 +479,7 @@ export default function AgentTasks({ onNavigate }) {
           onClick={() => setShowCreate(true)}
           style={s.createBtn}
           onMouseEnter={e => e.currentTarget.style.backgroundColor = '#333330'}
-          onMouseLeave={e => e.currentTarget.style.backgroundColor = '#1A1A18'}
+          onMouseLeave={e => e.currentTarget.style.backgroundColor = '#0F172A'}
         >
           + New Task
         </button>
@@ -492,12 +492,12 @@ export default function AgentTasks({ onNavigate }) {
           {['Open', 'Overdue', 'Completed', 'All'].map(f => (
             <button key={f} onClick={() => setFilterStatus(f)} style={{
               ...s.pill,
-              backgroundColor: filterStatus === f ? '#1A1A18' : '#FFFFFF',
-              color:           filterStatus === f ? '#FAF9F6' : '#6B6A63',
-              borderColor:     filterStatus === f ? '#1A1A18' : '#E8E6DF',
+              backgroundColor: filterStatus === f ? '#0F172A' : '#FFFFFF',
+              color:           filterStatus === f ? '#F8F9FA' : '#64748B',
+              borderColor:     filterStatus === f ? '#0F172A' : '#E2E8F0',
             }}>
               {f === 'Overdue' && overdueCount > 0
-                ? <><span style={{ display: 'inline-flex', verticalAlign: 'middle', marginRight: '4px' }}><IconAlertTriangle size={12} color={filterStatus === f ? '#FAF9F6' : '#D0342C'} /></span>{f} ({overdueCount})</>
+                ? <><span style={{ display: 'inline-flex', verticalAlign: 'middle', marginRight: '4px' }}><IconAlertTriangle size={12} color={filterStatus === f ? '#F8F9FA' : '#D0342C'} /></span>{f} ({overdueCount})</>
                 : f}
             </button>
           ))}
@@ -570,11 +570,11 @@ const s = {
 
   header: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '20px', gap: '16px' },
 
-  title: { fontFamily: "'Playfair Display', Georgia, serif", fontSize: '28px', fontWeight: '600', color: '#1A1A18', letterSpacing: '-0.03em', marginBottom: '6px' },
+  title: { fontFamily: "'Playfair Display', Georgia, serif", fontSize: '28px', fontWeight: '600', color: '#0F172A', letterSpacing: '-0.03em', marginBottom: '6px' },
 
-  sub: { fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#6B6A63' },
+  sub: { fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#64748B' },
 
-  createBtn: { fontFamily: "'DM Sans', sans-serif", fontSize: '13px', fontWeight: '500', color: '#FAF9F6', backgroundColor: '#1A1A18', border: 'none', borderRadius: '8px', padding: '8px 16px', cursor: 'pointer', transition: 'background-color 150ms', flexShrink: 0 },
+  createBtn: { fontFamily: "'DM Sans', sans-serif", fontSize: '13px', fontWeight: '500', color: '#F8F9FA', backgroundColor: '#0F172A', border: 'none', borderRadius: '8px', padding: '8px 16px', cursor: 'pointer', transition: 'background-color 150ms', flexShrink: 0 },
 
   filterBar: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '14px', flexWrap: 'wrap' },
 
@@ -584,9 +584,9 @@ const s = {
 
   selectGroup: { display: 'flex', gap: '8px' },
 
-  filterSelect: { height: '32px', padding: '0 10px', fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#1A1A18', backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF', borderRadius: '8px', outline: 'none', cursor: 'pointer' },
+  filterSelect: { height: '32px', padding: '0 10px', fontFamily: "'DM Sans', sans-serif", fontSize: '12px', color: '#0F172A', backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '8px', outline: 'none', cursor: 'pointer' },
 
-  tableCard: { backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF', borderRadius: '14px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', overflow: 'hidden' },
+  tableCard: { backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '14px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', overflow: 'hidden' },
 
   taskRow: { display: 'flex', alignItems: 'flex-start', gap: '12px', padding: '13px 18px', transition: 'background-color 120ms ease, border-left-color 120ms ease' },
 
@@ -600,15 +600,15 @@ const s = {
 
   catBadge: { fontFamily: "'DM Sans', sans-serif", fontSize: '10px', fontWeight: '600', borderRadius: '4px', padding: '1px 6px' },
 
-  recurBadge: { fontFamily: "'DM Sans', sans-serif", fontSize: '10px', fontWeight: '600', color: '#2D6A4F', backgroundColor: 'rgba(45,106,79,0.1)', borderRadius: '4px', padding: '1px 6px' },
+  recurBadge: { fontFamily: "'DM Sans', sans-serif", fontSize: '10px', fontWeight: '600', color: '#0EA5E9', backgroundColor: 'rgba(14,165,233,0.1)', borderRadius: '4px', padding: '1px 6px' },
 
   taskDesc: { fontFamily: "'DM Sans', sans-serif", fontSize: '13px', lineHeight: '1.4', marginBottom: '3px' },
 
-  clientLink: { fontFamily: "'DM Sans', sans-serif", fontSize: '11px', color: '#9B9A93' },
+  clientLink: { fontFamily: "'DM Sans', sans-serif", fontSize: '11px', color: '#94A3B8' },
 
   dueDate: { fontFamily: "'DM Mono', monospace", fontSize: '11px', flexShrink: 0, marginTop: '3px' },
 
-  empty: { padding: '48px', textAlign: 'center', fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#9B9A93' },
+  empty: { padding: '48px', textAlign: 'center', fontFamily: "'DM Sans', sans-serif", fontSize: '14px', color: '#94A3B8' },
 
-  footer: { fontFamily: "'DM Mono', monospace", fontSize: '11px', color: '#9B9A93', marginTop: '10px', textAlign: 'right' },
+  footer: { fontFamily: "'DM Mono', monospace", fontSize: '11px', color: '#94A3B8', marginTop: '10px', textAlign: 'right' },
 }

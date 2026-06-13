@@ -13,10 +13,10 @@ const PAGE_TITLES = {
 
 export default function AgentTopbar({ activePage, role = 'agent' }) {
   const isLeadAgent = role === 'lead_agent'
-  const name     = isLeadAgent ? 'Ari Johnson' : 'Marcus Webb'
-  const initials = isLeadAgent ? 'AJ'          : 'MW'
+  const name     = isLeadAgent ? 'James Carter' : 'Marcus Webb'
+  const initials = isLeadAgent ? 'JC'           : 'MW'
 
-  const raw = localStorage.getItem('vf_agent_last_login')
+  const raw = localStorage.getItem('fp_agent_last_login')
   const lastLoginLabel = raw
     ? new Date(raw).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
     : null
@@ -28,10 +28,17 @@ export default function AgentTopbar({ activePage, role = 'agent' }) {
       </div>
 
       <div style={styles.right}>
+        <div style={styles.demoBadge}>
+          <span style={styles.demoDot} />
+          Demo Mode
+        </div>
+
+        <div style={styles.divider} />
+
         {lastLoginLabel && (
           <>
             <div style={styles.lastLogin}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#6B6A63' }}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#64748B' }}>
                 <circle cx="12" cy="12" r="10"/>
                 <polyline points="12 6 12 12 16 14"/>
               </svg>
@@ -62,17 +69,17 @@ const styles = {
     justifyContent: 'space-between',
     padding: '0 60px',
     height: '56px',
-    backgroundColor: 'rgba(250, 249, 246, 0.92)',
+    backgroundColor: 'rgba(248,249,250,0.92)',
     backdropFilter: 'blur(12px)',
     WebkitBackdropFilter: 'blur(12px)',
-    borderBottom: '1px solid #E8E6DF',
+    borderBottom: '1px solid #E2E8F0',
   },
 
   pageTitle: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '600',
-    color: '#6B6A63',
+    color: '#64748B',
     letterSpacing: '0.04em',
     textTransform: 'uppercase',
   },
@@ -83,19 +90,42 @@ const styles = {
     gap: '16px',
   },
 
+  demoBadge: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '6px',
+    padding: '3px 10px',
+    backgroundColor: 'rgba(99,102,241,0.08)',
+    border: '1px solid rgba(99,102,241,0.2)',
+    borderRadius: '20px',
+    fontFamily: "'DM Sans', sans-serif",
+    fontSize: '11px',
+    fontWeight: '600',
+    color: '#6366F1',
+  },
+
+  demoDot: {
+    display: 'inline-block',
+    width: '5px',
+    height: '5px',
+    borderRadius: '50%',
+    backgroundColor: '#6366F1',
+    flexShrink: 0,
+  },
+
   lastLogin: {
     display: 'flex',
     alignItems: 'center',
     gap: '5px',
     fontFamily: "'DM Mono', monospace",
     fontSize: '11px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
 
   divider: {
     width: '1px',
     height: '18px',
-    backgroundColor: '#E8E6DF',
+    backgroundColor: '#E2E8F0',
   },
 
   userChip: {
@@ -107,7 +137,7 @@ const styles = {
   userAvatar: {
     width: '28px',
     height: '28px',
-    backgroundColor: '#C47F5A',
+    backgroundColor: '#6366F1',
     borderRadius: '50%',
     display: 'flex',
     alignItems: 'center',
@@ -115,7 +145,7 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '10px',
     fontWeight: '600',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
     letterSpacing: '0.02em',
     flexShrink: 0,
   },
@@ -124,7 +154,6 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '500',
-    color: '#1A1A18',
+    color: '#0F172A',
   },
-
 }

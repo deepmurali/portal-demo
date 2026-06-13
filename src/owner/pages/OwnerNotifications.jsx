@@ -1,5 +1,5 @@
 /**
- * OwnerNotifications.jsx — Notification center for Elli Kim (Owner)
+ * OwnerNotifications.jsx — Notification center for Sarah Mitchell (Owner)
  *
  * 5 notifications seeded from mockData (4 unread, 1 read).
  * Filter tabs: All · Unread · Tasks · Policy · Training · Leads
@@ -13,13 +13,13 @@ import { IconBell, IconBookOpen, IconBriefcase, IconCalendar, IconClipboard, Ico
 const SEED = notificationsForOwner()
 
 const TYPE_META = {
-  task:     { icon: IconClipboard, color: '#C47F5A', bg: 'rgba(196,127,90,0.12)', label: 'Task',     navId: 'tasks'    },
-  lead:     { icon: IconBriefcase, color: '#2D6A4F', bg: 'rgba(45,106,79,0.12)',  label: 'Lead',     navId: 'leads'    },
-  message:  { icon: IconMail, color: '#1A1A18', bg: 'rgba(26,26,24,0.08)',  label: 'Message',  navId: 'messages' },
-  training: { icon: IconBookOpen, color: '#2D6A4F', bg: 'rgba(45,106,79,0.12)',  label: 'Training', navId: 'training' },
-  policy:   { icon: IconShield, color: '#C47F5A', bg: 'rgba(196,127,90,0.12)', label: 'Policy',   navId: 'overview' },
-  document: { icon: IconFile, color: '#6B6A63', bg: 'rgba(107,106,99,0.1)', label: 'Document', navId: 'overview' },
-  review:   { icon: IconCalendar, color: '#C47F5A', bg: 'rgba(196,127,90,0.12)', label: 'Review',   navId: 'overview' },
+  task:     { icon: IconClipboard, color: '#6366F1', bg: 'rgba(99,102,241,0.12)', label: 'Task',     navId: 'tasks'    },
+  lead:     { icon: IconBriefcase, color: '#0EA5E9', bg: 'rgba(14,165,233,0.12)',  label: 'Lead',     navId: 'leads'    },
+  message:  { icon: IconMail, color: '#0F172A', bg: 'rgba(15,23,42,0.08)',  label: 'Message',  navId: 'messages' },
+  training: { icon: IconBookOpen, color: '#0EA5E9', bg: 'rgba(14,165,233,0.12)',  label: 'Training', navId: 'training' },
+  policy:   { icon: IconShield, color: '#6366F1', bg: 'rgba(99,102,241,0.12)', label: 'Policy',   navId: 'overview' },
+  document: { icon: IconFile, color: '#64748B', bg: 'rgba(107,106,99,0.1)', label: 'Document', navId: 'overview' },
+  review:   { icon: IconCalendar, color: '#6366F1', bg: 'rgba(99,102,241,0.12)', label: 'Review',   navId: 'overview' },
 }
 
 const FILTER_TYPES = ['task', 'policy', 'training', 'lead']
@@ -73,8 +73,8 @@ export default function OwnerNotifications({ onNavigate }) {
           <button
             style={s.markAllBtn}
             onClick={markAllRead}
-            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F0EDE6'}
-            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#FAF9F6'}
+            onMouseEnter={e => e.currentTarget.style.backgroundColor = '#F1F5F9'}
+            onMouseLeave={e => e.currentTarget.style.backgroundColor = '#F8F9FA'}
           >
             Mark all read
           </button>
@@ -95,15 +95,15 @@ export default function OwnerNotifications({ onNavigate }) {
               key={f.id}
               style={{ ...s.filterPill, ...(active ? s.filterPillActive : {}) }}
               onClick={() => setFilter(f.id)}
-              onMouseEnter={e => { if (!active) e.currentTarget.style.backgroundColor = '#F0EDE6' }}
-              onMouseLeave={e => { if (!active) e.currentTarget.style.backgroundColor = '#F5F3EF' }}
+              onMouseEnter={e => { if (!active) e.currentTarget.style.backgroundColor = '#F1F5F9' }}
+              onMouseLeave={e => { if (!active) e.currentTarget.style.backgroundColor = '#F8F9FA' }}
             >
               {f.label}
               {count > 0 && (
                 <span style={{
                   ...s.pillCount,
-                  backgroundColor: active ? 'rgba(255,255,255,0.25)' : '#E8E6DF',
-                  color: active ? '#FAF9F6' : '#6B6A63',
+                  backgroundColor: active ? 'rgba(255,255,255,0.25)' : '#E2E8F0',
+                  color: active ? '#F8F9FA' : '#64748B',
                 }}>
                   {count}
                 </span>
@@ -118,7 +118,7 @@ export default function OwnerNotifications({ onNavigate }) {
         {filtered.length === 0 ? (
           <div style={s.empty}>
             <div style={{ opacity: 0.18, marginBottom: '12px' }}>
-              <IconBell size={32} color="#9B9A93" />
+              <IconBell size={32} color="#94A3B8" />
             </div>
             <div style={s.emptyTitle}>No notifications here</div>
             <div style={s.emptySub}>
@@ -134,12 +134,12 @@ export default function OwnerNotifications({ onNavigate }) {
                 key={notif.id}
                 style={{
                   ...s.row,
-                  backgroundColor: notif.read ? '#FFFFFF' : 'rgba(196,127,90,0.03)',
+                  backgroundColor: notif.read ? '#FFFFFF' : 'rgba(99,102,241,0.03)',
                   borderBottom: i < filtered.length - 1 ? '1px solid #F5F4F0' : 'none',
                 }}
                 onClick={() => handleClick(notif)}
                 onMouseEnter={e => e.currentTarget.style.backgroundColor = '#FDFCFA'}
-                onMouseLeave={e => e.currentTarget.style.backgroundColor = notif.read ? '#FFFFFF' : 'rgba(196,127,90,0.03)'}
+                onMouseLeave={e => e.currentTarget.style.backgroundColor = notif.read ? '#FFFFFF' : 'rgba(99,102,241,0.03)'}
               >
                 {/* Unread dot */}
                 <div style={{ width: '20px', flexShrink: 0, display: 'flex', justifyContent: 'center', paddingTop: '2px' }}>
@@ -184,17 +184,17 @@ const s = {
   },
   pageTitle: {
     fontFamily: "'Playfair Display', Georgia, serif",
-    fontSize: '26px', fontWeight: '600', color: '#1A1A18',
+    fontSize: '26px', fontWeight: '600', color: '#0F172A',
     letterSpacing: '-0.02em', marginBottom: '6px',
   },
   pageSub: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px', color: '#6B6A63',
+    fontSize: '14px', color: '#64748B',
   },
   markAllBtn: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '13px', color: '#6B6A63',
-    border: '1px solid #E8E6DF', backgroundColor: '#FAF9F6',
+    fontSize: '13px', color: '#64748B',
+    border: '1px solid #E2E8F0', backgroundColor: '#F8F9FA',
     borderRadius: '8px', padding: '8px 16px', cursor: 'pointer',
     transition: 'background-color 150ms ease', whiteSpace: 'nowrap',
   },
@@ -204,14 +204,14 @@ const s = {
   },
   filterPill: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '12px', fontWeight: '500', color: '#6B6A63',
-    backgroundColor: '#F5F3EF', border: '1px solid #E8E6DF',
+    fontSize: '12px', fontWeight: '500', color: '#64748B',
+    backgroundColor: '#F8F9FA', border: '1px solid #E2E8F0',
     borderRadius: '20px', padding: '5px 11px',
     cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px',
     transition: 'background-color 150ms ease',
   },
   filterPillActive: {
-    backgroundColor: '#C47F5A', color: '#FAF9F6', borderColor: '#C47F5A',
+    backgroundColor: '#6366F1', color: '#F8F9FA', borderColor: '#6366F1',
   },
   pillCount: {
     fontFamily: "'DM Mono', monospace",
@@ -220,7 +220,7 @@ const s = {
   },
 
   list: {
-    backgroundColor: '#FFFFFF', border: '1px solid #E8E6DF',
+    backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0',
     borderRadius: '14px', overflow: 'hidden',
     boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
   },
@@ -231,8 +231,8 @@ const s = {
   },
   unreadDot: {
     width: '8px', height: '8px', borderRadius: '50%',
-    backgroundColor: '#C47F5A',
-    boxShadow: '0 0 0 2px rgba(196,127,90,0.2)',
+    backgroundColor: '#6366F1',
+    boxShadow: '0 0 0 2px rgba(99,102,241,0.2)',
   },
   typeIcon: {
     width: '36px', height: '36px', borderRadius: '9px', flexShrink: 0,
@@ -241,7 +241,7 @@ const s = {
   content: { flex: 1, minWidth: 0 },
   message: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '14px', color: '#1A1A18', lineHeight: '1.4', marginBottom: '5px',
+    fontSize: '14px', color: '#0F172A', lineHeight: '1.4', marginBottom: '5px',
   },
   metaRow: {
     display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap',
@@ -252,11 +252,11 @@ const s = {
     textTransform: 'uppercase', borderRadius: '4px', padding: '2px 6px',
   },
   timestamp: {
-    fontFamily: "'DM Mono', monospace", fontSize: '11px', color: '#9B9A93',
+    fontFamily: "'DM Mono', monospace", fontSize: '11px', color: '#94A3B8',
   },
   navHint: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '11px', color: '#C47F5A', fontWeight: '500', marginLeft: 'auto',
+    fontSize: '11px', color: '#6366F1', fontWeight: '500', marginLeft: 'auto',
   },
   chevron: {
     color: '#C5C3BB', fontSize: '16px', flexShrink: 0, alignSelf: 'center',
@@ -265,9 +265,9 @@ const s = {
   empty: { padding: '64px 32px', textAlign: 'center' },
   emptyTitle: {
     fontFamily: "'DM Sans', sans-serif",
-    fontSize: '15px', fontWeight: '500', color: '#6B6A63', marginBottom: '6px',
+    fontSize: '15px', fontWeight: '500', color: '#64748B', marginBottom: '6px',
   },
   emptySub: {
-    fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#9B9A93',
+    fontFamily: "'DM Sans', sans-serif", fontSize: '13px', color: '#94A3B8',
   },
 }

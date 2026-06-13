@@ -23,9 +23,9 @@ function trainingMap() {
 
 function statusTone(status) {
   if (status === 'Behind') return { color: '#D0342C', bg: 'rgba(208,52,44,0.1)' }
-  if (status === 'Complete') return { color: '#2D6A4F', bg: 'rgba(45,106,79,0.12)' }
-  if (status === 'Reserved') return { color: '#9B9A93', bg: '#F5F3EF' }
-  return { color: '#2D6A4F', bg: 'rgba(45,106,79,0.1)' }
+  if (status === 'Complete') return { color: '#0EA5E9', bg: 'rgba(14,165,233,0.12)' }
+  if (status === 'Reserved') return { color: '#94A3B8', bg: '#F8F9FA' }
+  return { color: '#0EA5E9', bg: 'rgba(14,165,233,0.1)' }
 }
 
 function AgentDrawer({ agent, onClose }) {
@@ -43,7 +43,7 @@ function AgentDrawer({ agent, onClose }) {
               <div style={drawerStyles.role}>{agent.role}</div>
             </div>
           </div>
-          <button type="button" style={drawerStyles.closeButton} onClick={onClose}><IconX size={12} color="#6B6A63" /></button>
+          <button type="button" style={drawerStyles.closeButton} onClick={onClose}><IconX size={12} color="#64748B" /></button>
         </div>
 
         <div style={drawerStyles.body}>
@@ -99,11 +99,11 @@ function AgentDrawer({ agent, onClose }) {
                       key={milestone.id}
                       style={{
                         ...drawerStyles.milestoneRow,
-                        borderBottom: index === TRAINING.milestones.length - 1 ? 'none' : '1px solid #F0EDE6',
+                        borderBottom: index === TRAINING.milestones.length - 1 ? 'none' : '1px solid #F1F5F9',
                       }}
                     >
-                      <span style={{ ...drawerStyles.milestoneDot, color: progress?.completed ? '#2D6A4F' : progress?.traineeCompleted ? '#C47F5A' : '#C5C3BB' }}>
-                        {progress?.completed ? <IconCheck size={12} color="#2D6A4F" /> : progress?.traineeCompleted ? <IconMinusCircle size={12} color="#C47F5A" /> : <IconCircle size={12} color="#C5C3BB" />}
+                      <span style={{ ...drawerStyles.milestoneDot, color: progress?.completed ? '#0EA5E9' : progress?.traineeCompleted ? '#6366F1' : '#C5C3BB' }}>
+                        {progress?.completed ? <IconCheck size={12} color="#0EA5E9" /> : progress?.traineeCompleted ? <IconMinusCircle size={12} color="#6366F1" /> : <IconCircle size={12} color="#C5C3BB" />}
                       </span>
                       <div style={{ flex: 1 }}>
                         <div style={drawerStyles.milestoneTitle}>{milestone.title}</div>
@@ -132,7 +132,7 @@ function AgentDrawer({ agent, onClose }) {
                   key={client.id}
                   style={{
                     ...drawerStyles.clientRow,
-                    borderBottom: index === agent.clients.length - 1 ? 'none' : '1px solid #F0EDE6',
+                    borderBottom: index === agent.clients.length - 1 ? 'none' : '1px solid #F1F5F9',
                   }}
                 >
                   <div style={{ ...drawerStyles.clientAvatar, backgroundColor: client.avatarColor }}>{client.initials}</div>
@@ -156,7 +156,7 @@ function AgentDrawer({ agent, onClose }) {
                   key={task.id}
                   style={{
                     ...drawerStyles.taskRow,
-                    borderBottom: index === Math.min(agent.openTasks.length, 5) - 1 ? 'none' : '1px solid #F0EDE6',
+                    borderBottom: index === Math.min(agent.openTasks.length, 5) - 1 ? 'none' : '1px solid #F1F5F9',
                   }}
                 >
                   <div style={drawerStyles.taskDot} />
@@ -180,7 +180,7 @@ const drawerStyles = {
   backdrop: {
     position: 'fixed',
     inset: 0,
-    backgroundColor: 'rgba(26,26,24,0.25)',
+    backgroundColor: 'rgba(15,23,42,0.25)',
     zIndex: 200,
     backdropFilter: 'blur(2px)',
   },
@@ -191,7 +191,7 @@ const drawerStyles = {
     bottom: 0,
     width: '420px',
     backgroundColor: '#FFFFFF',
-    boxShadow: '-4px 0 32px rgba(26,26,24,0.12)',
+    boxShadow: '-4px 0 32px rgba(15,23,42,0.12)',
     zIndex: 201,
     display: 'flex',
     flexDirection: 'column',
@@ -206,7 +206,7 @@ const drawerStyles = {
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: '24px 24px 20px',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
   },
   avatar: {
     width: '44px',
@@ -218,18 +218,18 @@ const drawerStyles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
     fontWeight: '700',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
   },
   name: {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '18px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
   },
   role: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
     marginTop: '2px',
   },
   closeButton: {
@@ -237,8 +237,8 @@ const drawerStyles = {
     height: '30px',
     border: 'none',
     borderRadius: '6px',
-    backgroundColor: '#F5F3EF',
-    color: '#6B6A63',
+    backgroundColor: '#F8F9FA',
+    color: '#64748B',
     cursor: 'pointer',
   },
   body: {
@@ -252,7 +252,7 @@ const drawerStyles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '700',
-    color: '#9B9A93',
+    color: '#94A3B8',
     textTransform: 'uppercase',
     letterSpacing: '0.06em',
     marginBottom: '12px',
@@ -270,36 +270,36 @@ const drawerStyles = {
   infoLabel: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#9B9A93',
+    color: '#94A3B8',
   },
   infoValue: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
     fontWeight: '500',
-    color: '#1A1A18',
+    color: '#0F172A',
     textAlign: 'right',
   },
   q2Label: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '15px',
-    color: '#1A1A18',
+    color: '#0F172A',
     marginBottom: '8px',
   },
   q2Actual: { fontWeight: '700' },
-  q2Target: { color: '#9B9A93' },
+  q2Target: { color: '#94A3B8' },
   progressTrack: {
     height: '6px',
     borderRadius: '4px',
-    backgroundColor: '#F0EDE6',
+    backgroundColor: '#F1F5F9',
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
     borderRadius: '4px',
-    backgroundColor: '#2D6A4F',
+    backgroundColor: '#0EA5E9',
   },
   milestoneList: {
-    border: '1px solid #F0EDE6',
+    border: '1px solid #F1F5F9',
     borderRadius: '10px',
     overflow: 'hidden',
   },
@@ -319,13 +319,13 @@ const drawerStyles = {
   milestoneTitle: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
-    color: '#1A1A18',
+    color: '#0F172A',
     lineHeight: '1.4',
   },
   milestoneDate: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
-    color: '#9B9A93',
+    color: '#94A3B8',
     marginTop: '2px',
   },
   clientRow: {
@@ -344,23 +344,23 @@ const drawerStyles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '10px',
     fontWeight: '700',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
   },
   clientName: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
   },
   clientSub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
-    color: '#9B9A93',
+    color: '#94A3B8',
   },
   clientValue: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
-    color: '#6B6A63',
+    color: '#64748B',
     marginLeft: 'auto',
   },
   taskRow: {
@@ -372,26 +372,26 @@ const drawerStyles = {
     width: '7px',
     height: '7px',
     borderRadius: '50%',
-    backgroundColor: '#C47F5A',
+    backgroundColor: '#6366F1',
     marginTop: '6px',
     flexShrink: 0,
   },
   taskTitle: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#1A1A18',
+    color: '#0F172A',
     lineHeight: '1.45',
   },
   taskMeta: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
-    color: '#9B9A93',
+    color: '#94A3B8',
     marginTop: '2px',
   },
   note: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
     lineHeight: '1.6',
     backgroundColor: '#FAFAF8',
     borderRadius: '8px',
@@ -457,7 +457,7 @@ export default function AdminAgents() {
               style={{
                 ...styles.tableRow,
                 opacity: agent.reserved ? 0.58 : 1,
-                borderBottom: index === agentRows.length - 1 ? 'none' : '1px solid #F0EDE6',
+                borderBottom: index === agentRows.length - 1 ? 'none' : '1px solid #F1F5F9',
               }}
               onClick={() => setSelectedAgent(agent)}
               onMouseEnter={event => { event.currentTarget.style.backgroundColor = '#FDFCFA' }}
@@ -472,7 +472,7 @@ export default function AdminAgents() {
               </div>
               <div style={styles.roleText}>{agent.role}</div>
               <div>
-                <span style={{ ...styles.statePill, color: agent.reserved ? '#9B9A93' : '#1A1A18', backgroundColor: agent.reserved ? '#F5F3EF' : '#FAFAF8' }}>
+                <span style={{ ...styles.statePill, color: agent.reserved ? '#94A3B8' : '#0F172A', backgroundColor: agent.reserved ? '#F8F9FA' : '#FAFAF8' }}>
                   {statusLabel}
                 </span>
               </div>
@@ -505,18 +505,18 @@ const styles = {
     fontFamily: "'Playfair Display', Georgia, serif",
     fontSize: '28px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     letterSpacing: '-0.02em',
     marginBottom: '6px',
   },
   sub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '14px',
-    color: '#6B6A63',
+    color: '#64748B',
   },
   tableCard: {
     backgroundColor: '#FFFFFF',
-    border: '1px solid #E8E6DF',
+    border: '1px solid #E2E8F0',
     borderRadius: '14px',
     boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
     overflow: 'hidden',
@@ -527,11 +527,11 @@ const styles = {
     gap: '12px',
     padding: '12px 18px',
     backgroundColor: '#FAFAF8',
-    borderBottom: '1px solid #F0EDE6',
+    borderBottom: '1px solid #F1F5F9',
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '700',
-    color: '#9B9A93',
+    color: '#94A3B8',
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
     textAlign: 'left',
@@ -564,25 +564,25 @@ const styles = {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
     fontWeight: '700',
-    color: '#FAF9F6',
+    color: '#F8F9FA',
     flexShrink: 0,
   },
   agentName: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '13px',
     fontWeight: '600',
-    color: '#1A1A18',
+    color: '#0F172A',
     marginBottom: '2px',
   },
   agentSub: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '11px',
-    color: '#9B9A93',
+    color: '#94A3B8',
   },
   roleText: {
     fontFamily: "'DM Sans', sans-serif",
     fontSize: '12px',
-    color: '#6B6A63',
+    color: '#64748B',
     lineHeight: '1.5',
   },
   statePill: {
@@ -609,12 +609,12 @@ const styles = {
   numeric: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '12px',
-    color: '#1A1A18',
+    color: '#0F172A',
     textAlign: 'center',
   },
   productionText: {
     fontFamily: "'DM Mono', monospace",
     fontSize: '12px',
-    color: '#1A1A18',
+    color: '#0F172A',
   },
 }
